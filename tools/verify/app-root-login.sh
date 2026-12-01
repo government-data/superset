@@ -156,6 +156,18 @@ expect "the sign-in page, after /bi/lang/es, is in Spanish" "yes no" \
   "$(grep -q 'Inicio de sesión' "$D/error-es.html" && echo yes || echo no) $(grep -q 'panel-title">Sign In' "$D/error-es.html" && echo yes || echo no)"
 R=$(loc /bi/lang/en)
 expect "/bi/lang/en: a redirect, back to English" 302 "${R%% *}"
+expect "an expired token ends the session but keeps its language" "None es" \
+  "$(docker exec -e SUPERSET_APP_ROOT=/bi "$P-superset" /app/.venv/bin/python -c 'import base64, json
+from flask import session
+from superset.app import create_app
+import superset_config as c
+app = create_app()
+b = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b"=").decode()
+with app.test_request_context("/bi/superset/welcome/"):
+    session["oauth"] = (b({"alg": "none"}) + "." + b({"exp": 1}) + ".", "")
+    session["locale"] = "es"
+    c._before_request()
+    print(session.get("oauth"), session.get("locale"))' 2>/dev/null | tail -1)"
 
 echo "== Outside /bi is not the module's"
 expect "/login/qd without /bi (what Superset's own page linked to)" 404 \
