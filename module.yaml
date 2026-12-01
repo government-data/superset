@@ -56,7 +56,7 @@ menu:
     bar:
       selector: "#main-menu"
       hide:
-        - '#main-menu li:has([data-test="format-painter"])'
+        - '#main-menu li:has([data-menu-id$="theme-sub-menu"])'
         - "#main-menu li:has(.f16)"
       room: 10
 
