@@ -12,8 +12,9 @@
   Content-Security-Policy's style-src (superset_config.py).
 #}
 <style>
-  #main-menu .ant-col > a.navbar-brand,
-  #main-menu .ant-col > div:has(> a > .ant-image) {
+  #main-menu a.navbar-brand,
+  #main-menu a:has(img),
+  #main-menu div:has(> a img):not(:has(ul, li)) {
     display: none !important;
   }
 </style>
