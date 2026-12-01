@@ -14,7 +14,9 @@
 # configuration behind a Traefik v3.6 stand-in of the core's route
 # (`PathPrefix(/bi/)`, TLS), with PostgreSQL 16 and Valkey, and a stand-in
 # provider that serves only its discovery document. Checks the redirects,
-# the authorize request's redirect_uri and the error page's link. Prints
+# the authorize request's redirect_uri and the error page's link, and the
+# shell's language (core decision 0094): /bi/lang/es answers, the image's
+# Spanish catalogue (.mo and messages.json) and a page in Spanish. Prints
 # paths and statuses, never a secret (throwaway ones, in a temporary
 # folder). Containers, volumes and the network qs-verify-bi-approot-…,
 # removed on exit, also on failure. Run alone (AGENTS.md), from the
@@ -137,6 +139,23 @@ expect "/bi/login/ with the error: a page (200), not a redirect" 200 "$(cat "$D/
 expect "  the page's sign-in base URL" '/bi/login/' \
   "$(sed -n 's/.*var baseLoginUrl = "\([^"]*\)".*/\1/p' "$D/error.html")"
 expect "  the next visit goes straight to the provider again" "302 https://$APP/bi/login/qd" "$(loc /bi/login/)"
+
+echo "== The shell's language (core decision 0094): en and es, the catalogue compiled"
+R=$(loc /bi/lang/es)
+expect "/bi/lang/es: a redirect (LANGUAGES has es), not a 500" 302 "${R%% *}"
+expect "the backend's catalogue (.mo) in Spanish" "Paneles de control" \
+  "$(docker exec "$P-superset" /app/.venv/bin/python -I -c 'import gettext
+print(gettext.translation("messages", "/app/superset/translations", ["es"]).gettext("Dashboards"))')"
+expect "the frontend's pack (messages.json) in Spanish" "Paneles de control" \
+  "$(docker exec "$P-superset" /app/.venv/bin/python -I -c 'import json
+d = json.load(open("/app/superset/translations/es/LC_MESSAGES/messages.json"))
+print(d["locale_data"]["superset"]["Dashboards"][0])')"
+get "/bi/oauth-authorized/qd?code=x&state=x" -o /dev/null
+get /bi/login/ -o /d/error-es.html
+expect "the sign-in page, after /bi/lang/es, is in Spanish" "yes no" \
+  "$(grep -q 'Inicio de sesión' "$D/error-es.html" && echo yes || echo no) $(grep -q 'panel-title">Sign In' "$D/error-es.html" && echo yes || echo no)"
+R=$(loc /bi/lang/en)
+expect "/bi/lang/en: a redirect, back to English" 302 "${R%% *}"
 
 echo "== Outside /bi is not the module's"
 expect "/login/qd without /bi (what Superset's own page linked to)" 404 \

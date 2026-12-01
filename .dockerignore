@@ -1,3 +1,4 @@
 *
 !config/superset_config.py
 !init/superset_init.py
+!image/po2json.py
