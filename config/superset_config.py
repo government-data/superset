@@ -179,8 +179,13 @@ def _before_request():
     if exp is not None and exp <= time.time():
         from flask_login import logout_user
 
+        # The language survives: the shell set it (core decision 0094) and
+        # does not set it again after a sign-in that follows an expiry.
+        locale = session.get("locale")
         logout_user()
         session.clear()
+        if locale:
+            session["locale"] = locale
         return None
     from flask_login import current_user
 
