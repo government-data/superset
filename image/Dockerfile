@@ -16,4 +16,5 @@ COPY --chown=root:root --chmod=0444 config/superset_config.py /app/pythonpath/su
 # The folder first: COPY --chmod would give it the file's 0444.
 RUN install -d -o root -g root -m 0755 /app/qd
 COPY --chown=root:root --chmod=0444 init/superset_init.py /app/qd/superset_init.py
+COPY --chown=root:root --chmod=0444 init/superset_config_import.py /app/qd/superset_config_import.py
 USER superset

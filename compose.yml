@@ -11,7 +11,8 @@
 # mirrored into this module's ECR repository. Nothing is pulled from Docker
 # Hub.
 #
-# Three services (core decision 0089, point 6; no Celery, its Open 5):
+# Three services (core decision 0089, point 6; no Celery, its Open 5), and
+# superset-config, run by the agent alone (below):
 #
 # - `superset-init`, one shot: migrates the metadata database, the Trino
 #   connection, `superset init`, the module's roles and superset-init's own
@@ -121,6 +122,18 @@ services:
       timeout: 5s
       retries: 20
       start_period: 60s
+
+  # An entity's configuration release's dashboards (quality-sdk decision
+  # 0024): never started by `up` (its profile); the agent runs it once per
+  # release with `docker compose run --rm superset-config`, mounting the
+  # release's dashboards/ read-only and a backup folder beside it
+  # (module.yaml's configuration).
+  superset-config:
+    <<: *superset
+    entrypoint: ["/app/.venv/bin/python", "/app/qd/superset_config_import.py"]
+    restart: "no"
+    profiles: [configuration]
+    networks: [db, cache]
 
   valkey:
     image: ${IMAGE_VALKEY:?set IMAGE_VALKEY to the Valkey image by digest}
