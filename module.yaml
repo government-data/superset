@@ -41,6 +41,19 @@ menu:
   # icon-LICENSE.txt).
   icon: icon.svg
   requires: bi-superset:Author
+  # It follows the shell's theme and language (core decision 0094): the
+  # theme mode is read at start from Superset's key; the language is the
+  # session's, set by /lang/<locale> (LANGUAGES in superset_config.py).
+  frame:
+    theme:
+      values: { light: default, dark: dark }
+      storage: { superset-theme-mode: "{theme}" }
+      reload: true
+    lang:
+      request:
+        method: GET
+        path: "lang/{lang}"
+      reload: true
 
 oidc:
   people:

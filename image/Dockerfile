@@ -11,6 +11,15 @@ RUN uv pip install --python /app/.venv/bin/python --no-cache \
       trino==0.340.0 \
       authlib==1.9.4 \
       psycopg2-binary==2.9.9
+# The Spanish catalogue (core decision 0094): the upstream image ships the
+# .po only. The backend's .mo with pybabel; it reports a few malformed
+# entries (it skips them and exits non-zero), so the check is that the .mo
+# is written. The frontend's pack (messages.json) with image/po2json.py.
+RUN --mount=type=bind,source=image/po2json.py,target=/tmp/po2json.py \
+    cd /app/superset/translations \
+ && { /app/.venv/bin/pybabel compile -d . -l es || true; } \
+ && test -s es/LC_MESSAGES/messages.mo \
+ && /app/.venv/bin/python /tmp/po2json.py es/LC_MESSAGES/messages.po es/LC_MESSAGES/messages.json es
 # Superset reads /app/pythonpath/superset_config.py (its PYTHONPATH).
 COPY --chown=root:root --chmod=0444 config/superset_config.py /app/pythonpath/superset_config.py
 # The folder first: COPY --chmod would give it the file's 0444.

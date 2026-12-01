@@ -83,6 +83,15 @@ TALISMAN_CONFIG = {
     "session_cookie_secure": True,
 }
 
+# --- Languages: the shell's two (core decision 0094) ----------------------------
+# The shell sets the session's language with GET /lang/<locale>; the image
+# compiles the Spanish catalogue (image/Dockerfile). English stays the
+# default until the shell's first call.
+LANGUAGES = {
+    "en": {"flag": "us", "name": "English"},
+    "es": {"flag": "es", "name": "Spanish"},
+}
+
 # --- Sign-in: the core's provider, the only one; roles from bi_roles -----------
 ISSUER = required("QD_OIDC_ISSUER").rstrip("/")
 AUTH_TYPE = AUTH_OAUTH
