@@ -3,14 +3,15 @@ service starts (core decision 0089, point 6). Migrates Superset's metadata
 database, makes or updates the Trino connection from the sql-query
 provider's endpoint (QD_TRINO_URL), runs `superset init` (which makes the
 connection's permission), makes the module's roles and superset-init's own
-user. Every step can run twice. The shipped dashboards' import comes with
-step 9. Prints names only, never a secret.
+user. Every step can run twice. The connection keeps a fixed UUID, which
+an entity's dashboards name; superset-config imports them. Prints names only, never a secret.
 
     python superset_init.py
 """
 
 import os
 import subprocess
+import uuid
 from urllib.parse import urlsplit
 
 # Role -> the Superset role it starts from. QD Guest gets no datasource
@@ -22,6 +23,9 @@ INIT_USER = "bi-superset-init"
 # point 3). Each statement runs as the person (superset_config's mutator).
 DATABASE = "Quality results"
 CATALOG = "gold"
+# Its fixed UUID: the dashboards an entity ships name it (quality-sdk
+# decision 0024); superset-config points every dataset at it.
+DATABASE_UUID = "4cb5b7e6-1e14-53af-be23-5e3590f0bf3a"
 
 
 def trino_uri(url):
@@ -43,6 +47,7 @@ def trino_database(db, uri):
         found = Database(database_name=DATABASE)
         db.session.add(found)
     found.set_sqlalchemy_uri(uri)
+    found.uuid = uuid.UUID(DATABASE_UUID)
     found.expose_in_sqllab = True
     for flag in ("allow_dml", "allow_ctas", "allow_cvas", "allow_file_upload", "allow_run_async",
                  "impersonate_user"):

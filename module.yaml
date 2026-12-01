@@ -114,6 +114,15 @@ health:
       command: [curl, -fsS, -o, /dev/null, "http://127.0.0.1:8088/bi/health"]
       timeout_secs: 10
 
+# The dashboards of an entity's configuration release (quality-sdk decision
+# 0024, point 14): the agent runs superset-config once per release with
+# the release's dashboards/ at path, read-only; it exports what it will
+# overwrite, then imports by UUID, every dataset on "Quality results".
+configuration:
+  consumes: dashboards
+  service: superset-config
+  path: /run/qd-configuration
+
 permissions:
   actions:
     - name: bi-superset:Author
