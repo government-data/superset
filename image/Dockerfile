@@ -20,6 +20,9 @@ RUN --mount=type=bind,source=image/po2json.py,target=/tmp/po2json.py \
  && { /app/.venv/bin/pybabel compile -d . -l es || true; } \
  && test -s es/LC_MESSAGES/messages.mo \
  && /app/.venv/bin/python /tmp/po2json.py es/LC_MESSAGES/messages.po es/LC_MESSAGES/messages.json es
+# No brand logo in Superset's top bar (image/head_custom_extra.html):
+# Superset's hook for a deployment's markup in every page's head.
+COPY --chown=root:root --chmod=0444 image/head_custom_extra.html /app/superset/templates/head_custom_extra.html
 # Superset reads /app/pythonpath/superset_config.py (its PYTHONPATH).
 COPY --chown=root:root --chmod=0444 config/superset_config.py /app/pythonpath/superset_config.py
 # The folder first: COPY --chmod would give it the file's 0444.
