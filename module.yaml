@@ -51,6 +51,14 @@ menu:
         method: GET
         path: "lang/{lang}"
       reload: true
+    # Its top bar carries the shell's avatar, right of the Settings menu;
+    # Superset's own theme and language items are hidden.
+    bar:
+      selector: "#main-menu"
+      hide:
+        - '#main-menu li:has([data-test="format-painter"])'
+        - "#main-menu li:has(.f16)"
+      room: 10
 
 oidc:
   people:
