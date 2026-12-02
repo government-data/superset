@@ -12,6 +12,9 @@
     "default_filters": "{}",
     "expanded_slices": {},
     "label_colors": {
+      "1 · Buen estado (≥ 0,90)": "#1a7f37",
+      "2 · Regular (0,75–0,90)": "#d9a400",
+      "3 · Malo (< 0,75)": "#c0392b",
       "Bloqueante": "#0e3d7e",
       "Conformidad": "#257de0",
       "IGCD": "#f47230",
@@ -387,6 +390,150 @@
       ],
       "type": "CHART"
     },
+    "CHART-entity_age": {
+      "children": [],
+      "id": "CHART-entity_age",
+      "meta": {
+        "chartId": 33,
+        "height": 70,
+        "sliceName": "Antigüedad de la actualización",
+        "uuid": "467c8baf-018d-5b0c-8224-df936c1a2666",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-entity",
+        "ROW-entity-segments"
+      ],
+      "type": "CHART"
+    },
+    "CHART-entity_age_table": {
+      "children": [],
+      "id": "CHART-entity_age_table",
+      "meta": {
+        "chartId": 35,
+        "height": 50,
+        "sliceName": "Antigüedad de la actualización (tabla, con su A)",
+        "uuid": "cb553e2f-f678-5502-b5f2-21cb5d119c7e",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-entity",
+        "ROW-entity-tables"
+      ],
+      "type": "CHART"
+    },
+    "CHART-entity_empty": {
+      "children": [],
+      "id": "CHART-entity_empty",
+      "meta": {
+        "chartId": 28,
+        "height": 70,
+        "sliceName": "Campos más vacíos (los 15 primeros)",
+        "uuid": "070de581-e9ce-59ad-8d8f-14e42793f531",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-rules",
+        "ROW-rules-profiling"
+      ],
+      "type": "CHART"
+    },
+    "CHART-entity_icd": {
+      "children": [],
+      "id": "CHART-entity_icd",
+      "meta": {
+        "chartId": 30,
+        "height": 60,
+        "sliceName": "Distribución del ICD por entidad",
+        "uuid": "6bb3b8af-019f-5fe3-bcf5-06afcf787915",
+        "width": 8
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-entity",
+        "ROW-entity-icd"
+      ],
+      "type": "CHART"
+    },
+    "CHART-entity_moves": {
+      "children": [],
+      "id": "CHART-entity_moves",
+      "meta": {
+        "chartId": 31,
+        "height": 60,
+        "sliceName": "Cómo se movieron las entidades entre bandas",
+        "uuid": "437d3dfb-6456-5078-ac81-2174aa1978ec",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-entity",
+        "ROW-entity-icd"
+      ],
+      "type": "CHART"
+    },
+    "CHART-entity_profiling": {
+      "children": [],
+      "id": "CHART-entity_profiling",
+      "meta": {
+        "chartId": 29,
+        "height": 60,
+        "sliceName": "Perfilado de los campos (tabla)",
+        "uuid": "211336e4-0bc8-5d06-b66e-4dbadf247600",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-rules",
+        "ROW-rules-profiling_table"
+      ],
+      "type": "CHART"
+    },
+    "CHART-entity_segments": {
+      "children": [],
+      "id": "CHART-entity_segments",
+      "meta": {
+        "chartId": 32,
+        "height": 70,
+        "sliceName": "Estado de los datos por segmento",
+        "uuid": "7e8b5ea0-5b4b-5fc1-9cb2-f89e3d6a5a83",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-entity",
+        "ROW-entity-segments"
+      ],
+      "type": "CHART"
+    },
+    "CHART-entity_segments_table": {
+      "children": [],
+      "id": "CHART-entity_segments_table",
+      "meta": {
+        "chartId": 34,
+        "height": 50,
+        "sliceName": "Estado por segmento (tabla)",
+        "uuid": "ba5c2563-75bd-5062-9288-7e8da275ef94",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-entity",
+        "ROW-entity-tables"
+      ],
+      "type": "CHART"
+    },
     "CHART-fields": {
       "children": [],
       "id": "CHART-fields",
@@ -684,6 +831,54 @@
       ],
       "type": "ROW"
     },
+    "ROW-entity-icd": {
+      "children": [
+        "CHART-entity_icd",
+        "CHART-entity_moves"
+      ],
+      "id": "ROW-entity-icd",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-entity"
+      ],
+      "type": "ROW"
+    },
+    "ROW-entity-segments": {
+      "children": [
+        "CHART-entity_segments",
+        "CHART-entity_age"
+      ],
+      "id": "ROW-entity-segments",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-entity"
+      ],
+      "type": "ROW"
+    },
+    "ROW-entity-tables": {
+      "children": [
+        "CHART-entity_segments_table",
+        "CHART-entity_age_table"
+      ],
+      "id": "ROW-entity-tables",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-entity"
+      ],
+      "type": "ROW"
+    },
     "ROW-rules-detail": {
       "children": [
         "CHART-dimensions_table",
@@ -707,6 +902,36 @@
         "CHART-icd"
       ],
       "id": "ROW-rules-fields",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-rules"
+      ],
+      "type": "ROW"
+    },
+    "ROW-rules-profiling": {
+      "children": [
+        "CHART-entity_empty"
+      ],
+      "id": "ROW-rules-profiling",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-rules"
+      ],
+      "type": "ROW"
+    },
+    "ROW-rules-profiling_table": {
+      "children": [
+        "CHART-entity_profiling"
+      ],
+      "id": "ROW-rules-profiling_table",
       "meta": {
         "background": "BACKGROUND_TRANSPARENT"
       },
@@ -815,12 +1040,32 @@
       ],
       "type": "TAB"
     },
+    "TAB-entity": {
+      "children": [
+        "ROW-entity-icd",
+        "ROW-entity-segments",
+        "ROW-entity-tables"
+      ],
+      "id": "TAB-entity",
+      "meta": {
+        "defaultText": "Tab title",
+        "placeholder": "Tab title",
+        "text": "Entidad"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
     "TAB-rules": {
       "children": [
         "ROW-rules-rules",
         "ROW-rules-fields",
         "ROW-rules-rules_table",
-        "ROW-rules-detail"
+        "ROW-rules-detail",
+        "ROW-rules-profiling",
+        "ROW-rules-profiling_table"
       ],
       "id": "TAB-rules",
       "meta": {
@@ -856,7 +1101,8 @@
       "children": [
         "TAB-summary",
         "TAB-dimensions",
-        "TAB-rules"
+        "TAB-rules",
+        "TAB-entity"
       ],
       "id": "TABS-main",
       "meta": {},

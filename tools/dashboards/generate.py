@@ -25,9 +25,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import advisors  # noqa: E402  (the definitions, beside this file)
 import dimensions  # noqa: E402
+import entity  # noqa: E402
 import quality  # noqa: E402
 
-DEFINITIONS = (dimensions, quality, advisors)
+DEFINITIONS = (dimensions, quality, entity, advisors)
 # The definitions that ship dashboards (their charts and filters).
 BOARDS = (quality, advisors)
 

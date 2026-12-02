@@ -1,0 +1,51 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "5a294388-a0c0-5854-931e-ddcca92bd84d",
+  "description": null,
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_c1857d10",
+        "isExtra": false,
+        "sqlExpression": "band_label = '1 · Buen estado (≥ 0,90)'"
+      }
+    ],
+    "all_columns": [
+      "segment",
+      "high",
+      "medium",
+      "low",
+      "entities"
+    ],
+    "annotation_layers": [],
+    "column_config": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "groupby": [],
+    "include_search": true,
+    "metrics": [],
+    "order_by_cols": [
+      "[\"entities\", false]",
+      "[\"segment\", true]"
+    ],
+    "percent_metrics": [],
+    "query_mode": "raw",
+    "row_limit": 10000,
+    "server_page_length": 20,
+    "server_pagination": false,
+    "show_cell_bars": true,
+    "table_timestamp_format": "%Y-%m-%d",
+    "time_range": "No filter",
+    "viz_type": "table"
+  },
+  "query_context": null,
+  "slice_name": "Estado por segmento (tabla)",
+  "uuid": "ba5c2563-75bd-5062-9288-7e8da275ef94",
+  "version": "1.0.0",
+  "viz_type": "table"
+}

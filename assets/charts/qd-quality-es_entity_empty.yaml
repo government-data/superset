@@ -1,0 +1,70 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "ca8df6c8-4d00-5a6c-b960-2455dd5964b4",
+  "description": "Proporción de registros con el campo vacío (nulo o solo espacios).",
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_3a680b83",
+        "isExtra": false,
+        "sqlExpression": "empty_rank <= 15"
+      }
+    ],
+    "annotation_layers": [],
+    "color_scheme": "supersetColors",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Porcentaje vacío",
+        "optionName": "metric_e1cb07d5",
+        "sqlExpression": "MAX(empty_share)"
+      }
+    ],
+    "only_total": false,
+    "orientation": "horizontal",
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "show_legend": false,
+    "show_value": true,
+    "sort_series_ascending": true,
+    "sort_series_type": "name",
+    "stack": null,
+    "time_range": "No filter",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_bar",
+    "xAxisLabelRotation": 0,
+    "x_axis": "field",
+    "x_axis_sort": "Porcentaje vacío",
+    "x_axis_sort_asc": true,
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      0,
+      1
+    ],
+    "y_axis_format": ".1%",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Campos más vacíos (los 15 primeros)",
+  "uuid": "070de581-e9ce-59ad-8d8f-14e42793f531",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_bar"
+}

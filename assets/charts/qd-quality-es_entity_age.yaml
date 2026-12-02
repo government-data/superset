@@ -1,0 +1,62 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "84ee6996-927d-58cb-96cb-d7aed44fc0b3",
+  "description": "Los registros por los días entre su fecha de actualización y la fecha del corte, nunca hoy. «Sin fecha»: el campo vacío.",
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "color_scheme": "supersetColors",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Registros",
+        "optionName": "metric_7edc4921",
+        "sqlExpression": "SUM(records)"
+      }
+    ],
+    "only_total": false,
+    "orientation": "vertical",
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "show_legend": false,
+    "show_value": true,
+    "sort_series_ascending": true,
+    "sort_series_type": "name",
+    "stack": null,
+    "time_range": "No filter",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_bar",
+    "xAxisLabelRotation": 0,
+    "x_axis": "age_label",
+    "x_axis_sort": "age_label",
+    "x_axis_sort_asc": true,
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      0,
+      null
+    ],
+    "y_axis_format": ",d",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Antigüedad de la actualización",
+  "uuid": "467c8baf-018d-5b0c-8224-df936c1a2666",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_bar"
+}
