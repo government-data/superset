@@ -1,0 +1,48 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "d009b54e-751d-5b7a-9856-4b5f17b465a0",
+  "description": null,
+  "params": {
+    "adhoc_filters": [],
+    "all_columns": [
+      "rule",
+      "field",
+      "dimension_label",
+      "severity_label",
+      "applies",
+      "failures",
+      "conformity"
+    ],
+    "annotation_layers": [],
+    "column_config": {
+      "conformity": {
+        "d3NumberFormat": ".1%"
+      }
+    },
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "groupby": [],
+    "include_search": true,
+    "metrics": [],
+    "order_by_cols": [
+      "[\"worst_rank\", true]"
+    ],
+    "percent_metrics": [],
+    "query_mode": "raw",
+    "row_limit": 10000,
+    "server_page_length": 20,
+    "server_pagination": false,
+    "show_cell_bars": true,
+    "table_timestamp_format": "%Y-%m-%d",
+    "time_range": "No filter",
+    "viz_type": "table"
+  },
+  "query_context": null,
+  "slice_name": "Conformity by rule (table)",
+  "uuid": "e280639c-32c5-5daf-bbf7-f2cd776082f1",
+  "version": "1.0.0",
+  "viz_type": "table"
+}

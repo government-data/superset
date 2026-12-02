@@ -1,0 +1,43 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "64ccd033-f6eb-5df0-b099-e650f67f00c4",
+  "description": null,
+  "params": {
+    "adhoc_filters": [],
+    "all_columns": [
+      "field",
+      "icd"
+    ],
+    "annotation_layers": [],
+    "column_config": {
+      "icd": {
+        "d3NumberFormat": ".4f"
+      }
+    },
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "groupby": [],
+    "include_search": true,
+    "metrics": [],
+    "order_by_cols": [
+      "[\"worst_rank\", true]"
+    ],
+    "percent_metrics": [],
+    "query_mode": "raw",
+    "row_limit": 10000,
+    "server_page_length": 20,
+    "server_pagination": false,
+    "show_cell_bars": true,
+    "table_timestamp_format": "%Y-%m-%d",
+    "time_range": "No filter",
+    "viz_type": "table"
+  },
+  "query_context": null,
+  "slice_name": "ICD by field (table)",
+  "uuid": "fc21cd2d-c45d-5a5b-97c4-247eef2bf41d",
+  "version": "1.0.0",
+  "viz_type": "table"
+}

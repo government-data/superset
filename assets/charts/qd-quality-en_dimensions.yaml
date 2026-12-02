@@ -1,0 +1,64 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "17182988-682d-508b-8068-d751daff9b79",
+  "description": "A record failing three rules counts three. Blocking and major first.",
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "color_scheme": "supersetColors",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [
+      "severity_label"
+    ],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Failures",
+        "optionName": "metric_e2b94e07",
+        "sqlExpression": "SUM(failures)"
+      }
+    ],
+    "only_total": true,
+    "orientation": "horizontal",
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "show_legend": true,
+    "show_value": true,
+    "sort_series_ascending": true,
+    "sort_series_type": "name",
+    "stack": "Stack",
+    "time_range": "No filter",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_bar",
+    "xAxisLabelRotation": 0,
+    "x_axis": "dimension_label",
+    "x_axis_sort": "Failures",
+    "x_axis_sort_asc": true,
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      0,
+      null
+    ],
+    "y_axis_format": ",d",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Failures by dimension and severity",
+  "uuid": "9581106c-05a9-57e0-888d-01192eda8613",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_bar"
+}

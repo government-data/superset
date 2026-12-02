@@ -1,0 +1,461 @@
+{
+  "certification_details": null,
+  "certified_by": null,
+  "css": "",
+  "dashboard_title": "Calidad de los datos",
+  "description": null,
+  "metadata": {
+    "chart_configuration": {},
+    "color_scheme": "supersetColors",
+    "color_scheme_domain": [],
+    "cross_filters_enabled": false,
+    "default_filters": "{}",
+    "expanded_slices": {},
+    "label_colors": {
+      "Bloqueante": "#0e3d7e",
+      "Conformidad": "#257de0",
+      "IGCD": "#f47230",
+      "Mayor": "#2370cd",
+      "Menor": "#84b9f3"
+    },
+    "native_filter_configuration": [
+      {
+        "cascadeParentIds": [],
+        "controlValues": {
+          "defaultToFirstItem": true,
+          "enableEmptyFilter": true,
+          "inverseSelection": false,
+          "multiSelect": false,
+          "searchAllOptions": false,
+          "sortAscending": true
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-dataset",
+        "name": "Conjunto de datos",
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "dataset"
+            },
+            "datasetUuid": "f76051a8-a7ac-5f3a-ba85-cb6c45b9bd17"
+          }
+        ],
+        "type": "NATIVE_FILTER"
+      },
+      {
+        "cascadeParentIds": [
+          "NATIVE_FILTER-dataset"
+        ],
+        "controlValues": {
+          "defaultToFirstItem": true,
+          "enableEmptyFilter": true,
+          "inverseSelection": false,
+          "multiSelect": false,
+          "searchAllOptions": false,
+          "sortAscending": false
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-cut",
+        "name": "Corte",
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "cut"
+            },
+            "datasetUuid": "f76051a8-a7ac-5f3a-ba85-cb6c45b9bd17"
+          }
+        ],
+        "type": "NATIVE_FILTER"
+      }
+    ],
+    "refresh_frequency": 0,
+    "shared_label_colors": [],
+    "timed_refresh_immune_slices": []
+  },
+  "position": {
+    "CHART-dimensions": {
+      "children": [],
+      "id": "CHART-dimensions",
+      "meta": {
+        "chartId": 6,
+        "height": 80,
+        "sliceName": "Fallos por dimensión y severidad",
+        "uuid": "0aa16642-be51-5a83-8f6f-a00812431cc6",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-rules"
+      ],
+      "type": "CHART"
+    },
+    "CHART-dimensions_table": {
+      "children": [],
+      "id": "CHART-dimensions_table",
+      "meta": {
+        "chartId": 10,
+        "height": 50,
+        "sliceName": "Fallos por dimensión y severidad (tabla)",
+        "uuid": "f9194bd9-688a-5b0a-bb3c-288b906070f2",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-detail"
+      ],
+      "type": "CHART"
+    },
+    "CHART-fields": {
+      "children": [],
+      "id": "CHART-fields",
+      "meta": {
+        "chartId": 7,
+        "height": 80,
+        "sliceName": "Campos con más fallos (los 15 primeros)",
+        "uuid": "540a2fee-af69-585d-b222-5b636574b34e",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-fields"
+      ],
+      "type": "CHART"
+    },
+    "CHART-fields_table": {
+      "children": [],
+      "id": "CHART-fields_table",
+      "meta": {
+        "chartId": 11,
+        "height": 50,
+        "sliceName": "Fallos por campo (tabla)",
+        "uuid": "e8f6779c-db1a-5f1c-a365-6f0833ee3dcf",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-detail"
+      ],
+      "type": "CHART"
+    },
+    "CHART-icd": {
+      "children": [],
+      "id": "CHART-icd",
+      "meta": {
+        "chartId": 8,
+        "height": 80,
+        "sliceName": "Campos con menor ICD (los 15 más bajos)",
+        "uuid": "a0600175-9fdc-590f-8b83-34c68a6c081a",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-fields"
+      ],
+      "type": "CHART"
+    },
+    "CHART-icd_table": {
+      "children": [],
+      "id": "CHART-icd_table",
+      "meta": {
+        "chartId": 13,
+        "height": 50,
+        "sliceName": "ICD por campo (tabla)",
+        "uuid": "05828331-4419-5aff-a64a-4768f1e3fd2c",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-detail_2"
+      ],
+      "type": "CHART"
+    },
+    "CHART-rules": {
+      "children": [],
+      "id": "CHART-rules",
+      "meta": {
+        "chartId": 5,
+        "height": 80,
+        "sliceName": "Reglas con menor conformidad (las 15 peores)",
+        "uuid": "30a606ae-6688-55ac-b393-2fc88ca87e6e",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-rules"
+      ],
+      "type": "CHART"
+    },
+    "CHART-rules_table": {
+      "children": [],
+      "id": "CHART-rules_table",
+      "meta": {
+        "chartId": 9,
+        "height": 60,
+        "sliceName": "Conformidad por regla (tabla)",
+        "uuid": "1bbac350-322c-5308-bd66-ccc8ca27f3f0",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-rules_table"
+      ],
+      "type": "CHART"
+    },
+    "CHART-tile_conformity": {
+      "children": [],
+      "id": "CHART-tile_conformity",
+      "meta": {
+        "chartId": 1,
+        "height": 26,
+        "sliceName": "Conformidad del corte",
+        "uuid": "a0de5fd3-eec0-5675-9beb-28aa63ca71de",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-tile_igcd": {
+      "children": [],
+      "id": "CHART-tile_igcd",
+      "meta": {
+        "chartId": 2,
+        "height": 26,
+        "sliceName": "IGCD del corte",
+        "uuid": "85b73e53-6996-5dd5-961e-99b157f77e7c",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-tile_records": {
+      "children": [],
+      "id": "CHART-tile_records",
+      "meta": {
+        "chartId": 3,
+        "height": 26,
+        "sliceName": "Registros evaluados",
+        "uuid": "10ecb150-f0b4-511a-bd74-f5f04508d579",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-trend": {
+      "children": [],
+      "id": "CHART-trend",
+      "meta": {
+        "chartId": 4,
+        "height": 60,
+        "sliceName": "Conformidad e IGCD por corte",
+        "uuid": "0da4463f-3284-5a5b-8999-58c6c371d117",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-trend"
+      ],
+      "type": "CHART"
+    },
+    "CHART-trend_table": {
+      "children": [],
+      "id": "CHART-trend_table",
+      "meta": {
+        "chartId": 12,
+        "height": 50,
+        "sliceName": "Conformidad e IGCD por corte (tabla)",
+        "uuid": "8b46f33f-7459-580e-aea8-341f01e65be7",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-detail_2"
+      ],
+      "type": "CHART"
+    },
+    "DASHBOARD_VERSION_KEY": "v2",
+    "GRID_ID": {
+      "children": [
+        "ROW-tiles",
+        "ROW-trend",
+        "ROW-rules",
+        "ROW-fields",
+        "ROW-rules_table",
+        "ROW-detail",
+        "ROW-detail_2"
+      ],
+      "id": "GRID_ID",
+      "parents": [
+        "ROOT_ID"
+      ],
+      "type": "GRID"
+    },
+    "HEADER_ID": {
+      "id": "HEADER_ID",
+      "meta": {
+        "text": "Calidad de los datos"
+      },
+      "type": "HEADER"
+    },
+    "ROOT_ID": {
+      "children": [
+        "GRID_ID"
+      ],
+      "id": "ROOT_ID",
+      "type": "ROOT"
+    },
+    "ROW-detail": {
+      "children": [
+        "CHART-dimensions_table",
+        "CHART-fields_table"
+      ],
+      "id": "ROW-detail",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID"
+      ],
+      "type": "ROW"
+    },
+    "ROW-detail_2": {
+      "children": [
+        "CHART-trend_table",
+        "CHART-icd_table"
+      ],
+      "id": "ROW-detail_2",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID"
+      ],
+      "type": "ROW"
+    },
+    "ROW-fields": {
+      "children": [
+        "CHART-fields",
+        "CHART-icd"
+      ],
+      "id": "ROW-fields",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID"
+      ],
+      "type": "ROW"
+    },
+    "ROW-rules": {
+      "children": [
+        "CHART-rules",
+        "CHART-dimensions"
+      ],
+      "id": "ROW-rules",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID"
+      ],
+      "type": "ROW"
+    },
+    "ROW-rules_table": {
+      "children": [
+        "CHART-rules_table"
+      ],
+      "id": "ROW-rules_table",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID"
+      ],
+      "type": "ROW"
+    },
+    "ROW-tiles": {
+      "children": [
+        "CHART-tile_conformity",
+        "CHART-tile_igcd",
+        "CHART-tile_records"
+      ],
+      "id": "ROW-tiles",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID"
+      ],
+      "type": "ROW"
+    },
+    "ROW-trend": {
+      "children": [
+        "CHART-trend"
+      ],
+      "id": "ROW-trend",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID"
+      ],
+      "type": "ROW"
+    }
+  },
+  "published": true,
+  "slug": "qd-quality-es",
+  "uuid": "6f0f5c2e-3b8e-4d61-9a57-2f1c8d7e4b10",
+  "version": "1.0.0"
+}

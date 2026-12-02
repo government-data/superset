@@ -1,0 +1,68 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "41f41640-1810-56c4-b4ea-2e0ad613db6b",
+  "description": "The last 12 cuts up to the chosen one. The axis does not start at zero: read the table before speaking of a change.",
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "color_scheme": "supersetColors",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "markerEnabled": true,
+    "markerSize": 8,
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Conformity",
+        "optionName": "metric_86d6c597",
+        "sqlExpression": "MAX(conformity)"
+      },
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "IGCD",
+        "optionName": "metric_bcfdf56b",
+        "sqlExpression": "MAX(igcd)"
+      }
+    ],
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "seriesType": "line",
+    "show_legend": true,
+    "show_value": false,
+    "time_grain_sqla": "P1D",
+    "time_range": "No filter",
+    "tooltipTimeFormat": "%Y-%m-%d",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_line",
+    "x_axis": "for_cut",
+    "x_axis_sort_asc": true,
+    "x_axis_time_format": "%Y-%m-%d",
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      null,
+      null
+    ],
+    "y_axis_format": ".1%",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Conformity and IGCD by cut",
+  "uuid": "e95284c0-7d6d-59c0-8620-481f8bf162fd",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_line"
+}

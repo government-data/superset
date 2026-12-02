@@ -1,0 +1,68 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "f76051a8-a7ac-5f3a-ba85-cb6c45b9bd17",
+  "description": "Los últimos doce cortes hasta el elegido. El eje vertical no empieza en cero: mira la tabla antes de hablar de un cambio.",
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "color_scheme": "supersetColors",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "markerEnabled": true,
+    "markerSize": 8,
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Conformidad",
+        "optionName": "metric_7bcaef6e",
+        "sqlExpression": "MAX(conformity)"
+      },
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "IGCD",
+        "optionName": "metric_bcfdf56b",
+        "sqlExpression": "MAX(igcd)"
+      }
+    ],
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "seriesType": "line",
+    "show_legend": true,
+    "show_value": false,
+    "time_grain_sqla": "P1D",
+    "time_range": "No filter",
+    "tooltipTimeFormat": "%Y-%m-%d",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_line",
+    "x_axis": "for_cut",
+    "x_axis_sort_asc": true,
+    "x_axis_time_format": "%Y-%m-%d",
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      null,
+      null
+    ],
+    "y_axis_format": ".1%",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Conformidad e IGCD por corte",
+  "uuid": "0da4463f-3284-5a5b-8999-58c6c371d117",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_line"
+}
