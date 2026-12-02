@@ -1,5 +1,5 @@
 """The quality dimensions' dashboards (core decision 0095, point 3.5), one
-per language, read from top to bottom:
+per language shipped (`LANGS`: Spanish only), read from top to bottom:
 
 - six tiles, one per dimension: the dataset's value for the chosen cut
   (the plain mean of its fields), coloured by band;
@@ -19,6 +19,8 @@ read are the only Spanish here.
 
 import uuid
 
+# The languages shipped: Spanish only (the user's ruling of 2026-12-01).
+LANGS = ("es",)
 # Fixed: an installation's links and the embedded records name them.
 DASHBOARD_UUIDS = {"es": "ee42502e-e1dc-4396-aa25-509e6944c6a8",
                    "en": "d0ef0d4a-7422-4c74-a424-622a795950cd"}
@@ -161,7 +163,7 @@ def datasets():
     """Per language, one dataset per chart table (the current run of each
     cut), with the names in that language."""
     out = []
-    for lang in ("en", "es"):
+    for lang in LANGS:
         for key, sql, cols, dttm in (("by_field", by_field_sql(lang), BY_FIELD, None),
                                      ("by_cut", by_cut_sql(lang), BY_CUT, "for_cut")):
             out.append({"key": f"{key}_{lang}", "name": f"qd_dimensions_{key}_{lang}",
@@ -172,7 +174,7 @@ def datasets():
 
 def dashboards():
     return [{"lang": lang, "slug": f"qd-dimensions-{lang}", "uuid": DASHBOARD_UUIDS[lang],
-             "filter_dataset": f"by_field_{lang}", "texts": TEXTS[lang]} for lang in ("es", "en")]
+             "filter_dataset": f"by_field_{lang}", "texts": TEXTS[lang]} for lang in LANGS]
 
 
 def metric(expr, label):

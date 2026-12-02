@@ -1,6 +1,7 @@
-"""The quality dashboards (core decision 0089, point 7), one per language,
-over gold's rule charts (`v_chart_<id>`, the rows the core's chart SQL
-gives for each cut). Read from top to bottom, as the user guide's
+"""The quality dashboard (core decision 0089, point 7), in Spanish only
+(the user's ruling of 2026-12-01: dashboards ship in Spanish), over
+gold's rule charts (`v_chart_<id>`, the rows the core's chart SQL gives
+for each cut). Read from top to bottom, as the user guide's
 Formulaciones page orders them:
 
 - three tiles for the chosen cut: its conformity, its IGCD, its records;
@@ -21,22 +22,20 @@ the texts people read are the only Spanish here.
 import uuid
 
 # Fixed: an installation's links and the embedded records name them.
-DASHBOARD_UUIDS = {"es": "6f0f5c2e-3b8e-4d61-9a57-2f1c8d7e4b10",
-                   "en": "a3d9e1b4-7c25-4f80-b6e2-91d4c0f7a5e3"}
+DASHBOARD_UUIDS = {"es": "6f0f5c2e-3b8e-4d61-9a57-2f1c8d7e4b10"}
+# The languages shipped.
+LANGS = ("es",)
 
 # The bars draw the worst this many; the tables beneath hold all.
 TOP = 15
 
 # The web's `charts.*` texts and the guide's names.
 DIMENSIONS = {
-    "en": {"completeness": "Completeness", "validity": "Validity", "uniqueness": "Uniqueness",
-           "accuracy": "Accuracy", "consistency": "Consistency", "timeliness": "Timeliness"},
     "es": {"completeness": "Completitud", "validity": "Validez", "uniqueness": "Unicidad",
            "accuracy": "Exactitud", "consistency": "Consistencia", "timeliness": "Oportunidad"},
 }
-SEVERITIES = {"en": {"blocking": "Blocking", "major": "Major", "minor": "Minor"},
-              "es": {"blocking": "Bloqueante", "major": "Mayor", "minor": "Menor"}}
-NONE = {"en": "(none)", "es": "(ninguna)"}
+SEVERITIES = {"es": {"blocking": "Bloqueante", "major": "Mayor", "minor": "Menor"}}
+NONE = {"es": "(ninguna)"}
 
 # One blue, light to dark by a failure's weight (an ordinal ramp, checked
 # with the dataviz validator: monotone, the light end at 2.06:1).
@@ -47,12 +46,6 @@ SERIES_COLOURS = {"conformity": "#257de0", "igcd": "#f47230"}
 BAR_COLOUR = "#257de0"
 
 COLUMNS = {
-    "en": {"dataset": "Dataset", "cut": "Cut", "for_cut": "Cut of the trend",
-           "records": "Records", "failures": "Failures", "conformity": "Conformity",
-           "igcd": "IGCD", "rule": "Rule", "field": "Field", "dimension": "Dimension (key)",
-           "dimension_label": "Dimension", "severity": "Severity (key)",
-           "severity_label": "Severity", "applies": "Applies to", "rules": "Rules",
-           "icd": "Mean ICD", "worst_rank": "Rank (worst first)"},
     "es": {"dataset": "Conjunto de datos", "cut": "Corte", "for_cut": "Corte de la tendencia",
            "records": "Registros", "failures": "Fallos", "conformity": "Conformidad",
            "igcd": "IGCD", "rule": "Regla", "field": "Campo", "dimension": "Dimensión (clave)",
@@ -62,32 +55,6 @@ COLUMNS = {
 }
 
 TEXTS = {
-    "en": {
-        "title": "Data quality", "filter_dataset": "Dataset", "filter_cut": "Cut",
-        "tile_conformity": "Conformity of the cut", "tile_igcd": "IGCD of the cut",
-        "tile_records": "Records evaluated",
-        "tile_conformity_note": "All the cut's failures over all its rules' applications.",
-        "tile_igcd_note": "The mean ICD of the entities (of the records without an entity key).",
-        "tile_records_note": "The records of the cut's evaluation.",
-        "trend": "Conformity and IGCD by cut",
-        "trend_note": ("The last 12 cuts up to the chosen one. The axis does not start at zero: "
-                       "read the table before speaking of a change."),
-        "rules": f"Rules with the lowest conformity (worst {TOP})",
-        "rules_note": ("1 − failures / applies per rule. A rule that applied to no record has no "
-                       "conformity and is left out of the bars."),
-        "dimensions": "Failures by dimension and severity",
-        "dimensions_note": "A record failing three rules counts three. Blocking and major first.",
-        "fields": f"Fields with the most failures (top {TOP})",
-        "fields_note": "The failures of the rules that check each field (their `field`).",
-        "icd": f"Fields with the lowest ICD (lowest {TOP})",
-        "icd_note": ("Each field's mean ICD over the records where it has one; it weighs severity "
-                     "and, for fields that expire, their age."),
-        "trend_table": "Conformity and IGCD by cut (table)",
-        "rules_table": "Conformity by rule (table)",
-        "dimensions_table": "Failures by dimension and severity (table)",
-        "fields_table": "Failures by field (table)",
-        "icd_table": "ICD by field (table)",
-    },
     "es": {
         "title": "Calidad de los datos", "filter_dataset": "Conjunto de datos",
         "filter_cut": "Corte",
@@ -168,7 +135,7 @@ def select(lang, key):
 
 def datasets():
     out = []
-    for lang in ("en", "es"):
+    for lang in LANGS:
         for key, (_, dttm, cols) in TABLES.items():
             out.append({"key": f"{key}_{lang}", "name": f"qd_quality_{key}_{lang}",
                         "sql": select(lang, key), "dttm": dttm,
@@ -186,7 +153,7 @@ def label_colours(lang):
 def dashboards():
     return [{"lang": lang, "slug": f"qd-quality-{lang}", "uuid": DASHBOARD_UUIDS[lang],
              "filter_dataset": f"trend_{lang}", "texts": TEXTS[lang],
-             "label_colors": label_colours(lang)} for lang in ("es", "en")]
+             "label_colors": label_colours(lang)} for lang in LANGS]
 
 
 def metric(expr, label):

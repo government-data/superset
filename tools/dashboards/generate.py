@@ -5,11 +5,11 @@ sorted keys, a fixed timestamp, fixed UUIDs, no database (every dataset
 names the "Quality results" connection by its UUID, which superset-init
 makes). JSON is YAML: Superset's importer reads the files as written.
 
-In Spanish and English: the quality dimensions' dashboards (core decision
-0095, step 6), over gold's `v_chart_dimensions_by_field` and
-`v_chart_dimensions_by_cut` (tools/dashboards/dimensions.py), and the
-quality dashboards over the rule charts' `v_chart_<id>`
-(tools/dashboards/quality.py).
+In Spanish only (the user's ruling of 2026-12-01): the quality
+dimensions' dashboard (core decision 0095, step 6), over gold's
+`v_chart_dimensions_by_field` and `v_chart_dimensions_by_cut`
+(tools/dashboards/dimensions.py), and the quality dashboard over the
+rule charts' `v_chart_<id>` (tools/dashboards/quality.py).
 
     python3 tools/dashboards/generate.py            # write assets/
     python3 tools/dashboards/generate.py --check    # assets/ is what the definition gives
