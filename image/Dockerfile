@@ -29,4 +29,9 @@ COPY --chown=root:root --chmod=0444 config/superset_config.py /app/pythonpath/su
 RUN install -d -o root -g root -m 0755 /app/qd
 COPY --chown=root:root --chmod=0444 init/superset_init.py /app/qd/superset_init.py
 COPY --chown=root:root --chmod=0444 init/superset_config_import.py /app/qd/superset_config_import.py
+COPY --chown=root:root --chmod=0444 init/shipped_assets.py /app/qd/shipped_assets.py
+# The dashboards the module ships (assets/, tools/dashboards/generate.py),
+# imported by superset-init; folders 0755, files 0444.
+COPY --chown=root:root assets /app/qd/assets
+RUN find /app/qd/assets -type d -exec chmod 0755 {} + && find /app/qd/assets -type f -exec chmod 0444 {} +
 USER superset

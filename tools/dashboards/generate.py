@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""The dashboards the module ships (core decision 0089, point 7), from one
+definition, in Superset's assets export format, unpacked under `assets/`:
+sorted keys, a fixed timestamp, fixed UUIDs, no database (every dataset
+names the "Quality results" connection by its UUID, which superset-init
+makes). JSON is YAML: Superset's importer reads the files as written.
+
+So far the quality dimensions' dashboards (core decision 0095, step 6), in
+Spanish and English, over gold's `v_chart_dimensions_by_field` and
+`v_chart_dimensions_by_cut`.
+
+    python3 tools/dashboards/generate.py            # write assets/
+    python3 tools/dashboards/generate.py --check    # assets/ is what the definition gives
+"""
+
+import argparse
+import json
+import shutil
+import sys
+import uuid
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dimensions  # noqa: E402  (the definition, beside this file)
+
+ROOT = Path(__file__).resolve().parents[2]
+ASSETS = ROOT / "assets"
+# The export's timestamp: the same each run, so the files change only when
+# the dashboards do.
+FIXED_TIMESTAMP = "2000-01-01T00:00:00+00:00"
+# superset-init's connection (init/superset_init.py, DATABASE_UUID).
+DATABASE_UUID = "4cb5b7e6-1e14-53af-be23-5e3590f0bf3a"
+# The namespace of every UUID derived from a name below; never changed.
+NS = uuid.UUID("cab9afad-9d17-46de-aad5-05f6cc3c41af")
+
+
+def uid(name):
+    return str(uuid.uuid5(NS, name))
+
+
+def dataset_file(ds):
+    """A virtual dataset over gold, as Superset's export writes one."""
+    return {
+        "table_name": ds["name"], "main_dttm_col": ds.get("dttm"), "description": None,
+        "default_endpoint": None, "offset": 0, "cache_timeout": None, "catalog": None,
+        "schema": "quality_gold", "sql": ds["sql"], "params": None, "template_params": None,
+        "filter_select_enabled": True, "fetch_values_predicate": None, "extra": None,
+        "normalize_columns": False, "always_filter_main_dttm": False,
+        "uuid": uid("dataset-" + ds["name"]), "version": "1.0.0",
+        "database_uuid": DATABASE_UUID,
+        "metrics": [{"metric_name": "count", "verbose_name": "COUNT(*)", "metric_type": "count",
+                     "expression": "COUNT(*)", "description": None, "d3format": None,
+                     "currency": None, "extra": {"warning_markdown": None},
+                     "warning_text": None}],
+        "columns": [{"column_name": name, "verbose_name": label, "is_dttm": name == ds.get("dttm"),
+                     "is_active": True, "type": ty, "advanced_data_type": None, "groupby": True,
+                     "filterable": True, "expression": None, "description": None,
+                     "python_date_format": None, "extra": {}}
+                    for name, ty, label in sorted(ds["columns"])],
+    }
+
+
+def position(title, charts):
+    pos = {"DASHBOARD_VERSION_KEY": "v2",
+           "ROOT_ID": {"type": "ROOT", "id": "ROOT_ID", "children": ["GRID_ID"]},
+           "GRID_ID": {"type": "GRID", "id": "GRID_ID", "children": [], "parents": ["ROOT_ID"]},
+           "HEADER_ID": {"id": "HEADER_ID", "type": "HEADER", "meta": {"text": title}}}
+    rows = {}
+    for n, ch in enumerate(charts, 1):
+        row = f"ROW-{ch['row']}"
+        if row not in rows:
+            rows[row] = {"type": "ROW", "id": row, "children": [], "parents": ["ROOT_ID", "GRID_ID"],
+                         "meta": {"background": "BACKGROUND_TRANSPARENT"}}
+            pos["GRID_ID"]["children"].append(row)
+        cid = f"CHART-{ch['key']}"
+        rows[row]["children"].append(cid)
+        # chartId: numbered by the chart's place, as the normaliser does;
+        # the importer replaces it with the installation's id.
+        pos[cid] = {"type": "CHART", "id": cid, "children": [], "parents": ["ROOT_ID", "GRID_ID", row],
+                    "meta": {"width": ch["width"], "height": ch["height"], "chartId": n,
+                             "uuid": ch["uuid"], "sliceName": ch["title"]}}
+    pos.update(rows)
+    return pos
+
+
+def native_filter(key, name, column, dataset_uuid, parent=None):
+    """A required single choice that starts on its first value (the newest
+    cut: values sorted descending)."""
+    return {"id": f"NATIVE_FILTER-{key}", "name": name, "filterType": "filter_select",
+            "type": "NATIVE_FILTER", "targets": [{"datasetUuid": dataset_uuid, "column": {"name": column}}],
+            "controlValues": {"enableEmptyFilter": True, "defaultToFirstItem": True,
+                              "multiSelect": False, "searchAllOptions": False,
+                              "inverseSelection": False, "sortAscending": column != "cut"},
+            "defaultDataMask": {"extraFormData": {}, "filterState": {}, "ownState": {}},
+            "cascadeParentIds": [f"NATIVE_FILTER-{parent}"] if parent else [],
+            "scope": {"rootPath": ["ROOT_ID"], "excluded": []}, "description": "",
+            "chartsInScope": [], "tabsInScope": []}
+
+
+def dashboard_file(board, charts, datasets):
+    by_field = datasets[board["filter_dataset"]]["uuid"]
+    t = board["texts"]
+    filters = [native_filter("dataset", t["filter_dataset"], "dataset", by_field),
+               native_filter("cut", t["filter_cut"], "cut", by_field, parent="dataset")]
+    return {"dashboard_title": t["title"], "description": None, "css": "", "slug": board["slug"],
+            "certified_by": None, "certification_details": None, "published": True,
+            "uuid": board["uuid"], "position": position(t["title"], charts),
+            "metadata": {"color_scheme": "supersetColors", "label_colors": {},
+                         "shared_label_colors": [], "color_scheme_domain": [],
+                         "cross_filters_enabled": False, "native_filter_configuration": filters,
+                         "chart_configuration": {}, "refresh_frequency": 0,
+                         "timed_refresh_immune_slices": [], "expanded_slices": {},
+                         "default_filters": "{}"},
+            "version": "1.0.0"}
+
+
+def files():
+    """Every file of the assets, by its path under assets/, as values."""
+    out = {"metadata.yaml": {"version": "1.0.0", "type": "assets", "timestamp": FIXED_TIMESTAMP}}
+    datasets = {}
+    for ds in dimensions.datasets():
+        f = dataset_file(ds)
+        datasets[ds["key"]] = f
+        out[f"datasets/{ds['name']}.yaml"] = f
+    for board in dimensions.dashboards():
+        charts = []
+        for ch in dimensions.charts(board["lang"]):
+            ch = {**ch, "uuid": uid(f"chart-{board['slug']}-{ch['key']}")}
+            charts.append(ch)
+            params = {**ch["params"], "datasource": "0__table", "annotation_layers": [],
+                      "time_range": "No filter", "extra_form_data": {}, "dashboards": []}
+            out[f"charts/{board['slug']}_{ch['key']}.yaml"] = {
+                "slice_name": ch["title"], "description": ch.get("description"),
+                "certified_by": None, "certification_details": None,
+                "viz_type": params["viz_type"], "params": params, "query_context": None,
+                "cache_timeout": None, "uuid": ch["uuid"], "version": "1.0.0",
+                "dataset_uuid": datasets[ch["dataset"]]["uuid"]}
+        out[f"dashboards/{board['slug']}.yaml"] = dashboard_file(board, charts, datasets)
+    return out
+
+
+def render(body):
+    return json.dumps(body, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def validate(out):
+    """What the importer needs and the decision asks: every chart a
+    dashboard places exists, every chart's dataset is shipped, both
+    languages place the same charts, no connection is shipped."""
+    uuids = {v["uuid"] for k, v in out.items() if k.startswith(("charts/", "datasets/"))}
+    sets = {v["uuid"] for k, v in out.items() if k.startswith("datasets/")}
+    counts = []
+    for k, v in out.items():
+        assert not k.startswith("databases/"), f"{k}: the module's connection is never shipped"
+        if k.startswith("charts/"):
+            assert v["dataset_uuid"] in sets, f"{k}: its dataset is not shipped"
+        if k.startswith("dashboards/"):
+            placed = [m["meta"]["uuid"] for m in v["position"].values()
+                      if isinstance(m, dict) and m.get("type") == "CHART"]
+            assert set(placed) <= uuids, f"{k}: places a chart not shipped"
+            for f in v["metadata"]["native_filter_configuration"]:
+                assert all(t["datasetUuid"] in sets for t in f["targets"]), f"{k}: a filter's dataset"
+            counts.append(len(placed))
+    assert counts and len(set(counts)) == 1, f"the languages place different charts: {counts}"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--check", action="store_true", help="fail if assets/ differs from the definition")
+    a = ap.parse_args()
+    out = files()
+    validate(out)
+    if a.check:
+        have = {p.relative_to(ASSETS).as_posix(): p.read_text(encoding="utf-8")
+                for p in ASSETS.rglob("*.yaml")} if ASSETS.is_dir() else {}
+        want = {k: render(v) for k, v in out.items()}
+        diff = sorted(k for k in set(have) | set(want) if have.get(k) != want.get(k))
+        if diff:
+            sys.exit("assets/ differs from the definition (run tools/dashboards/generate.py): "
+                     + ", ".join(diff))
+        print(f"assets: {len(want)} files as the definition gives")
+        return
+    shutil.rmtree(ASSETS, ignore_errors=True)
+    for name, body in sorted(out.items()):
+        path = ASSETS / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(render(body), encoding="utf-8")
+    print(f"wrote {ASSETS.relative_to(ROOT)}: {len(out)} files")
+
+
+if __name__ == "__main__":
+    main()
