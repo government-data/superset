@@ -20,8 +20,10 @@
 # - `superset`, the web service under /bi, reached by Traefik on the edge
 #   network as bi-superset-superset (module.yaml's route), and the core's
 #   PostgreSQL on the database network.
-# - `valkey`, Superset's cache and rate limits only, on the module's own
-#   network; never used for events.
+# - `valkey`, Superset's cache, rate limits and server-side sessions, on
+#   the module's own network; never used for events. It writes an
+#   append-only file to its volume, so the sessions survive the container
+#   being made again (a reload or an update) and nobody signs in again.
 #
 # Secrets are the files the agent writes in QD_SECRETS_DIR (quality-sdk
 # decision 0009), owned by uid 1000 with mode 0400: the three services run
@@ -142,7 +144,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     secrets: [valkey-password]
-    entrypoint: ["sh", "-c", 'exec valkey-server --requirepass "$$(cat /run/secrets/valkey-password)" --dir /data --save "" --appendonly no']
+    entrypoint: ["sh", "-c", 'exec valkey-server --requirepass "$$(cat /run/secrets/valkey-password)" --dir /data --save "" --appendonly yes --appendfsync everysec']
     restart: unless-stopped
     networks: [cache]
     volumes:

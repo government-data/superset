@@ -96,7 +96,9 @@ data:
     - name: bi_superset
       create: true
       critical: true
-  # A cache only: rebuilt from Trino, never needed back.
+  # The cache, rebuilt from Trino, and the people's sessions (an
+  # append-only file, kept when the containers are made again): losing it
+  # only signs people in again, so it is never needed back.
   volumes:
     - name: valkey-data
       service: valkey
