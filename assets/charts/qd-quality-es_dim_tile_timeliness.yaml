@@ -9,9 +9,9 @@
       {
         "clause": "WHERE",
         "expressionType": "SQL",
-        "filterOptionName": "filter_4336e158",
+        "filterOptionName": "filter_f9b54837",
         "isExtra": false,
-        "sqlExpression": "dimension = 'validity'"
+        "sqlExpression": "dimension = 'timeliness'"
       },
       {
         "clause": "WHERE",
@@ -25,14 +25,14 @@
     "conditional_formatting": [
       {
         "colorScheme": "#c0392b",
-        "column": "Validez",
+        "column": "Oportunidad",
         "operator": "<",
         "targetValue": 0.8,
         "useGradient": false
       },
       {
         "colorScheme": "#a15c00",
-        "column": "Validez",
+        "column": "Oportunidad",
         "operator": "≤ x <",
         "targetValueLeft": 0.8,
         "targetValueRight": 0.95,
@@ -40,7 +40,7 @@
       },
       {
         "colorScheme": "#1a7f37",
-        "column": "Validez",
+        "column": "Oportunidad",
         "operator": "≥",
         "targetValue": 0.95,
         "useGradient": false
@@ -55,8 +55,8 @@
     "metric": {
       "expressionType": "SQL",
       "hasCustomLabel": true,
-      "label": "Validez",
-      "optionName": "metric_be8eda17",
+      "label": "Oportunidad",
+      "optionName": "metric_7c6aba06",
       "sqlExpression": "AVG(value)"
     },
     "show_metric_name": false,
@@ -68,8 +68,8 @@
     "y_axis_format": ".1%"
   },
   "query_context": null,
-  "slice_name": "Validez",
-  "uuid": "15ab8fba-d41d-568e-8592-622fa26f0d87",
+  "slice_name": "Oportunidad",
+  "uuid": "6e8d93da-f898-55e7-ad38-cfac7113cf35",
   "version": "1.0.0",
   "viz_type": "big_number_total"
 }

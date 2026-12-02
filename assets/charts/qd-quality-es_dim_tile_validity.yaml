@@ -9,9 +9,9 @@
       {
         "clause": "WHERE",
         "expressionType": "SQL",
-        "filterOptionName": "filter_6e679787",
+        "filterOptionName": "filter_4336e158",
         "isExtra": false,
-        "sqlExpression": "dimension = 'consistency'"
+        "sqlExpression": "dimension = 'validity'"
       },
       {
         "clause": "WHERE",
@@ -25,14 +25,14 @@
     "conditional_formatting": [
       {
         "colorScheme": "#c0392b",
-        "column": "Consistencia",
+        "column": "Validez",
         "operator": "<",
         "targetValue": 0.8,
         "useGradient": false
       },
       {
         "colorScheme": "#a15c00",
-        "column": "Consistencia",
+        "column": "Validez",
         "operator": "≤ x <",
         "targetValueLeft": 0.8,
         "targetValueRight": 0.95,
@@ -40,7 +40,7 @@
       },
       {
         "colorScheme": "#1a7f37",
-        "column": "Consistencia",
+        "column": "Validez",
         "operator": "≥",
         "targetValue": 0.95,
         "useGradient": false
@@ -55,8 +55,8 @@
     "metric": {
       "expressionType": "SQL",
       "hasCustomLabel": true,
-      "label": "Consistencia",
-      "optionName": "metric_08ba6d4b",
+      "label": "Validez",
+      "optionName": "metric_be8eda17",
       "sqlExpression": "AVG(value)"
     },
     "show_metric_name": false,
@@ -68,8 +68,8 @@
     "y_axis_format": ".1%"
   },
   "query_context": null,
-  "slice_name": "Consistencia",
-  "uuid": "c8cc60be-f5a8-5497-a487-c46c7292ea91",
+  "slice_name": "Validez",
+  "uuid": "b5ddba92-c717-5037-ad34-1f18086ba6d0",
   "version": "1.0.0",
   "viz_type": "big_number_total"
 }

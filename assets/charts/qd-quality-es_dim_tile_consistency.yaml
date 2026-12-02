@@ -9,9 +9,9 @@
       {
         "clause": "WHERE",
         "expressionType": "SQL",
-        "filterOptionName": "filter_f9b54837",
+        "filterOptionName": "filter_6e679787",
         "isExtra": false,
-        "sqlExpression": "dimension = 'timeliness'"
+        "sqlExpression": "dimension = 'consistency'"
       },
       {
         "clause": "WHERE",
@@ -25,14 +25,14 @@
     "conditional_formatting": [
       {
         "colorScheme": "#c0392b",
-        "column": "Oportunidad",
+        "column": "Consistencia",
         "operator": "<",
         "targetValue": 0.8,
         "useGradient": false
       },
       {
         "colorScheme": "#a15c00",
-        "column": "Oportunidad",
+        "column": "Consistencia",
         "operator": "≤ x <",
         "targetValueLeft": 0.8,
         "targetValueRight": 0.95,
@@ -40,7 +40,7 @@
       },
       {
         "colorScheme": "#1a7f37",
-        "column": "Oportunidad",
+        "column": "Consistencia",
         "operator": "≥",
         "targetValue": 0.95,
         "useGradient": false
@@ -55,8 +55,8 @@
     "metric": {
       "expressionType": "SQL",
       "hasCustomLabel": true,
-      "label": "Oportunidad",
-      "optionName": "metric_7c6aba06",
+      "label": "Consistencia",
+      "optionName": "metric_08ba6d4b",
       "sqlExpression": "AVG(value)"
     },
     "show_metric_name": false,
@@ -68,8 +68,8 @@
     "y_axis_format": ".1%"
   },
   "query_context": null,
-  "slice_name": "Oportunidad",
-  "uuid": "b1127e7b-44c3-520a-b30c-69dc5c9e4d44",
+  "slice_name": "Consistencia",
+  "uuid": "419ed32e-9371-59ae-84a1-d9c7b89a331a",
   "version": "1.0.0",
   "viz_type": "big_number_total"
 }

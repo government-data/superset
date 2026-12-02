@@ -16,7 +16,7 @@ import subprocess
 import uuid
 from urllib.parse import urlsplit
 
-from shipped_assets import import_assets
+from shipped_assets import import_assets, retire
 
 # Role -> the Superset role it starts from. QD Guest gets no datasource
 # permission: a guest reaches a dataset only through a chart of the
@@ -108,6 +108,7 @@ def main():
         db.session.commit()
         print("roles:", ", ".join(sorted(r.name for r in sm.get_all_roles())))
         import_assets(db, sm.find_user(username=INIT_USER), DATABASE_UUID)
+        retire(db)
 
 
 if __name__ == "__main__":

@@ -21,6 +21,8 @@ the texts people read are the only Spanish here.
 
 import uuid
 
+import dimensions
+
 # Fixed: an installation's links and the embedded records name them.
 DASHBOARD_UUIDS = {"es": "6f0f5c2e-3b8e-4d61-9a57-2f1c8d7e4b10"}
 # The languages shipped.
@@ -165,9 +167,16 @@ def label_colours(lang):
     return out
 
 
+# The summary tab's rows; the rest of rule_charts' go to the rules' tab.
+SUMMARY_ROWS = ("tiles", "trend", "trend_table")
+# The dashboard's tabs, in order (the user's ruling of 2026-12-02).
+TABS = {"es": [("summary", "Resumen"), ("dimensions", "Dimensiones"),
+               ("rules", "Reglas y campos")]}
+
+
 def dashboards():
     return [{"lang": lang, "slug": f"qd-quality-{lang}", "uuid": DASHBOARD_UUIDS[lang],
-             "filter_dataset": f"trend_{lang}", "texts": TEXTS[lang],
+             "filter_dataset": f"trend_{lang}", "texts": TEXTS[lang], "tabs": TABS[lang],
              "label_colors": label_colours(lang)} for lang in LANGS]
 
 
@@ -246,8 +255,19 @@ def table(columns, order, formats):
 
 
 def charts(lang):
-    """The dashboard's charts in order, with their row and size (a row is
-    12 wide; a height unit is 8 px)."""
+    """The dashboard's charts in order, each with its tab, row and size (a
+    row is 12 wide; a height unit is 8 px): the summary's, the quality
+    dimensions' (tools/dashboards/dimensions.py) and the rules'."""
+    own = rule_charts(lang)
+    summary = [{**ch, "tab": "summary"} for ch in own if ch["row"] in SUMMARY_ROWS]
+    rules = [{**ch, "tab": "rules"} for ch in own if ch["row"] not in SUMMARY_ROWS]
+    dims = [{**ch, "key": "dim_" + ch["key"], "tab": "dimensions"}
+            for ch in dimensions.charts(lang)]
+    return summary + dims + rules
+
+
+def rule_charts(lang):
+    """The summary's and the rules' charts in order."""
     t, c = TEXTS[lang], COLUMNS[lang]
     ds = {k: f"{k}_{lang}" for k in TABLES}
     top = where(f"worst_rank <= {TOP}")
@@ -282,14 +302,14 @@ def charts(lang):
            table(["rule", "rule_text_short", "field", "dimension_label", "severity_label",
                   "applies", "failures", "conformity"], [("worst_rank", True)],
                  {"conformity": ".1%"})),
-        ch("dimensions_table", "dimensions", "detail", 6, 50,
+        ch("dimensions_table", "dimensions", "detail", 4, 50,
            table(["dimension_label", "severity_label", "rules", "applies", "failures"],
                  [("failures", False), ("dimension_label", True)], {})),
-        ch("fields_table", "fields", "detail", 6, 50,
+        ch("fields_table", "fields", "detail", 4, 50,
            table(["field", "rules", "applies", "failures"], [("worst_rank", True)], {})),
-        ch("trend_table", "trend", "detail_2", 6, 50,
+        ch("trend_table", "trend", "trend_table", 12, 40,
            table(["for_cut", "records", "failures", "conformity", "igcd"], [("for_cut", False)],
                  {"conformity": ".1%", "igcd": ".4f"})),
-        ch("icd_table", "icd", "detail_2", 6, 50,
+        ch("icd_table", "icd", "detail", 4, 50,
            table(["field", "icd"], [("worst_rank", True)], {"icd": ".4f"})),
     ]

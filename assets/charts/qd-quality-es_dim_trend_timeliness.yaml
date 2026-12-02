@@ -9,9 +9,9 @@
       {
         "clause": "WHERE",
         "expressionType": "SQL",
-        "filterOptionName": "filter_6e679787",
+        "filterOptionName": "filter_f9b54837",
         "isExtra": false,
-        "sqlExpression": "dimension = 'consistency'"
+        "sqlExpression": "dimension = 'timeliness'"
       }
     ],
     "annotation_layers": [],
@@ -28,8 +28,8 @@
       {
         "expressionType": "SQL",
         "hasCustomLabel": true,
-        "label": "Consistencia",
-        "optionName": "metric_08ba6d4b",
+        "label": "Oportunidad",
+        "optionName": "metric_7c6aba06",
         "sqlExpression": "AVG(value)"
       }
     ],
@@ -60,8 +60,8 @@
     "zoomable": false
   },
   "query_context": null,
-  "slice_name": "Consistencia en los últimos 12 cortes",
-  "uuid": "2940555d-e691-576a-8e59-79dd610fd773",
+  "slice_name": "Oportunidad en los últimos 12 cortes",
+  "uuid": "e2d65a80-4179-59c2-bfcf-a0e7e67eb90b",
   "version": "1.0.0",
   "viz_type": "echarts_timeseries_line"
 }

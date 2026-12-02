@@ -16,6 +16,12 @@ from pathlib import Path
 
 ASSETS = Path(os.environ.get("QD_ASSETS_PATH", "/app/qd/assets"))
 FOLDERS = ("dashboards", "charts", "datasets")
+# Dashboards an earlier version shipped and this one does not: removed at
+# import with the charts only they placed (the user's rulings of
+# 2026-12-01 and 2026-12-02: Spanish only, the dimensions a tab of the
+# data quality dashboard).
+RETIRED = {"ee42502e-e1dc-4396-aa25-509e6944c6a8": "qd-dimensions-es",
+           "d0ef0d4a-7422-4c74-a424-622a795950cd": "qd-dimensions-en"}
 
 
 def read_assets(root):
@@ -44,22 +50,46 @@ def check_connection(contents, database_uuid):
 
 
 def scope_filters(dashboard, ids):
-    """Every native filter of the dashboard over every chart on it: the
-    export's `chartsInScope` holds chart ids, which the importer does not
-    remap, and the dashboard applies a filter only to the charts listed
-    there. Returns whether the metadata changed."""
+    """Every native filter of the dashboard over every chart and every tab
+    of it: the export's `chartsInScope` holds chart ids, which the importer
+    does not remap, and the dashboard applies a filter only to the charts
+    listed there; `tabsInScope`, the tabs of its layout, keeps the filter
+    in the bar on every tab. Returns whether the metadata changed."""
     import json
 
     meta = json.loads(dashboard.json_metadata or "{}")
+    layout = json.loads(dashboard.position_json or "{}")
     ids = sorted(ids)
+    tabs = sorted(k for k, v in layout.items() if isinstance(v, dict) and v.get("type") == "TAB")
     changed = False
     for f in meta.get("native_filter_configuration", []):
-        if f.get("chartsInScope") != ids or f.get("tabsInScope") != []:
-            f["chartsInScope"], f["tabsInScope"] = ids, []
+        if f.get("chartsInScope") != ids or f.get("tabsInScope") != tabs:
+            f["chartsInScope"], f["tabsInScope"] = ids, tabs
             changed = True
     if changed:
         dashboard.json_metadata = json.dumps(meta, sort_keys=True)
     return changed
+
+
+def retire(db):
+    """Deletes the retired dashboards and every chart they placed that no
+    other dashboard places (an author's chart on another dashboard stays).
+    Returns how many dashboards were deleted."""
+    from uuid import UUID
+
+    from superset.models.dashboard import Dashboard
+
+    gone = db.session.query(Dashboard).filter(
+        Dashboard.uuid.in_([UUID(u) for u in RETIRED])).all()
+    for d in gone:
+        only = [c for c in d.slices if all(o.id == d.id for o in c.dashboards)]
+        print(f"dashboard {d.uuid} {d.slug} retired, charts={len(only)}")
+        d.slices = []
+        db.session.delete(d)
+        for c in only:
+            db.session.delete(c)
+    db.session.commit()
+    return len(gone)
 
 
 def import_assets(db, owner, database_uuid):

@@ -95,7 +95,7 @@
   },
   "query_context": null,
   "slice_name": "Campos por dimensión, el peor primero",
-  "uuid": "5e8896f9-3b68-53e3-ac4a-9836cb3bbe71",
+  "uuid": "bd4e228e-ba80-56d0-89c5-082c6225b8d5",
   "version": "1.0.0",
   "viz_type": "pivot_table_v2"
 }

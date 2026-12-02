@@ -1,5 +1,6 @@
-"""The quality dimensions' dashboards (core decision 0095, point 3.5), one
-per language shipped (`LANGS`: Spanish only), read from top to bottom:
+"""The quality dimensions' tab of the data quality dashboard (core decision
+0095, point 3.5; tools/dashboards/quality.py places it), per language
+shipped (`LANGS`: Spanish only), read from top to bottom:
 
 - six tiles, one per dimension: the dataset's value for the chosen cut
   (the plain mean of its fields), coloured by band;
@@ -21,9 +22,6 @@ import uuid
 
 # The languages shipped: Spanish only (the user's ruling of 2026-12-01).
 LANGS = ("es",)
-# Fixed: an installation's links and the embedded records name them.
-DASHBOARD_UUIDS = {"es": "ee42502e-e1dc-4396-aa25-509e6944c6a8",
-                   "en": "d0ef0d4a-7422-4c74-a424-622a795950cd"}
 
 # The guide's order and names (the user guide's dimensions page).
 ORDER = ("completeness", "validity", "uniqueness", "accuracy", "consistency", "timeliness")
@@ -170,11 +168,6 @@ def datasets():
                         "sql": sql, "dttm": dttm,
                         "columns": [(c, ty, COLUMNS[lang][c]) for c, ty in cols]})
     return out
-
-
-def dashboards():
-    return [{"lang": lang, "slug": f"qd-dimensions-{lang}", "uuid": DASHBOARD_UUIDS[lang],
-             "filter_dataset": f"by_field_{lang}", "texts": TEXTS[lang]} for lang in LANGS]
 
 
 def metric(expr, label):
