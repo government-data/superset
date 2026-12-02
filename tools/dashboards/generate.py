@@ -23,10 +23,13 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import dimensions  # noqa: E402  (the definitions, beside this file)
+import advisors  # noqa: E402  (the definitions, beside this file)
+import dimensions  # noqa: E402
 import quality  # noqa: E402
 
-DEFINITIONS = (dimensions, quality)
+DEFINITIONS = (dimensions, quality, advisors)
+# The definitions that ship dashboards (their charts and filters).
+BOARDS = (quality, advisors)
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "assets"
@@ -106,9 +109,10 @@ def position(title, charts, tabs=None):
     return pos
 
 
-def native_filter(key, name, column, dataset_uuid, parent=None):
+def native_filter(key, name, column, dataset_uuid, parent=None, required=True):
     """A required single choice that starts on its first value (the newest
-    cut: values sorted descending), over the whole dashboard. `requiredFirst`
+    cut: values sorted descending), over the whole dashboard; not
+    `required`, an optional single choice that starts empty. `requiredFirst`
     makes the dashboard wait for that first value and apply it before the
     charts load: without it the charts load unfiltered (every dataset and
     cut together) until a person presses Apply. No
@@ -116,20 +120,25 @@ def native_filter(key, name, column, dataset_uuid, parent=None):
     remap; superset-init writes it after the import (init/shipped_assets.py)."""
     return {"id": f"NATIVE_FILTER-{key}", "name": name, "filterType": "filter_select",
             "type": "NATIVE_FILTER", "targets": [{"datasetUuid": dataset_uuid, "column": {"name": column}}],
-            "controlValues": {"enableEmptyFilter": True, "defaultToFirstItem": True,
+            "controlValues": {"enableEmptyFilter": required, "defaultToFirstItem": required,
                               "multiSelect": False, "searchAllOptions": False,
                               "inverseSelection": False, "sortAscending": column != "cut"},
             "defaultDataMask": {"extraFormData": {}, "filterState": {}, "ownState": {}},
             "cascadeParentIds": [f"NATIVE_FILTER-{parent}"] if parent else [],
             "scope": {"rootPath": ["ROOT_ID"], "excluded": []}, "description": "",
-            "requiredFirst": True}
+            "requiredFirst": required}
 
 
 def dashboard_file(board, charts, datasets):
-    by_field = datasets[board["filter_dataset"]]["uuid"]
     t = board["texts"]
-    filters = [native_filter("dataset", t["filter_dataset"], "dataset", by_field),
-               native_filter("cut", t["filter_cut"], "cut", by_field, parent="dataset")]
+    if "filters" in board:
+        # (key, name, column, dataset key, required, parent)
+        filters = [native_filter(k, name, col, datasets[ds]["uuid"], parent, required)
+                   for k, name, col, ds, required, parent in board["filters"]]
+    else:
+        by_field = datasets[board["filter_dataset"]]["uuid"]
+        filters = [native_filter("dataset", t["filter_dataset"], "dataset", by_field),
+                   native_filter("cut", t["filter_cut"], "cut", by_field, parent="dataset")]
     return {"dashboard_title": t["title"], "description": None, "css": "", "slug": board["slug"],
             "certified_by": None, "certification_details": None, "published": True,
             "uuid": board["uuid"], "position": position(t["title"], charts, board.get("tabs")),
@@ -151,7 +160,7 @@ def files():
         f = dataset_file(ds)
         datasets[ds["key"]] = f
         out[f"datasets/{ds['name']}.yaml"] = f
-    for m, board in ((quality, b) for b in quality.dashboards()):
+    for m, board in ((m, b) for m in BOARDS for b in m.dashboards()):
         charts = []
         keys = [ch["key"] for ch in m.charts(board["lang"])]
         assert len(keys) == len(set(keys)), f"{board['slug']}: two charts share a key"
@@ -194,7 +203,8 @@ def validate(out):
             for f in v["metadata"]["native_filter_configuration"]:
                 assert all(t["datasetUuid"] in sets for t in f["targets"]), f"{k}: a filter's dataset"
                 assert "chartsInScope" not in f, f"{k}: a filter names chart ids"
-                assert f.get("requiredFirst"), f"{k}: a filter does not apply before the charts"
+                first = f["controlValues"]["defaultToFirstItem"]
+                assert f.get("requiredFirst") == first, f"{k}: a filter does not apply before the charts"
             counts.setdefault(v["slug"].rsplit("-", 1)[0], set()).add(len(placed))
     assert counts, "no dashboard"
     for family, n in counts.items():

@@ -23,6 +23,14 @@ field x dimension with the counts beneath, and the last twelve cuts per
 dimension; completeness, a share missing, on its own panels with its
 colours reversed and "lower is better"; filters by dataset and cut.
 
+Also `qd-advisor-es` ("Calidad por asesor", core decision 0098), over
+gold's `v_chart_advisor_score`, `v_chart_advisor_fields`,
+`v_chart_advisor_timeline` and `v_advisor_office`
+(`tools/dashboards/advisors.py`): one dashboard for every advisor, in the
+tabs Mi calidad, Qué corregir, Correcciones and Asesores (the
+supervisors' ranking), with a cut filter and optional office and advisor
+filters over every chart.
+
 ## Verification
 
 Scripts in `tools/verify/` check external behaviour against the pinned

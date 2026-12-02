@@ -1,0 +1,722 @@
+{
+  "certification_details": null,
+  "certified_by": null,
+  "css": "",
+  "dashboard_title": "Calidad por asesor",
+  "description": null,
+  "metadata": {
+    "chart_configuration": {},
+    "color_scheme": "supersetColors",
+    "color_scheme_domain": [],
+    "cross_filters_enabled": false,
+    "default_filters": "{}",
+    "expanded_slices": {},
+    "label_colors": {
+      "Abiertos": "#257de0",
+      "Cerrados": "#1a7f37",
+      "Nuevos": "#f47230"
+    },
+    "native_filter_configuration": [
+      {
+        "cascadeParentIds": [],
+        "controlValues": {
+          "defaultToFirstItem": true,
+          "enableEmptyFilter": true,
+          "inverseSelection": false,
+          "multiSelect": false,
+          "searchAllOptions": false,
+          "sortAscending": false
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-cut",
+        "name": "Corte",
+        "requiredFirst": true,
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "cut"
+            },
+            "datasetUuid": "81df095d-50b1-52be-a431-ff1e163a2391"
+          }
+        ],
+        "type": "NATIVE_FILTER"
+      },
+      {
+        "cascadeParentIds": [],
+        "controlValues": {
+          "defaultToFirstItem": false,
+          "enableEmptyFilter": false,
+          "inverseSelection": false,
+          "multiSelect": false,
+          "searchAllOptions": false,
+          "sortAscending": true
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-office",
+        "name": "Oficina",
+        "requiredFirst": false,
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "office"
+            },
+            "datasetUuid": "81df095d-50b1-52be-a431-ff1e163a2391"
+          }
+        ],
+        "type": "NATIVE_FILTER"
+      },
+      {
+        "cascadeParentIds": [
+          "NATIVE_FILTER-office"
+        ],
+        "controlValues": {
+          "defaultToFirstItem": false,
+          "enableEmptyFilter": false,
+          "inverseSelection": false,
+          "multiSelect": false,
+          "searchAllOptions": false,
+          "sortAscending": true
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-advisor",
+        "name": "Asesor",
+        "requiredFirst": false,
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "advisor"
+            },
+            "datasetUuid": "81df095d-50b1-52be-a431-ff1e163a2391"
+          }
+        ],
+        "type": "NATIVE_FILTER"
+      }
+    ],
+    "refresh_frequency": 0,
+    "shared_label_colors": [],
+    "timed_refresh_immune_slices": []
+  },
+  "position": {
+    "CHART-clients": {
+      "children": [],
+      "id": "CHART-clients",
+      "meta": {
+        "chartId": 2,
+        "height": 26,
+        "sliceName": "Clientes activos",
+        "uuid": "3960cb18-8ae5-5919-8943-e75ea77b2aff",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-closure": {
+      "children": [],
+      "id": "CHART-closure",
+      "meta": {
+        "chartId": 12,
+        "height": 50,
+        "sliceName": "Tasa de cierre del corte",
+        "uuid": "5cfda10b-3dcf-5017-ada9-f93bec30a801",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-corrections",
+        "ROW-corrections-timeline"
+      ],
+      "type": "CHART"
+    },
+    "CHART-closure_trend": {
+      "children": [],
+      "id": "CHART-closure_trend",
+      "meta": {
+        "chartId": 13,
+        "height": 40,
+        "sliceName": "Tasa de cierre por corte",
+        "uuid": "441a3caf-f0f4-59b6-948f-032b1fa6429a",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-corrections",
+        "ROW-corrections-closure"
+      ],
+      "type": "CHART"
+    },
+    "CHART-distribution": {
+      "children": [],
+      "id": "CHART-distribution",
+      "meta": {
+        "chartId": 17,
+        "height": 40,
+        "sliceName": "Distribución de los puntajes",
+        "uuid": "31626c7a-a03c-5bf5-a6ec-6ffa8f080fe5",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-advisors",
+        "ROW-advisors-distribution"
+      ],
+      "type": "CHART"
+    },
+    "CHART-failures": {
+      "children": [],
+      "id": "CHART-failures",
+      "meta": {
+        "chartId": 3,
+        "height": 26,
+        "sliceName": "Fallos",
+        "uuid": "0a6a6bfc-e80e-597c-8a90-f5b6d946f577",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-fix_fields": {
+      "children": [],
+      "id": "CHART-fix_fields",
+      "meta": {
+        "chartId": 9,
+        "height": 80,
+        "sliceName": "Campos con más hallazgos abiertos (los 15 primeros)",
+        "uuid": "106f17a1-a5d2-547d-9380-5bb71df7dc67",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-fix",
+        "ROW-fix-bars"
+      ],
+      "type": "CHART"
+    },
+    "CHART-fix_rules": {
+      "children": [],
+      "id": "CHART-fix_rules",
+      "meta": {
+        "chartId": 8,
+        "height": 80,
+        "sliceName": "Reglas a corregir primero (las 15 de mayor prioridad)",
+        "uuid": "95c0dbe6-83c8-5081-80d3-3017ba5340b6",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-fix",
+        "ROW-fix-bars"
+      ],
+      "type": "CHART"
+    },
+    "CHART-fix_table": {
+      "children": [],
+      "id": "CHART-fix_table",
+      "meta": {
+        "chartId": 10,
+        "height": 60,
+        "sliceName": "Qué corregir (detalle)",
+        "uuid": "a8cab50c-e115-5528-9337-84317589530c",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-fix",
+        "ROW-fix-table"
+      ],
+      "type": "CHART"
+    },
+    "CHART-open": {
+      "children": [],
+      "id": "CHART-open",
+      "meta": {
+        "chartId": 4,
+        "height": 26,
+        "sliceName": "Hallazgos abiertos",
+        "uuid": "165bf88b-c88d-57df-8e17-8f5151a713b2",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-overdue": {
+      "children": [],
+      "id": "CHART-overdue",
+      "meta": {
+        "chartId": 5,
+        "height": 26,
+        "sliceName": "Hallazgos vencidos",
+        "uuid": "5e087567-e9df-58d8-a91d-602227611f17",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-rank_failures": {
+      "children": [],
+      "id": "CHART-rank_failures",
+      "meta": {
+        "chartId": 14,
+        "height": 80,
+        "sliceName": "Asesores con más fallos (los 15 primeros)",
+        "uuid": "a5f7e14f-74d4-56da-b192-5a8fedfb6ca4",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-advisors",
+        "ROW-advisors-rank"
+      ],
+      "type": "CHART"
+    },
+    "CHART-rank_overdue": {
+      "children": [],
+      "id": "CHART-rank_overdue",
+      "meta": {
+        "chartId": 16,
+        "height": 80,
+        "sliceName": "Asesores con más hallazgos vencidos (los 15 primeros)",
+        "uuid": "afd3f13d-3fda-5d7e-bca1-337c8279fb55",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-advisors",
+        "ROW-advisors-rank"
+      ],
+      "type": "CHART"
+    },
+    "CHART-rank_score": {
+      "children": [],
+      "id": "CHART-rank_score",
+      "meta": {
+        "chartId": 15,
+        "height": 80,
+        "sliceName": "Asesores con menor puntaje (los 15 más bajos)",
+        "uuid": "cc260daa-e497-519e-ac55-37d2411cd260",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-advisors",
+        "ROW-advisors-rank"
+      ],
+      "type": "CHART"
+    },
+    "CHART-rank_table": {
+      "children": [],
+      "id": "CHART-rank_table",
+      "meta": {
+        "chartId": 18,
+        "height": 60,
+        "sliceName": "Asesores (detalle)",
+        "uuid": "93cc0321-6da5-5799-b2d5-799872caf0ce",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-advisors",
+        "ROW-advisors-rank_table"
+      ],
+      "type": "CHART"
+    },
+    "CHART-score": {
+      "children": [],
+      "id": "CHART-score",
+      "meta": {
+        "chartId": 1,
+        "height": 26,
+        "sliceName": "Puntaje de calidad",
+        "uuid": "08d3cd2f-4e20-5fde-b5f0-eef3dcaf95ac",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-split": {
+      "children": [],
+      "id": "CHART-split",
+      "meta": {
+        "chartId": 7,
+        "height": 40,
+        "sliceName": "Por conjunto de datos",
+        "uuid": "d0a3f3ae-cc0f-5887-a3c9-18d270b342f8",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-split"
+      ],
+      "type": "CHART"
+    },
+    "CHART-timeline": {
+      "children": [],
+      "id": "CHART-timeline",
+      "meta": {
+        "chartId": 11,
+        "height": 50,
+        "sliceName": "Hallazgos abiertos, nuevos y cerrados por corte",
+        "uuid": "efd69618-cb78-5c3f-98db-11e5c9e7f343",
+        "width": 8
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-corrections",
+        "ROW-corrections-timeline"
+      ],
+      "type": "CHART"
+    },
+    "CHART-trend": {
+      "children": [],
+      "id": "CHART-trend",
+      "meta": {
+        "chartId": 6,
+        "height": 50,
+        "sliceName": "Puntaje en los últimos 12 cortes",
+        "uuid": "624b79b8-9e8e-5b01-b7cb-264f9bc138fd",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-trend"
+      ],
+      "type": "CHART"
+    },
+    "DASHBOARD_VERSION_KEY": "v2",
+    "HEADER_ID": {
+      "id": "HEADER_ID",
+      "meta": {
+        "text": "Calidad por asesor"
+      },
+      "type": "HEADER"
+    },
+    "ROOT_ID": {
+      "children": [
+        "TABS-main"
+      ],
+      "id": "ROOT_ID",
+      "type": "ROOT"
+    },
+    "ROW-advisors-distribution": {
+      "children": [
+        "CHART-distribution"
+      ],
+      "id": "ROW-advisors-distribution",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-advisors"
+      ],
+      "type": "ROW"
+    },
+    "ROW-advisors-rank": {
+      "children": [
+        "CHART-rank_failures",
+        "CHART-rank_score",
+        "CHART-rank_overdue"
+      ],
+      "id": "ROW-advisors-rank",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-advisors"
+      ],
+      "type": "ROW"
+    },
+    "ROW-advisors-rank_table": {
+      "children": [
+        "CHART-rank_table"
+      ],
+      "id": "ROW-advisors-rank_table",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-advisors"
+      ],
+      "type": "ROW"
+    },
+    "ROW-corrections-closure": {
+      "children": [
+        "CHART-closure_trend"
+      ],
+      "id": "ROW-corrections-closure",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-corrections"
+      ],
+      "type": "ROW"
+    },
+    "ROW-corrections-timeline": {
+      "children": [
+        "CHART-timeline",
+        "CHART-closure"
+      ],
+      "id": "ROW-corrections-timeline",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-corrections"
+      ],
+      "type": "ROW"
+    },
+    "ROW-fix-bars": {
+      "children": [
+        "CHART-fix_rules",
+        "CHART-fix_fields"
+      ],
+      "id": "ROW-fix-bars",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-fix"
+      ],
+      "type": "ROW"
+    },
+    "ROW-fix-table": {
+      "children": [
+        "CHART-fix_table"
+      ],
+      "id": "ROW-fix-table",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-fix"
+      ],
+      "type": "ROW"
+    },
+    "ROW-mine-split": {
+      "children": [
+        "CHART-split"
+      ],
+      "id": "ROW-mine-split",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine"
+      ],
+      "type": "ROW"
+    },
+    "ROW-mine-tiles": {
+      "children": [
+        "CHART-score",
+        "CHART-clients",
+        "CHART-failures",
+        "CHART-open",
+        "CHART-overdue"
+      ],
+      "id": "ROW-mine-tiles",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine"
+      ],
+      "type": "ROW"
+    },
+    "ROW-mine-trend": {
+      "children": [
+        "CHART-trend"
+      ],
+      "id": "ROW-mine-trend",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine"
+      ],
+      "type": "ROW"
+    },
+    "TAB-advisors": {
+      "children": [
+        "ROW-advisors-rank",
+        "ROW-advisors-distribution",
+        "ROW-advisors-rank_table"
+      ],
+      "id": "TAB-advisors",
+      "meta": {
+        "defaultText": "Tab title",
+        "placeholder": "Tab title",
+        "text": "Asesores"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
+    "TAB-corrections": {
+      "children": [
+        "ROW-corrections-timeline",
+        "ROW-corrections-closure"
+      ],
+      "id": "TAB-corrections",
+      "meta": {
+        "defaultText": "Tab title",
+        "placeholder": "Tab title",
+        "text": "Correcciones"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
+    "TAB-fix": {
+      "children": [
+        "ROW-fix-bars",
+        "ROW-fix-table"
+      ],
+      "id": "TAB-fix",
+      "meta": {
+        "defaultText": "Tab title",
+        "placeholder": "Tab title",
+        "text": "Qué corregir"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
+    "TAB-mine": {
+      "children": [
+        "ROW-mine-tiles",
+        "ROW-mine-trend",
+        "ROW-mine-split"
+      ],
+      "id": "TAB-mine",
+      "meta": {
+        "defaultText": "Tab title",
+        "placeholder": "Tab title",
+        "text": "Mi calidad"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
+    "TABS-main": {
+      "children": [
+        "TAB-mine",
+        "TAB-fix",
+        "TAB-corrections",
+        "TAB-advisors"
+      ],
+      "id": "TABS-main",
+      "meta": {},
+      "parents": [
+        "ROOT_ID"
+      ],
+      "type": "TABS"
+    }
+  },
+  "published": true,
+  "slug": "qd-advisor-es",
+  "uuid": "0b7d2f64-6c1e-4f0a-9a43-5e2d8b1c7a98",
+  "version": "1.0.0"
+}

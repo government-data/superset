@@ -1,0 +1,51 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "bbea7dc4-0d97-5109-9884-775f9d0641bc",
+  "description": null,
+  "params": {
+    "adhoc_filters": [],
+    "all_columns": [
+      "field",
+      "rule",
+      "rule_text",
+      "dimension",
+      "severity",
+      "open",
+      "new",
+      "failures",
+      "priority"
+    ],
+    "annotation_layers": [],
+    "column_config": {
+      "priority": {
+        "d3NumberFormat": ",.2f"
+      }
+    },
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "groupby": [],
+    "include_search": true,
+    "metrics": [],
+    "order_by_cols": [
+      "[\"priority\", false]",
+      "[\"open\", false]"
+    ],
+    "percent_metrics": [],
+    "query_mode": "raw",
+    "row_limit": 10000,
+    "server_page_length": 20,
+    "server_pagination": false,
+    "show_cell_bars": true,
+    "table_timestamp_format": "%Y-%m-%d",
+    "time_range": "No filter",
+    "viz_type": "table"
+  },
+  "query_context": null,
+  "slice_name": "Qué corregir (detalle)",
+  "uuid": "a8cab50c-e115-5528-9337-84317589530c",
+  "version": "1.0.0",
+  "viz_type": "table"
+}

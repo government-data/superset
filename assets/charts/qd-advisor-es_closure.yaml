@@ -1,0 +1,36 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "81df095d-50b1-52be-a431-ff1e163a2391",
+  "description": "Cerrados en el corte sobre los abiertos en el corte anterior.",
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "currency_format": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "force_timestamp_formatting": false,
+    "header_font_size": 0.4,
+    "metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Tasa de cierre",
+      "optionName": "metric_bad2dff2",
+      "sqlExpression": "SUM(closed) / NULLIF(CAST(SUM(open_before) AS DOUBLE), 0)"
+    },
+    "show_metric_name": false,
+    "subtitle": "",
+    "subtitle_font_size": 0.15,
+    "time_format": "smart_date",
+    "time_range": "No filter",
+    "viz_type": "big_number_total",
+    "y_axis_format": ".1%"
+  },
+  "query_context": null,
+  "slice_name": "Tasa de cierre del corte",
+  "uuid": "5cfda10b-3dcf-5017-ada9-f93bec30a801",
+  "version": "1.0.0",
+  "viz_type": "big_number_total"
+}

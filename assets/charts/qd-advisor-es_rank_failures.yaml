@@ -1,0 +1,73 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "9d608e10-643e-5d4f-8e5e-f27d7e2b4507",
+  "description": null,
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "color_scheme": "qd_one_blue",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [
+      "advisor"
+    ],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Fallos",
+        "optionName": "metric_1ce7cc3c",
+        "sqlExpression": "SUM(failures)"
+      }
+    ],
+    "only_total": true,
+    "order_desc": true,
+    "orientation": "horizontal",
+    "rich_tooltip": false,
+    "row_limit": 10000,
+    "series_limit": 15,
+    "series_limit_metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Fallos",
+      "optionName": "metric_1ce7cc3c",
+      "sqlExpression": "SUM(failures)"
+    },
+    "show_legend": false,
+    "show_value": true,
+    "sort_series_ascending": true,
+    "sort_series_type": "name",
+    "stack": "Stack",
+    "time_range": "No filter",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_bar",
+    "xAxisLabelRotation": 0,
+    "x_axis": "advisor",
+    "x_axis_sort": "sum",
+    "x_axis_sort_asc": true,
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      0,
+      null
+    ],
+    "y_axis_format": ",d",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Asesores con más fallos (los 15 primeros)",
+  "uuid": "a5f7e14f-74d4-56da-b192-5a8fedfb6ca4",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_bar"
+}
