@@ -22,13 +22,15 @@
       }
     ],
     "annotation_layers": [],
-    "color_scheme": "supersetColors",
+    "color_scheme": "qd_one_blue",
     "comparison_type": "values",
     "dashboards": [],
     "datasource": "0__table",
     "extra_form_data": {},
     "forecastEnabled": false,
-    "groupby": [],
+    "groupby": [
+      "rule_hover"
+    ],
     "legendOrientation": "top",
     "legendType": "plain",
     "metrics": [
@@ -40,23 +42,23 @@
         "sqlExpression": "MIN(conformity)"
       }
     ],
-    "only_total": false,
+    "only_total": true,
     "orientation": "horizontal",
-    "rich_tooltip": true,
+    "rich_tooltip": false,
     "row_limit": 10000,
     "show_legend": false,
     "show_value": true,
     "sort_series_ascending": true,
     "sort_series_type": "name",
-    "stack": null,
+    "stack": "Stack",
     "time_range": "No filter",
     "truncateXAxis": true,
     "truncateYAxis": true,
     "viz_type": "echarts_timeseries_bar",
     "xAxisLabelRotation": 0,
     "x_axis": "rule",
-    "x_axis_sort": "Conformidad",
-    "x_axis_sort_asc": true,
+    "x_axis_sort": "sum",
+    "x_axis_sort_asc": false,
     "x_axis_title": "",
     "x_axis_title_margin": 15,
     "y_axis_bounds": [

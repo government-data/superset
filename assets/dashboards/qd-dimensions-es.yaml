@@ -32,6 +32,7 @@
         "filterType": "filter_select",
         "id": "NATIVE_FILTER-dataset",
         "name": "Conjunto de datos",
+        "requiredFirst": true,
         "scope": {
           "excluded": [],
           "rootPath": [
@@ -69,6 +70,7 @@
         "filterType": "filter_select",
         "id": "NATIVE_FILTER-cut",
         "name": "Corte",
+        "requiredFirst": true,
         "scope": {
           "excluded": [],
           "rootPath": [

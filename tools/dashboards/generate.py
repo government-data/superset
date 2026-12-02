@@ -90,7 +90,10 @@ def position(title, charts):
 
 def native_filter(key, name, column, dataset_uuid, parent=None):
     """A required single choice that starts on its first value (the newest
-    cut: values sorted descending), over the whole dashboard. No
+    cut: values sorted descending), over the whole dashboard. `requiredFirst`
+    makes the dashboard wait for that first value and apply it before the
+    charts load: without it the charts load unfiltered (every dataset and
+    cut together) until a person presses Apply. No
     `chartsInScope`: it holds chart ids, which the importer does not
     remap; superset-init writes it after the import (init/shipped_assets.py)."""
     return {"id": f"NATIVE_FILTER-{key}", "name": name, "filterType": "filter_select",
@@ -100,7 +103,8 @@ def native_filter(key, name, column, dataset_uuid, parent=None):
                               "inverseSelection": False, "sortAscending": column != "cut"},
             "defaultDataMask": {"extraFormData": {}, "filterState": {}, "ownState": {}},
             "cascadeParentIds": [f"NATIVE_FILTER-{parent}"] if parent else [],
-            "scope": {"rootPath": ["ROOT_ID"], "excluded": []}, "description": ""}
+            "scope": {"rootPath": ["ROOT_ID"], "excluded": []}, "description": "",
+            "requiredFirst": True}
 
 
 def dashboard_file(board, charts, datasets):
@@ -169,6 +173,7 @@ def validate(out):
             for f in v["metadata"]["native_filter_configuration"]:
                 assert all(t["datasetUuid"] in sets for t in f["targets"]), f"{k}: a filter's dataset"
                 assert "chartsInScope" not in f, f"{k}: a filter names chart ids"
+                assert f.get("requiredFirst"), f"{k}: a filter does not apply before the charts"
             counts.setdefault(v["slug"].rsplit("-", 1)[0], set()).add(len(placed))
     assert counts, "no dashboard"
     for family, n in counts.items():

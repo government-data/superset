@@ -15,8 +15,13 @@ RUN uv pip install --python /app/.venv/bin/python --no-cache \
 # .po only. The backend's .mo with pybabel; it reports a few malformed
 # entries (it skips them and exits non-zero), so the check is that the .mo
 # is written. The frontend's pack (messages.json) with image/po2json.py.
+# Upstream's fuzzy "Filters and controls" reads "Controles adicionales": the
+# dashboards' filter bar says "Filtros y controles".
 RUN --mount=type=bind,source=image/po2json.py,target=/tmp/po2json.py \
     cd /app/superset/translations \
+ && sed -i '/^msgid "Filters and controls"$/{n;s/^msgstr .*/msgstr "Filtros y controles"/}' \
+      es/LC_MESSAGES/messages.po \
+ && grep -q '^msgstr "Filtros y controles"$' es/LC_MESSAGES/messages.po \
  && { /app/.venv/bin/pybabel compile -d . -l es || true; } \
  && test -s es/LC_MESSAGES/messages.mo \
  && /app/.venv/bin/python /tmp/po2json.py es/LC_MESSAGES/messages.po es/LC_MESSAGES/messages.json es
