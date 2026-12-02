@@ -242,6 +242,12 @@ EXTRA_SEQUENTIAL_COLOR_SCHEMES = [
      "colors": _RAMP[::-1]},
 ]
 
+# One colour for bars whose series carry only their tooltip's text (the
+# rules' conformity in tools/dashboards/quality.py): every bar the same blue.
+EXTRA_CATEGORICAL_COLOR_SCHEMES = [
+    {"id": "qd_one_blue", "label": "Quality: one blue", "colors": ["#257de0"]},
+]
+
 # --- Embedded: the core signs guest tokens (ES256); Superset holds its public key
 if E("QD_GUEST_PUBLIC_KEY_FILE"):
     with open(E("QD_GUEST_PUBLIC_KEY_FILE")) as _f:

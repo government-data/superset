@@ -42,7 +42,7 @@
     "viz_type": "echarts_timeseries_bar",
     "xAxisLabelRotation": 0,
     "x_axis": "dimension_label",
-    "x_axis_sort": "Fallos",
+    "x_axis_sort": "sum",
     "x_axis_sort_asc": true,
     "x_axis_title": "",
     "x_axis_title_margin": 15,

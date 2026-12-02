@@ -9,9 +9,9 @@
       {
         "clause": "WHERE",
         "expressionType": "SQL",
-        "filterOptionName": "filter_4336e158",
+        "filterOptionName": "filter_bab0a7f2",
         "isExtra": false,
-        "sqlExpression": "dimension = 'validity'"
+        "sqlExpression": "dimension = 'uniqueness'"
       }
     ],
     "annotation_layers": [],
@@ -28,8 +28,8 @@
       {
         "expressionType": "SQL",
         "hasCustomLabel": true,
-        "label": "Validez",
-        "optionName": "metric_be8eda17",
+        "label": "Unicidad",
+        "optionName": "metric_c03790a1",
         "sqlExpression": "AVG(value)"
       }
     ],
@@ -60,8 +60,8 @@
     "zoomable": false
   },
   "query_context": null,
-  "slice_name": "Validez en los últimos 12 cortes",
-  "uuid": "57c2bcd1-f42e-50a7-92e6-47373ce07bf5",
+  "slice_name": "Unicidad en los últimos 12 cortes",
+  "uuid": "94e5fd29-54ca-5351-a4c7-24a7f5d75f01",
   "version": "1.0.0",
   "viz_type": "echarts_timeseries_line"
 }

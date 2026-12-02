@@ -8,6 +8,7 @@
     "adhoc_filters": [],
     "all_columns": [
       "rule",
+      "rule_text_short",
       "field",
       "dimension_label",
       "severity_label",

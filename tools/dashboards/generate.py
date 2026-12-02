@@ -5,11 +5,11 @@ sorted keys, a fixed timestamp, fixed UUIDs, no database (every dataset
 names the "Quality results" connection by its UUID, which superset-init
 makes). JSON is YAML: Superset's importer reads the files as written.
 
-In Spanish only (the user's ruling of 2026-12-01): the quality
-dimensions' dashboard (core decision 0095, step 6), over gold's
-`v_chart_dimensions_by_field` and `v_chart_dimensions_by_cut`
-(tools/dashboards/dimensions.py), and the quality dashboard over the
-rule charts' `v_chart_<id>` (tools/dashboards/quality.py).
+In Spanish only (the user's ruling of 2026-12-01): one dashboard, the
+data quality's (tools/dashboards/quality.py), in tabs: its summary, the
+quality dimensions (core decision 0095, step 6; their datasets and
+charts in tools/dashboards/dimensions.py) and the rule charts, over
+gold's `v_chart_<id>`.
 
     python3 tools/dashboards/generate.py            # write assets/
     python3 tools/dashboards/generate.py --check    # assets/ is what the definition gives
@@ -65,23 +65,41 @@ def dataset_file(ds):
     }
 
 
-def position(title, charts):
+def position(title, charts, tabs=None):
+    """The layout: rows of charts, under one tab each when `tabs` (key,
+    title) are given, in their order. Superset draws only the open tab's
+    charts (its default)."""
     pos = {"DASHBOARD_VERSION_KEY": "v2",
-           "ROOT_ID": {"type": "ROOT", "id": "ROOT_ID", "children": ["GRID_ID"]},
-           "GRID_ID": {"type": "GRID", "id": "GRID_ID", "children": [], "parents": ["ROOT_ID"]},
+           "ROOT_ID": {"type": "ROOT", "id": "ROOT_ID", "children": []},
            "HEADER_ID": {"id": "HEADER_ID", "type": "HEADER", "meta": {"text": title}}}
+    parents = {}
+    if tabs:
+        pos["ROOT_ID"]["children"] = ["TABS-main"]
+        pos["TABS-main"] = {"type": "TABS", "id": "TABS-main", "children": [],
+                            "parents": ["ROOT_ID"], "meta": {}}
+        for key, text in tabs:
+            tid = f"TAB-{key}"
+            pos["TABS-main"]["children"].append(tid)
+            pos[tid] = {"type": "TAB", "id": tid, "children": [],
+                        "parents": ["ROOT_ID", "TABS-main"],
+                        "meta": {"text": text, "defaultText": "Tab title", "placeholder": "Tab title"}}
+            parents[key] = ["ROOT_ID", "TABS-main", tid]
+    else:
+        pos["ROOT_ID"]["children"] = ["GRID_ID"]
+        pos["GRID_ID"] = {"type": "GRID", "id": "GRID_ID", "children": [], "parents": ["ROOT_ID"]}
     rows = {}
     for n, ch in enumerate(charts, 1):
-        row = f"ROW-{ch['row']}"
+        up = parents[ch["tab"]] if tabs else ["ROOT_ID", "GRID_ID"]
+        row = f"ROW-{ch['tab']}-{ch['row']}" if tabs else f"ROW-{ch['row']}"
         if row not in rows:
-            rows[row] = {"type": "ROW", "id": row, "children": [], "parents": ["ROOT_ID", "GRID_ID"],
+            rows[row] = {"type": "ROW", "id": row, "children": [], "parents": up,
                          "meta": {"background": "BACKGROUND_TRANSPARENT"}}
-            pos["GRID_ID"]["children"].append(row)
+            pos[up[-1]]["children"].append(row)
         cid = f"CHART-{ch['key']}"
         rows[row]["children"].append(cid)
         # chartId: numbered by the chart's place, as the normaliser does;
         # the importer replaces it with the installation's id.
-        pos[cid] = {"type": "CHART", "id": cid, "children": [], "parents": ["ROOT_ID", "GRID_ID", row],
+        pos[cid] = {"type": "CHART", "id": cid, "children": [], "parents": up + [row],
                     "meta": {"width": ch["width"], "height": ch["height"], "chartId": n,
                              "uuid": ch["uuid"], "sliceName": ch["title"]}}
     pos.update(rows)
@@ -90,7 +108,10 @@ def position(title, charts):
 
 def native_filter(key, name, column, dataset_uuid, parent=None):
     """A required single choice that starts on its first value (the newest
-    cut: values sorted descending), over the whole dashboard. No
+    cut: values sorted descending), over the whole dashboard. `requiredFirst`
+    makes the dashboard wait for that first value and apply it before the
+    charts load: without it the charts load unfiltered (every dataset and
+    cut together) until a person presses Apply. No
     `chartsInScope`: it holds chart ids, which the importer does not
     remap; superset-init writes it after the import (init/shipped_assets.py)."""
     return {"id": f"NATIVE_FILTER-{key}", "name": name, "filterType": "filter_select",
@@ -100,7 +121,8 @@ def native_filter(key, name, column, dataset_uuid, parent=None):
                               "inverseSelection": False, "sortAscending": column != "cut"},
             "defaultDataMask": {"extraFormData": {}, "filterState": {}, "ownState": {}},
             "cascadeParentIds": [f"NATIVE_FILTER-{parent}"] if parent else [],
-            "scope": {"rootPath": ["ROOT_ID"], "excluded": []}, "description": ""}
+            "scope": {"rootPath": ["ROOT_ID"], "excluded": []}, "description": "",
+            "requiredFirst": True}
 
 
 def dashboard_file(board, charts, datasets):
@@ -110,7 +132,7 @@ def dashboard_file(board, charts, datasets):
                native_filter("cut", t["filter_cut"], "cut", by_field, parent="dataset")]
     return {"dashboard_title": t["title"], "description": None, "css": "", "slug": board["slug"],
             "certified_by": None, "certification_details": None, "published": True,
-            "uuid": board["uuid"], "position": position(t["title"], charts),
+            "uuid": board["uuid"], "position": position(t["title"], charts, board.get("tabs")),
             "metadata": {"color_scheme": "supersetColors",
                          "label_colors": board.get("label_colors", {}),
                          "shared_label_colors": [], "color_scheme_domain": [],
@@ -129,8 +151,10 @@ def files():
         f = dataset_file(ds)
         datasets[ds["key"]] = f
         out[f"datasets/{ds['name']}.yaml"] = f
-    for m, board in ((m, b) for m in DEFINITIONS for b in m.dashboards()):
+    for m, board in ((quality, b) for b in quality.dashboards()):
         charts = []
+        keys = [ch["key"] for ch in m.charts(board["lang"])]
+        assert len(keys) == len(set(keys)), f"{board['slug']}: two charts share a key"
         for ch in m.charts(board["lang"]):
             ch = {**ch, "uuid": uid(f"chart-{board['slug']}-{ch['key']}")}
             charts.append(ch)
@@ -165,10 +189,12 @@ def validate(out):
         if k.startswith("dashboards/"):
             placed = [m["meta"]["uuid"] for m in v["position"].values()
                       if isinstance(m, dict) and m.get("type") == "CHART"]
+            assert len(placed) == len(set(placed)), f"{k}: a chart placed twice"
             assert set(placed) <= uuids, f"{k}: places a chart not shipped"
             for f in v["metadata"]["native_filter_configuration"]:
                 assert all(t["datasetUuid"] in sets for t in f["targets"]), f"{k}: a filter's dataset"
                 assert "chartsInScope" not in f, f"{k}: a filter names chart ids"
+                assert f.get("requiredFirst"), f"{k}: a filter does not apply before the charts"
             counts.setdefault(v["slug"].rsplit("-", 1)[0], set()).add(len(placed))
     assert counts, "no dashboard"
     for family, n in counts.items():

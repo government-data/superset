@@ -9,9 +9,9 @@
       {
         "clause": "WHERE",
         "expressionType": "SQL",
-        "filterOptionName": "filter_8b4f0dd6",
+        "filterOptionName": "filter_bab0a7f2",
         "isExtra": false,
-        "sqlExpression": "dimension = 'accuracy'"
+        "sqlExpression": "dimension = 'uniqueness'"
       },
       {
         "clause": "WHERE",
@@ -25,14 +25,14 @@
     "conditional_formatting": [
       {
         "colorScheme": "#c0392b",
-        "column": "Exactitud",
+        "column": "Unicidad",
         "operator": "<",
         "targetValue": 0.8,
         "useGradient": false
       },
       {
         "colorScheme": "#a15c00",
-        "column": "Exactitud",
+        "column": "Unicidad",
         "operator": "≤ x <",
         "targetValueLeft": 0.8,
         "targetValueRight": 0.95,
@@ -40,7 +40,7 @@
       },
       {
         "colorScheme": "#1a7f37",
-        "column": "Exactitud",
+        "column": "Unicidad",
         "operator": "≥",
         "targetValue": 0.95,
         "useGradient": false
@@ -55,8 +55,8 @@
     "metric": {
       "expressionType": "SQL",
       "hasCustomLabel": true,
-      "label": "Exactitud",
-      "optionName": "metric_d380fae0",
+      "label": "Unicidad",
+      "optionName": "metric_c03790a1",
       "sqlExpression": "AVG(value)"
     },
     "show_metric_name": false,
@@ -68,8 +68,8 @@
     "y_axis_format": ".1%"
   },
   "query_context": null,
-  "slice_name": "Exactitud",
-  "uuid": "05565fe7-f53b-5b45-8130-41acb761b994",
+  "slice_name": "Unicidad",
+  "uuid": "fdabdbd6-daec-5c01-8185-06d0afa1a123",
   "version": "1.0.0",
   "viz_type": "big_number_total"
 }

@@ -9,9 +9,9 @@
       {
         "clause": "WHERE",
         "expressionType": "SQL",
-        "filterOptionName": "filter_bab0a7f2",
+        "filterOptionName": "filter_8b4f0dd6",
         "isExtra": false,
-        "sqlExpression": "dimension = 'uniqueness'"
+        "sqlExpression": "dimension = 'accuracy'"
       }
     ],
     "annotation_layers": [],
@@ -28,8 +28,8 @@
       {
         "expressionType": "SQL",
         "hasCustomLabel": true,
-        "label": "Unicidad",
-        "optionName": "metric_c03790a1",
+        "label": "Exactitud",
+        "optionName": "metric_d380fae0",
         "sqlExpression": "AVG(value)"
       }
     ],
@@ -60,8 +60,8 @@
     "zoomable": false
   },
   "query_context": null,
-  "slice_name": "Unicidad en los últimos 12 cortes",
-  "uuid": "456f84e1-caf1-561b-bdb7-33666f557066",
+  "slice_name": "Exactitud en los últimos 12 cortes",
+  "uuid": "7374ab4f-700d-5681-b7b5-4cb5bca5fb2c",
   "version": "1.0.0",
   "viz_type": "echarts_timeseries_line"
 }
