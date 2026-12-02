@@ -1,0 +1,75 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "e84e1b98-ec8b-5d80-b011-c29ee4ecc56f",
+  "description": "The dataset's value for the cut: the plain mean of its fields. Share of the records with the field empty: lower is better, 0 % is best.",
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_99146b78",
+        "isExtra": false,
+        "sqlExpression": "dimension = 'completeness'"
+      },
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_e033f709",
+        "isExtra": false,
+        "sqlExpression": "for_cut = cut"
+      }
+    ],
+    "annotation_layers": [],
+    "conditional_formatting": [
+      {
+        "colorScheme": "#1a7f37",
+        "column": "Missing (completeness)",
+        "operator": "≤",
+        "targetValue": 0.05,
+        "useGradient": false
+      },
+      {
+        "colorScheme": "#a15c00",
+        "column": "Missing (completeness)",
+        "operator": "< x ≤",
+        "targetValueLeft": 0.05,
+        "targetValueRight": 0.2,
+        "useGradient": false
+      },
+      {
+        "colorScheme": "#c0392b",
+        "column": "Missing (completeness)",
+        "operator": ">",
+        "targetValue": 0.2,
+        "useGradient": false
+      }
+    ],
+    "currency_format": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "force_timestamp_formatting": false,
+    "header_font_size": 0.4,
+    "metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Missing (completeness)",
+      "optionName": "metric_5f60890d",
+      "sqlExpression": "AVG(value)"
+    },
+    "show_metric_name": false,
+    "subtitle": "Lower is better",
+    "subtitle_font_size": 0.15,
+    "time_format": "smart_date",
+    "time_range": "No filter",
+    "viz_type": "big_number_total",
+    "y_axis_format": ".1%"
+  },
+  "query_context": null,
+  "slice_name": "Missing (completeness) — lower is better",
+  "uuid": "6da0773f-05c3-5030-8aed-c2039fc90084",
+  "version": "1.0.0",
+  "viz_type": "big_number_total"
+}

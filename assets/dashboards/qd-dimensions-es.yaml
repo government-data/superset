@@ -15,7 +15,6 @@
     "native_filter_configuration": [
       {
         "cascadeParentIds": [],
-        "chartsInScope": [],
         "controlValues": {
           "defaultToFirstItem": true,
           "enableEmptyFilter": true,
@@ -39,7 +38,6 @@
             "ROOT_ID"
           ]
         },
-        "tabsInScope": [],
         "targets": [
           {
             "column": {
@@ -54,7 +52,6 @@
         "cascadeParentIds": [
           "NATIVE_FILTER-dataset"
         ],
-        "chartsInScope": [],
         "controlValues": {
           "defaultToFirstItem": true,
           "enableEmptyFilter": true,
@@ -78,7 +75,6 @@
             "ROOT_ID"
           ]
         },
-        "tabsInScope": [],
         "targets": [
           {
             "column": {
@@ -95,54 +91,20 @@
     "timed_refresh_immune_slices": []
   },
   "position": {
-    "CHART-heatmap": {
+    "CHART-fields": {
       "children": [],
-      "id": "CHART-heatmap",
+      "id": "CHART-fields",
       "meta": {
-        "chartId": 1,
-        "height": 70,
-        "sliceName": "Dimensiones por campo (más alto es mejor)",
-        "uuid": "fdeb6fab-daaa-57ca-a039-6b99674d72dc",
-        "width": 8
+        "chartId": 7,
+        "height": 110,
+        "sliceName": "Campos por dimensión, el peor primero",
+        "uuid": "5e8896f9-3b68-53e3-ac4a-9836cb3bbe71",
+        "width": 12
       },
       "parents": [
         "ROOT_ID",
         "GRID_ID",
-        "ROW-field"
-      ],
-      "type": "CHART"
-    },
-    "CHART-missing_heatmap": {
-      "children": [],
-      "id": "CHART-missing_heatmap",
-      "meta": {
-        "chartId": 2,
-        "height": 70,
-        "sliceName": "Faltantes (completitud) por campo: más bajo es mejor",
-        "uuid": "c48c6845-9d00-5154-8591-5945e9e3a576",
-        "width": 4
-      },
-      "parents": [
-        "ROOT_ID",
-        "GRID_ID",
-        "ROW-field"
-      ],
-      "type": "CHART"
-    },
-    "CHART-missing_trend": {
-      "children": [],
-      "id": "CHART-missing_trend",
-      "meta": {
-        "chartId": 5,
-        "height": 60,
-        "sliceName": "Faltantes (completitud) en los últimos 12 cortes: más bajo es mejor",
-        "uuid": "03f4bb60-7130-5a85-91da-d5cda69f906a",
-        "width": 4
-      },
-      "parents": [
-        "ROOT_ID",
-        "GRID_ID",
-        "ROW-cut"
+        "ROW-fields"
       ],
       "type": "CHART"
     },
@@ -150,9 +112,9 @@
       "children": [],
       "id": "CHART-table",
       "meta": {
-        "chartId": 3,
+        "chartId": 14,
         "height": 60,
-        "sliceName": "Conteos por campo y dimensión",
+        "sliceName": "Conteos por campo y dimensión (detalle)",
         "uuid": "e5050311-37f6-55b2-9c42-9b3b43b1e89a",
         "width": 12
       },
@@ -163,29 +125,218 @@
       ],
       "type": "CHART"
     },
-    "CHART-trend": {
+    "CHART-tile_accuracy": {
       "children": [],
-      "id": "CHART-trend",
+      "id": "CHART-tile_accuracy",
       "meta": {
         "chartId": 4,
-        "height": 60,
-        "sliceName": "Dimensiones en los últimos 12 cortes (más alto es mejor)",
-        "uuid": "b3d70937-aa30-587d-9db9-72f8199e28b6",
-        "width": 8
+        "height": 26,
+        "sliceName": "Precisión",
+        "uuid": "05565fe7-f53b-5b45-8130-41acb761b994",
+        "width": 2
       },
       "parents": [
         "ROOT_ID",
         "GRID_ID",
-        "ROW-cut"
+        "ROW-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-tile_completeness": {
+      "children": [],
+      "id": "CHART-tile_completeness",
+      "meta": {
+        "chartId": 1,
+        "height": 26,
+        "sliceName": "Faltantes (completitud) — más bajo es mejor",
+        "uuid": "ac7c3f24-6ebb-5877-848a-78629d136b0b",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-tile_consistency": {
+      "children": [],
+      "id": "CHART-tile_consistency",
+      "meta": {
+        "chartId": 5,
+        "height": 26,
+        "sliceName": "Consistencia",
+        "uuid": "c8cc60be-f5a8-5497-a487-c46c7292ea91",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-tile_timeliness": {
+      "children": [],
+      "id": "CHART-tile_timeliness",
+      "meta": {
+        "chartId": 6,
+        "height": 26,
+        "sliceName": "Oportunidad",
+        "uuid": "b1127e7b-44c3-520a-b30c-69dc5c9e4d44",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-tile_uniqueness": {
+      "children": [],
+      "id": "CHART-tile_uniqueness",
+      "meta": {
+        "chartId": 3,
+        "height": 26,
+        "sliceName": "Unicidad",
+        "uuid": "1cc5c2b3-6cf1-5861-820b-78c1b23cb37e",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-tile_validity": {
+      "children": [],
+      "id": "CHART-tile_validity",
+      "meta": {
+        "chartId": 2,
+        "height": 26,
+        "sliceName": "Validez",
+        "uuid": "15ab8fba-d41d-568e-8592-622fa26f0d87",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-trend_accuracy": {
+      "children": [],
+      "id": "CHART-trend_accuracy",
+      "meta": {
+        "chartId": 11,
+        "height": 44,
+        "sliceName": "Precisión en los últimos 12 cortes",
+        "uuid": "e8da0566-0358-508e-8f7d-a089f2e37131",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-trend_2"
+      ],
+      "type": "CHART"
+    },
+    "CHART-trend_completeness": {
+      "children": [],
+      "id": "CHART-trend_completeness",
+      "meta": {
+        "chartId": 8,
+        "height": 44,
+        "sliceName": "Faltantes (completitud) en los últimos 12 cortes — más bajo es mejor",
+        "uuid": "f94b8b1f-b982-5e97-98b5-cbe66c502c00",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-trend_1"
+      ],
+      "type": "CHART"
+    },
+    "CHART-trend_consistency": {
+      "children": [],
+      "id": "CHART-trend_consistency",
+      "meta": {
+        "chartId": 12,
+        "height": 44,
+        "sliceName": "Consistencia en los últimos 12 cortes",
+        "uuid": "2940555d-e691-576a-8e59-79dd610fd773",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-trend_2"
+      ],
+      "type": "CHART"
+    },
+    "CHART-trend_timeliness": {
+      "children": [],
+      "id": "CHART-trend_timeliness",
+      "meta": {
+        "chartId": 13,
+        "height": 44,
+        "sliceName": "Oportunidad en los últimos 12 cortes",
+        "uuid": "51d829f3-3276-5b56-ac51-da3908805240",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-trend_2"
+      ],
+      "type": "CHART"
+    },
+    "CHART-trend_uniqueness": {
+      "children": [],
+      "id": "CHART-trend_uniqueness",
+      "meta": {
+        "chartId": 10,
+        "height": 44,
+        "sliceName": "Unicidad en los últimos 12 cortes",
+        "uuid": "456f84e1-caf1-561b-bdb7-33666f557066",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-trend_1"
+      ],
+      "type": "CHART"
+    },
+    "CHART-trend_validity": {
+      "children": [],
+      "id": "CHART-trend_validity",
+      "meta": {
+        "chartId": 9,
+        "height": 44,
+        "sliceName": "Validez en los últimos 12 cortes",
+        "uuid": "57c2bcd1-f42e-50a7-92e6-47373ce07bf5",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID",
+        "ROW-trend_1"
       ],
       "type": "CHART"
     },
     "DASHBOARD_VERSION_KEY": "v2",
     "GRID_ID": {
       "children": [
-        "ROW-field",
-        "ROW-table",
-        "ROW-cut"
+        "ROW-tiles",
+        "ROW-fields",
+        "ROW-trend_1",
+        "ROW-trend_2",
+        "ROW-table"
       ],
       "id": "GRID_ID",
       "parents": [
@@ -207,27 +358,11 @@
       "id": "ROOT_ID",
       "type": "ROOT"
     },
-    "ROW-cut": {
+    "ROW-fields": {
       "children": [
-        "CHART-trend",
-        "CHART-missing_trend"
+        "CHART-fields"
       ],
-      "id": "ROW-cut",
-      "meta": {
-        "background": "BACKGROUND_TRANSPARENT"
-      },
-      "parents": [
-        "ROOT_ID",
-        "GRID_ID"
-      ],
-      "type": "ROW"
-    },
-    "ROW-field": {
-      "children": [
-        "CHART-heatmap",
-        "CHART-missing_heatmap"
-      ],
-      "id": "ROW-field",
+      "id": "ROW-fields",
       "meta": {
         "background": "BACKGROUND_TRANSPARENT"
       },
@@ -242,6 +377,57 @@
         "CHART-table"
       ],
       "id": "ROW-table",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID"
+      ],
+      "type": "ROW"
+    },
+    "ROW-tiles": {
+      "children": [
+        "CHART-tile_completeness",
+        "CHART-tile_validity",
+        "CHART-tile_uniqueness",
+        "CHART-tile_accuracy",
+        "CHART-tile_consistency",
+        "CHART-tile_timeliness"
+      ],
+      "id": "ROW-tiles",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID"
+      ],
+      "type": "ROW"
+    },
+    "ROW-trend_1": {
+      "children": [
+        "CHART-trend_completeness",
+        "CHART-trend_validity",
+        "CHART-trend_uniqueness"
+      ],
+      "id": "ROW-trend_1",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "GRID_ID"
+      ],
+      "type": "ROW"
+    },
+    "ROW-trend_2": {
+      "children": [
+        "CHART-trend_accuracy",
+        "CHART-trend_consistency",
+        "CHART-trend_timeliness"
+      ],
+      "id": "ROW-trend_2",
       "meta": {
         "background": "BACKGROUND_TRANSPARENT"
       },

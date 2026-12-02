@@ -9,7 +9,7 @@
     "all_columns": [
       "field",
       "dimension_label",
-      "kind",
+      "kind_label",
       "n",
       "hits",
       "hits_2",
@@ -44,7 +44,7 @@
     "viz_type": "table"
   },
   "query_context": null,
-  "slice_name": "Counts per field and dimension",
+  "slice_name": "Counts per field and dimension (detail)",
   "uuid": "0b19f7d8-e27f-5698-8933-d5da13b25e6b",
   "version": "1.0.0",
   "viz_type": "table"

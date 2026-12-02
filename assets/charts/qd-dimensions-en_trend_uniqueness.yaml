@@ -9,9 +9,9 @@
       {
         "clause": "WHERE",
         "expressionType": "SQL",
-        "filterOptionName": "filter_1af4018f",
+        "filterOptionName": "filter_bab0a7f2",
         "isExtra": false,
-        "sqlExpression": "NOT coalesce(lower_better, false)"
+        "sqlExpression": "dimension = 'uniqueness'"
       }
     ],
     "annotation_layers": [],
@@ -21,26 +21,22 @@
     "datasource": "0__table",
     "extra_form_data": {},
     "forecastEnabled": false,
-    "groupby": [
-      "dimension_label"
-    ],
-    "legendOrientation": "top",
-    "legendType": "scroll",
+    "groupby": [],
     "markerEnabled": true,
-    "markerSize": 6,
+    "markerSize": 8,
     "metrics": [
       {
         "expressionType": "SQL",
         "hasCustomLabel": true,
-        "label": "Mean of the fields (higher is better)",
-        "optionName": "metric_1099ae71",
+        "label": "Uniqueness",
+        "optionName": "metric_1fef5b08",
         "sqlExpression": "AVG(value)"
       }
     ],
     "rich_tooltip": true,
     "row_limit": 10000,
     "seriesType": "line",
-    "show_legend": true,
+    "show_legend": false,
     "show_value": false,
     "time_grain_sqla": "P1D",
     "time_range": "No filter",
@@ -58,14 +54,14 @@
       1
     ],
     "y_axis_format": ".0%",
-    "y_axis_title": "Mean of the fields (higher is better)",
-    "y_axis_title_margin": 40,
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
     "y_axis_title_position": "Left",
     "zoomable": false
   },
   "query_context": null,
-  "slice_name": "Dimensions over the last 12 cuts (higher is better)",
-  "uuid": "75a07bb6-43d8-52c4-b955-a632753e42d6",
+  "slice_name": "Uniqueness over the last 12 cuts",
+  "uuid": "87232682-bef2-5cd1-80d1-23ddbc30c3ba",
   "version": "1.0.0",
   "viz_type": "echarts_timeseries_line"
 }

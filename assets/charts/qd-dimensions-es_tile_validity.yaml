@@ -1,0 +1,75 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "5ec98ba4-e431-5f21-9e94-58a6d674572e",
+  "description": "El valor del conjunto en el corte: la media simple de sus campos. Proporción de registros que cumplen la dimensión: 100 % es lo mejor.",
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_4336e158",
+        "isExtra": false,
+        "sqlExpression": "dimension = 'validity'"
+      },
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_e033f709",
+        "isExtra": false,
+        "sqlExpression": "for_cut = cut"
+      }
+    ],
+    "annotation_layers": [],
+    "conditional_formatting": [
+      {
+        "colorScheme": "#c0392b",
+        "column": "Validez",
+        "operator": "<",
+        "targetValue": 0.8,
+        "useGradient": false
+      },
+      {
+        "colorScheme": "#a15c00",
+        "column": "Validez",
+        "operator": "≤ x <",
+        "targetValueLeft": 0.8,
+        "targetValueRight": 0.95,
+        "useGradient": false
+      },
+      {
+        "colorScheme": "#1a7f37",
+        "column": "Validez",
+        "operator": "≥",
+        "targetValue": 0.95,
+        "useGradient": false
+      }
+    ],
+    "currency_format": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "force_timestamp_formatting": false,
+    "header_font_size": 0.4,
+    "metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Validez",
+      "optionName": "metric_be8eda17",
+      "sqlExpression": "AVG(value)"
+    },
+    "show_metric_name": false,
+    "subtitle": "Más alto es mejor",
+    "subtitle_font_size": 0.15,
+    "time_format": "smart_date",
+    "time_range": "No filter",
+    "viz_type": "big_number_total",
+    "y_axis_format": ".1%"
+  },
+  "query_context": null,
+  "slice_name": "Validez",
+  "uuid": "15ab8fba-d41d-568e-8592-622fa26f0d87",
+  "version": "1.0.0",
+  "viz_type": "big_number_total"
+}
