@@ -32,7 +32,7 @@ DIMENSIONS = {
            "uniqueness": "Uniqueness", "accuracy": "Accuracy", "consistency": "Consistency",
            "timeliness": "Timeliness"},
     "es": {"completeness": "Faltantes (completitud)", "validity": "Validez",
-           "uniqueness": "Unicidad", "accuracy": "Precisión", "consistency": "Consistencia",
+           "uniqueness": "Unicidad", "accuracy": "Exactitud", "consistency": "Consistencia",
            "timeliness": "Oportunidad"},
 }
 # The kinds a measure names (validity's kinds, accuracy's pair).
@@ -62,7 +62,7 @@ COLUMNS = {
     "es": {"dataset": "Conjunto de datos", "cut": "Corte", "field": "Campo",
            "dimension": "Dimensión (clave)", "dimension_label": "Dimensión",
            "kind": "Tipo (clave)", "kind_label": "Tipo",
-           "field_kinds": "Tipo (validez, precisión)",
+           "field_kinds": "Tipo (validez, exactitud)",
            "worst_rank": "Orden (peor primero)", "fields_label": "Campos medidos",
            "n": "N (registros)", "hits": "Contados",
            "hits_2": "Contados (egresos mayores que ingresos)", "sum_a": "ΣA", "sum_b": "ΣB",
