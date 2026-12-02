@@ -1,0 +1,71 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "5ec98ba4-e431-5f21-9e94-58a6d674572e",
+  "description": "Proporción de registros que cumplen la dimensión: 100 % es lo mejor.",
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_1af4018f",
+        "isExtra": false,
+        "sqlExpression": "NOT coalesce(lower_better, false)"
+      }
+    ],
+    "annotation_layers": [],
+    "color_scheme": "supersetColors",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [
+      "dimension_label"
+    ],
+    "legendOrientation": "top",
+    "legendType": "scroll",
+    "markerEnabled": true,
+    "markerSize": 6,
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Media de los campos (más alto es mejor)",
+        "optionName": "metric_1099ae71",
+        "sqlExpression": "AVG(value)"
+      }
+    ],
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "seriesType": "line",
+    "show_legend": true,
+    "show_value": false,
+    "time_grain_sqla": "P1D",
+    "time_range": "No filter",
+    "tooltipTimeFormat": "%Y-%m-%d",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_line",
+    "x_axis": "for_cut",
+    "x_axis_sort_asc": true,
+    "x_axis_time_format": "%Y-%m-%d",
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      0,
+      1
+    ],
+    "y_axis_format": ".0%",
+    "y_axis_title": "Media de los campos (más alto es mejor)",
+    "y_axis_title_margin": 40,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Dimensiones en los últimos 12 cortes (más alto es mejor)",
+  "uuid": "b3d70937-aa30-587d-9db9-72f8199e28b6",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_line"
+}

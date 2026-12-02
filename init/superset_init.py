@@ -3,8 +3,10 @@ service starts (core decision 0089, point 6). Migrates Superset's metadata
 database, makes or updates the Trino connection from the sql-query
 provider's endpoint (QD_TRINO_URL), runs `superset init` (which makes the
 connection's permission), makes the module's roles and superset-init's own
-user. Every step can run twice. The connection keeps a fixed UUID, which
-an entity's dashboards name; superset-config imports them. Prints names only, never a secret.
+user, then imports the dashboards the module ships (shipped_assets.py).
+Every step can run twice. The connection keeps a fixed UUID, which the
+shipped dashboards and an entity's name; superset-config imports an
+entity's. Prints names only, never a secret.
 
     python superset_init.py
 """
@@ -13,6 +15,8 @@ import os
 import subprocess
 import uuid
 from urllib.parse import urlsplit
+
+from shipped_assets import import_assets
 
 # Role -> the Superset role it starts from. QD Guest gets no datasource
 # permission: a guest reaches a dataset only through a chart of the
@@ -103,6 +107,7 @@ def main():
         init_user(sm)
         db.session.commit()
         print("roles:", ", ".join(sorted(r.name for r in sm.get_all_roles())))
+        import_assets(db, sm.find_user(username=INIT_USER), DATABASE_UUID)
 
 
 if __name__ == "__main__":

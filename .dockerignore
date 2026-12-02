@@ -2,5 +2,7 @@
 !config/superset_config.py
 !init/superset_init.py
 !init/superset_config_import.py
+!init/shipped_assets.py
+!assets
 !image/po2json.py
 !image/head_custom_extra.html

@@ -2,8 +2,9 @@
 # The repository's checks, run by CI and before every commit (AGENTS.md):
 # shell scripts with shellcheck, Python files compiled, YAML parsed, and
 # the size limits (a Python file at most 800 lines, a shell script 600, a
-# function 100). Needs bash, python3, yq and shellcheck (CI installs it;
-# locally it is skipped with a note when absent).
+# function 100), and the shipped dashboards against their definition.
+# Needs bash, python3, yq and shellcheck (CI installs it; locally it is
+# skipped with a note when absent).
 set -u
 cd "$(dirname "$0")/.." || exit 1
 FAILED=0
@@ -39,5 +40,8 @@ done
 for f in "${SH[@]}"; do
   n=$(wc -l <"$f"); [ "$n" -le 600 ] || fail "$f: $n lines (hard limit 600)"
 done
+
+# The shipped dashboards: assets/ is what their definition gives, and it holds.
+python3 tools/dashboards/generate.py --check || fail "assets/ is not what tools/dashboards gives"
 
 [ "$FAILED" = 0 ] && echo "checks: OK" || exit 1

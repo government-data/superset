@@ -232,6 +232,16 @@ FEATURE_FLAGS = {
     "ENABLE_TEMPLATE_PROCESSING": False,
 }
 
+# The shipped dashboards' colour ramps (tools/dashboards): a value where
+# higher is better runs red to green; completeness, a share missing, runs
+# the other way, green at 0 % (core decision 0095, point 3.5).
+_RAMP = ["#d73027", "#fc8d59", "#fee08b", "#d9ef8b", "#91cf60", "#1a9850"]
+EXTRA_SEQUENTIAL_COLOR_SCHEMES = [
+    {"id": "qd_red_green", "label": "Quality: higher is better", "isDiverging": False, "colors": _RAMP},
+    {"id": "qd_green_red", "label": "Quality: lower is better", "isDiverging": False,
+     "colors": _RAMP[::-1]},
+]
+
 # --- Embedded: the core signs guest tokens (ES256); Superset holds its public key
 if E("QD_GUEST_PUBLIC_KEY_FILE"):
     with open(E("QD_GUEST_PUBLIC_KEY_FILE")) as _f:
