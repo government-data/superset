@@ -1,0 +1,73 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "bbea7dc4-0d97-5109-9884-775f9d0641bc",
+  "description": null,
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "color_scheme": "qd_one_blue",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [
+      "field"
+    ],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Hallazgos abiertos",
+        "optionName": "metric_2d24babe",
+        "sqlExpression": "SUM(open)"
+      }
+    ],
+    "only_total": true,
+    "order_desc": true,
+    "orientation": "horizontal",
+    "rich_tooltip": false,
+    "row_limit": 10000,
+    "series_limit": 15,
+    "series_limit_metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Hallazgos abiertos",
+      "optionName": "metric_2d24babe",
+      "sqlExpression": "SUM(open)"
+    },
+    "show_legend": false,
+    "show_value": true,
+    "sort_series_ascending": true,
+    "sort_series_type": "name",
+    "stack": "Stack",
+    "time_range": "No filter",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_bar",
+    "xAxisLabelRotation": 0,
+    "x_axis": "field",
+    "x_axis_sort": "sum",
+    "x_axis_sort_asc": true,
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      0,
+      null
+    ],
+    "y_axis_format": ",d",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Campos con más hallazgos abiertos (los 15 primeros)",
+  "uuid": "106f17a1-a5d2-547d-9380-5bb71df7dc67",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_bar"
+}

@@ -1,0 +1,75 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "7efe1802-6440-586c-99a6-b635df4a0ef9",
+  "description": "Cerrados: estaban en el corte anterior y ya no están.",
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "color_scheme": "supersetColors",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "markerEnabled": true,
+    "markerSize": 8,
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Abiertos",
+        "optionName": "metric_c644676f",
+        "sqlExpression": "SUM(open)"
+      },
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Nuevos",
+        "optionName": "metric_165c008c",
+        "sqlExpression": "SUM(opened)"
+      },
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Cerrados",
+        "optionName": "metric_66f74ec6",
+        "sqlExpression": "SUM(closed)"
+      }
+    ],
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "seriesType": "line",
+    "show_legend": true,
+    "show_value": false,
+    "time_grain_sqla": "P1D",
+    "time_range": "No filter",
+    "tooltipTimeFormat": "%Y-%m-%d",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_line",
+    "x_axis": "for_cut",
+    "x_axis_sort_asc": true,
+    "x_axis_time_format": "%Y-%m-%d",
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      0,
+      null
+    ],
+    "y_axis_format": ",d",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Hallazgos abiertos, nuevos y cerrados por corte",
+  "uuid": "efd69618-cb78-5c3f-98db-11e5c9e7f343",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_line"
+}
