@@ -171,13 +171,21 @@ def label_colours(lang):
 SUMMARY_ROWS = ("tiles", "trend", "trend_table")
 # The dashboard's tabs, in order (the user's ruling of 2026-12-02).
 TABS = {"es": [("summary", "Resumen"), ("dimensions", "Dimensiones"),
-               ("rules", "Reglas y campos")]}
+               ("rules", "Reglas y campos"), ("entity", "Entidad")]}
 
 
 def dashboards():
     return [{"lang": lang, "slug": f"qd-quality-{lang}", "uuid": DASHBOARD_UUIDS[lang],
              "filter_dataset": f"trend_{lang}", "texts": TEXTS[lang], "tabs": TABS[lang],
-             "label_colors": label_colours(lang)} for lang in LANGS]
+             "label_colors": {**label_colours(lang), **entity_module().label_colours(lang)}}
+            for lang in LANGS]
+
+
+def entity_module():
+    """tools/dashboards/entity.py, which builds on this module."""
+    import entity
+
+    return entity
 
 
 def metric(expr, label):
@@ -257,13 +265,17 @@ def table(columns, order, formats):
 def charts(lang):
     """The dashboard's charts in order, each with its tab, row and size (a
     row is 12 wide; a height unit is 8 px): the summary's, the quality
-    dimensions' (tools/dashboards/dimensions.py) and the rules'."""
+    dimensions' (tools/dashboards/dimensions.py), the rules' with the
+    profiling's, and the entity's (tools/dashboards/entity.py)."""
     own = rule_charts(lang)
     summary = [{**ch, "tab": "summary"} for ch in own if ch["row"] in SUMMARY_ROWS]
     rules = [{**ch, "tab": "rules"} for ch in own if ch["row"] not in SUMMARY_ROWS]
     dims = [{**ch, "key": "dim_" + ch["key"], "tab": "dimensions"}
             for ch in dimensions.charts(lang)]
-    return summary + dims + rules
+    more = entity_module().charts(lang)
+    profiling = [ch for ch in more if ch["tab"] == "rules"]
+    entity = [ch for ch in more if ch["tab"] == "entity"]
+    return summary + dims + rules + profiling + entity
 
 
 def rule_charts(lang):
