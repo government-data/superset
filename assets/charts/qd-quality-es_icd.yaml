@@ -2,16 +2,16 @@
   "cache_timeout": null,
   "certification_details": null,
   "certified_by": null,
-  "dataset_uuid": "e84e1b98-ec8b-5d80-b011-c29ee4ecc56f",
-  "description": "Share of the records that meet the dimension: 100 % is best.",
+  "dataset_uuid": "632ab650-2b1e-5ff7-8302-662ba74723e2",
+  "description": "El ICD medio de cada campo sobre los registros en que lo tiene; pondera la severidad y, en los campos que caducan, la antigüedad.",
   "params": {
     "adhoc_filters": [
       {
         "clause": "WHERE",
         "expressionType": "SQL",
-        "filterOptionName": "filter_bab0a7f2",
+        "filterOptionName": "filter_f0811532",
         "isExtra": false,
-        "sqlExpression": "dimension = 'uniqueness'"
+        "sqlExpression": "worst_rank <= 15"
       }
     ],
     "annotation_layers": [],
@@ -22,46 +22,49 @@
     "extra_form_data": {},
     "forecastEnabled": false,
     "groupby": [],
-    "markerEnabled": true,
-    "markerSize": 8,
+    "legendOrientation": "top",
+    "legendType": "plain",
     "metrics": [
       {
         "expressionType": "SQL",
         "hasCustomLabel": true,
-        "label": "Uniqueness",
-        "optionName": "metric_1fef5b08",
-        "sqlExpression": "AVG(value)"
+        "label": "ICD promedio",
+        "optionName": "metric_63f51a44",
+        "sqlExpression": "MIN(icd)"
       }
     ],
+    "only_total": false,
+    "orientation": "horizontal",
     "rich_tooltip": true,
     "row_limit": 10000,
-    "seriesType": "line",
     "show_legend": false,
-    "show_value": false,
-    "time_grain_sqla": "P1D",
+    "show_value": true,
+    "sort_series_ascending": true,
+    "sort_series_type": "name",
+    "stack": null,
     "time_range": "No filter",
-    "tooltipTimeFormat": "%Y-%m-%d",
     "truncateXAxis": true,
     "truncateYAxis": true,
-    "viz_type": "echarts_timeseries_line",
-    "x_axis": "for_cut",
+    "viz_type": "echarts_timeseries_bar",
+    "xAxisLabelRotation": 0,
+    "x_axis": "field",
+    "x_axis_sort": "ICD promedio",
     "x_axis_sort_asc": true,
-    "x_axis_time_format": "%Y-%m-%d",
     "x_axis_title": "",
     "x_axis_title_margin": 15,
     "y_axis_bounds": [
       0,
       1
     ],
-    "y_axis_format": ".0%",
+    "y_axis_format": ".3f",
     "y_axis_title": "",
     "y_axis_title_margin": 15,
     "y_axis_title_position": "Left",
     "zoomable": false
   },
   "query_context": null,
-  "slice_name": "Uniqueness over the last 12 cuts",
-  "uuid": "87232682-bef2-5cd1-80d1-23ddbc30c3ba",
+  "slice_name": "Campos con menor ICD (los 15 más bajos)",
+  "uuid": "a0600175-9fdc-590f-8b83-34c68a6c081a",
   "version": "1.0.0",
-  "viz_type": "echarts_timeseries_line"
+  "viz_type": "echarts_timeseries_bar"
 }

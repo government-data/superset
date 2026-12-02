@@ -2,18 +2,10 @@
   "cache_timeout": null,
   "certification_details": null,
   "certified_by": null,
-  "dataset_uuid": "e84e1b98-ec8b-5d80-b011-c29ee4ecc56f",
-  "description": "Share of the records with the field empty: lower is better, 0 % is best.",
+  "dataset_uuid": "f76051a8-a7ac-5f3a-ba85-cb6c45b9bd17",
+  "description": "Los últimos doce cortes hasta el elegido. El eje vertical no empieza en cero: mira la tabla antes de hablar de un cambio.",
   "params": {
-    "adhoc_filters": [
-      {
-        "clause": "WHERE",
-        "expressionType": "SQL",
-        "filterOptionName": "filter_99146b78",
-        "isExtra": false,
-        "sqlExpression": "dimension = 'completeness'"
-      }
-    ],
+    "adhoc_filters": [],
     "annotation_layers": [],
     "color_scheme": "supersetColors",
     "comparison_type": "values",
@@ -22,21 +14,30 @@
     "extra_form_data": {},
     "forecastEnabled": false,
     "groupby": [],
+    "legendOrientation": "top",
+    "legendType": "plain",
     "markerEnabled": true,
     "markerSize": 8,
     "metrics": [
       {
         "expressionType": "SQL",
         "hasCustomLabel": true,
-        "label": "Missing (completeness)",
-        "optionName": "metric_5f60890d",
-        "sqlExpression": "AVG(value)"
+        "label": "Conformidad",
+        "optionName": "metric_7bcaef6e",
+        "sqlExpression": "MAX(conformity)"
+      },
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "IGCD",
+        "optionName": "metric_bcfdf56b",
+        "sqlExpression": "MAX(igcd)"
       }
     ],
     "rich_tooltip": true,
     "row_limit": 10000,
     "seriesType": "line",
-    "show_legend": false,
+    "show_legend": true,
     "show_value": false,
     "time_grain_sqla": "P1D",
     "time_range": "No filter",
@@ -50,18 +51,18 @@
     "x_axis_title": "",
     "x_axis_title_margin": 15,
     "y_axis_bounds": [
-      0,
-      1
+      null,
+      null
     ],
-    "y_axis_format": ".0%",
+    "y_axis_format": ".1%",
     "y_axis_title": "",
     "y_axis_title_margin": 15,
     "y_axis_title_position": "Left",
     "zoomable": false
   },
   "query_context": null,
-  "slice_name": "Missing (completeness) over the last 12 cuts — lower is better",
-  "uuid": "bb7c9a82-69eb-5c55-aec8-220e868dac8c",
+  "slice_name": "Conformidad e IGCD por corte",
+  "uuid": "0da4463f-3284-5a5b-8999-58c6c371d117",
   "version": "1.0.0",
   "viz_type": "echarts_timeseries_line"
 }

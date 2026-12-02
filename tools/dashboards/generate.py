@@ -5,9 +5,11 @@ sorted keys, a fixed timestamp, fixed UUIDs, no database (every dataset
 names the "Quality results" connection by its UUID, which superset-init
 makes). JSON is YAML: Superset's importer reads the files as written.
 
-So far the quality dimensions' dashboards (core decision 0095, step 6), in
-Spanish and English, over gold's `v_chart_dimensions_by_field` and
-`v_chart_dimensions_by_cut` (tools/dashboards/dimensions.py).
+In Spanish only (the user's ruling of 2026-12-01): the quality
+dimensions' dashboard (core decision 0095, step 6), over gold's
+`v_chart_dimensions_by_field` and `v_chart_dimensions_by_cut`
+(tools/dashboards/dimensions.py), and the quality dashboard over the
+rule charts' `v_chart_<id>` (tools/dashboards/quality.py).
 
     python3 tools/dashboards/generate.py            # write assets/
     python3 tools/dashboards/generate.py --check    # assets/ is what the definition gives
@@ -21,7 +23,10 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import dimensions  # noqa: E402  (the definition, beside this file)
+import dimensions  # noqa: E402  (the definitions, beside this file)
+import quality  # noqa: E402
+
+DEFINITIONS = (dimensions, quality)
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "assets"
@@ -106,7 +111,8 @@ def dashboard_file(board, charts, datasets):
     return {"dashboard_title": t["title"], "description": None, "css": "", "slug": board["slug"],
             "certified_by": None, "certification_details": None, "published": True,
             "uuid": board["uuid"], "position": position(t["title"], charts),
-            "metadata": {"color_scheme": "supersetColors", "label_colors": {},
+            "metadata": {"color_scheme": "supersetColors",
+                         "label_colors": board.get("label_colors", {}),
                          "shared_label_colors": [], "color_scheme_domain": [],
                          "cross_filters_enabled": False, "native_filter_configuration": filters,
                          "chart_configuration": {}, "refresh_frequency": 0,
@@ -119,13 +125,13 @@ def files():
     """Every file of the assets, by its path under assets/, as values."""
     out = {"metadata.yaml": {"version": "1.0.0", "type": "assets", "timestamp": FIXED_TIMESTAMP}}
     datasets = {}
-    for ds in dimensions.datasets():
+    for ds in (d for m in DEFINITIONS for d in m.datasets()):
         f = dataset_file(ds)
         datasets[ds["key"]] = f
         out[f"datasets/{ds['name']}.yaml"] = f
-    for board in dimensions.dashboards():
+    for m, board in ((m, b) for m in DEFINITIONS for b in m.dashboards()):
         charts = []
-        for ch in dimensions.charts(board["lang"]):
+        for ch in m.charts(board["lang"]):
             ch = {**ch, "uuid": uid(f"chart-{board['slug']}-{ch['key']}")}
             charts.append(ch)
             params = {**ch["params"], "datasource": "0__table", "annotation_layers": [],
@@ -147,10 +153,11 @@ def render(body):
 def validate(out):
     """What the importer needs and the decision asks: every chart a
     dashboard places exists, every chart's dataset is shipped, both
-    languages place the same charts, no connection is shipped."""
+    languages of a dashboard place the same charts, no connection is
+    shipped."""
     uuids = {v["uuid"] for k, v in out.items() if k.startswith(("charts/", "datasets/"))}
     sets = {v["uuid"] for k, v in out.items() if k.startswith("datasets/")}
-    counts = []
+    counts = {}
     for k, v in out.items():
         assert not k.startswith("databases/"), f"{k}: the module's connection is never shipped"
         if k.startswith("charts/"):
@@ -162,8 +169,10 @@ def validate(out):
             for f in v["metadata"]["native_filter_configuration"]:
                 assert all(t["datasetUuid"] in sets for t in f["targets"]), f"{k}: a filter's dataset"
                 assert "chartsInScope" not in f, f"{k}: a filter names chart ids"
-            counts.append(len(placed))
-    assert counts and len(set(counts)) == 1, f"the languages place different charts: {counts}"
+            counts.setdefault(v["slug"].rsplit("-", 1)[0], set()).add(len(placed))
+    assert counts, "no dashboard"
+    for family, n in counts.items():
+        assert len(n) == 1, f"{family}: the languages place different charts: {n}"
 
 
 def main():

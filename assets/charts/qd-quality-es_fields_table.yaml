@@ -1,0 +1,41 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "9c89e8b2-d075-5ac3-8a1a-32a4ae034845",
+  "description": null,
+  "params": {
+    "adhoc_filters": [],
+    "all_columns": [
+      "field",
+      "rules",
+      "applies",
+      "failures"
+    ],
+    "annotation_layers": [],
+    "column_config": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "groupby": [],
+    "include_search": true,
+    "metrics": [],
+    "order_by_cols": [
+      "[\"worst_rank\", true]"
+    ],
+    "percent_metrics": [],
+    "query_mode": "raw",
+    "row_limit": 10000,
+    "server_page_length": 20,
+    "server_pagination": false,
+    "show_cell_bars": true,
+    "table_timestamp_format": "%Y-%m-%d",
+    "time_range": "No filter",
+    "viz_type": "table"
+  },
+  "query_context": null,
+  "slice_name": "Fallos por campo (tabla)",
+  "uuid": "e8f6779c-db1a-5f1c-a365-6f0833ee3dcf",
+  "version": "1.0.0",
+  "viz_type": "table"
+}
