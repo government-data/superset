@@ -43,13 +43,33 @@ def check_connection(contents, database_uuid):
             raise SystemExit(f"assets/{k}: does not name the module's connection")
 
 
+def scope_filters(dashboard, ids):
+    """Every native filter of the dashboard over every chart on it: the
+    export's `chartsInScope` holds chart ids, which the importer does not
+    remap, and the dashboard applies a filter only to the charts listed
+    there. Returns whether the metadata changed."""
+    import json
+
+    meta = json.loads(dashboard.json_metadata or "{}")
+    ids = sorted(ids)
+    changed = False
+    for f in meta.get("native_filter_configuration", []):
+        if f.get("chartsInScope") != ids or f.get("tabsInScope") != []:
+            f["chartsInScope"], f["tabsInScope"] = ids, []
+            changed = True
+    if changed:
+        dashboard.json_metadata = json.dumps(meta, sort_keys=True)
+    return changed
+
+
 def import_assets(db, owner, database_uuid):
     """Imports the shipped assets as `owner`; every dashboard published and
     owned by it. Returns how many dashboards were imported."""
     import yaml
     from superset.commands.importers.v1.assets import ImportAssetsCommand
     from superset.connectors.sqla.models import SqlaTable
-    from superset.models.dashboard import Dashboard
+    from sqlalchemy import select
+    from superset.models.dashboard import Dashboard, dashboard_slices
     from superset.models.slice import Slice
     from superset.utils.core import override_user
 
@@ -69,6 +89,9 @@ def import_assets(db, owner, database_uuid):
             obj.owners.append(owner)
     for d in dashes:
         d.published = True
+        on_it = db.session.execute(select(dashboard_slices.c.slice_id)
+                                   .where(dashboard_slices.c.dashboard_id == d.id))
+        scope_filters(d, [row[0] for row in on_it])
     db.session.commit()
     for d in sorted(dashes, key=lambda d: d.slug or ""):
         print(f"dashboard {d.uuid} {d.slug} charts={len(d.slices)}")

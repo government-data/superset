@@ -9,9 +9,9 @@
       {
         "clause": "WHERE",
         "expressionType": "SQL",
-        "filterOptionName": "filter_7f3df32e",
+        "filterOptionName": "filter_99146b78",
         "isExtra": false,
-        "sqlExpression": "coalesce(lower_better, false)"
+        "sqlExpression": "dimension = 'completeness'"
       }
     ],
     "annotation_layers": [],
@@ -22,23 +22,21 @@
     "extra_form_data": {},
     "forecastEnabled": false,
     "groupby": [],
-    "legendOrientation": "top",
-    "legendType": "scroll",
     "markerEnabled": true,
-    "markerSize": 6,
+    "markerSize": 8,
     "metrics": [
       {
         "expressionType": "SQL",
         "hasCustomLabel": true,
-        "label": "Missing, mean of the fields (lower is better)",
-        "optionName": "metric_1099ae71",
+        "label": "Missing (completeness)",
+        "optionName": "metric_5f60890d",
         "sqlExpression": "AVG(value)"
       }
     ],
     "rich_tooltip": true,
     "row_limit": 10000,
     "seriesType": "line",
-    "show_legend": true,
+    "show_legend": false,
     "show_value": false,
     "time_grain_sqla": "P1D",
     "time_range": "No filter",
@@ -56,14 +54,14 @@
       1
     ],
     "y_axis_format": ".0%",
-    "y_axis_title": "Missing (lower is better)",
-    "y_axis_title_margin": 40,
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
     "y_axis_title_position": "Left",
     "zoomable": false
   },
   "query_context": null,
-  "slice_name": "Missing (completeness) over the last 12 cuts: lower is better",
-  "uuid": "afbfdede-be98-5913-8765-5d23edb3dd49",
+  "slice_name": "Missing (completeness) over the last 12 cuts — lower is better",
+  "uuid": "bb7c9a82-69eb-5c55-aec8-220e868dac8c",
   "version": "1.0.0",
   "viz_type": "echarts_timeseries_line"
 }

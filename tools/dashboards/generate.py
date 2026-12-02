@@ -7,7 +7,7 @@ makes). JSON is YAML: Superset's importer reads the files as written.
 
 So far the quality dimensions' dashboards (core decision 0095, step 6), in
 Spanish and English, over gold's `v_chart_dimensions_by_field` and
-`v_chart_dimensions_by_cut`.
+`v_chart_dimensions_by_cut` (tools/dashboards/dimensions.py).
 
     python3 tools/dashboards/generate.py            # write assets/
     python3 tools/dashboards/generate.py --check    # assets/ is what the definition gives
@@ -85,7 +85,9 @@ def position(title, charts):
 
 def native_filter(key, name, column, dataset_uuid, parent=None):
     """A required single choice that starts on its first value (the newest
-    cut: values sorted descending)."""
+    cut: values sorted descending), over the whole dashboard. No
+    `chartsInScope`: it holds chart ids, which the importer does not
+    remap; superset-init writes it after the import (init/shipped_assets.py)."""
     return {"id": f"NATIVE_FILTER-{key}", "name": name, "filterType": "filter_select",
             "type": "NATIVE_FILTER", "targets": [{"datasetUuid": dataset_uuid, "column": {"name": column}}],
             "controlValues": {"enableEmptyFilter": True, "defaultToFirstItem": True,
@@ -93,8 +95,7 @@ def native_filter(key, name, column, dataset_uuid, parent=None):
                               "inverseSelection": False, "sortAscending": column != "cut"},
             "defaultDataMask": {"extraFormData": {}, "filterState": {}, "ownState": {}},
             "cascadeParentIds": [f"NATIVE_FILTER-{parent}"] if parent else [],
-            "scope": {"rootPath": ["ROOT_ID"], "excluded": []}, "description": "",
-            "chartsInScope": [], "tabsInScope": []}
+            "scope": {"rootPath": ["ROOT_ID"], "excluded": []}, "description": ""}
 
 
 def dashboard_file(board, charts, datasets):
@@ -160,6 +161,7 @@ def validate(out):
             assert set(placed) <= uuids, f"{k}: places a chart not shipped"
             for f in v["metadata"]["native_filter_configuration"]:
                 assert all(t["datasetUuid"] in sets for t in f["targets"]), f"{k}: a filter's dataset"
+                assert "chartsInScope" not in f, f"{k}: a filter names chart ids"
             counts.append(len(placed))
     assert counts and len(set(counts)) == 1, f"the languages place different charts: {counts}"
 

@@ -142,7 +142,7 @@
   "offset": 0,
   "params": null,
   "schema": "quality_gold",
-  "sql": "SELECT dataset, cut, for_cut, dimension, CASE dimension WHEN 'completeness' THEN 'Faltantes (completitud)' WHEN 'validity' THEN 'Validez' WHEN 'uniqueness' THEN 'Unicidad' WHEN 'accuracy' THEN 'Exactitud' WHEN 'consistency' THEN 'Consistencia' WHEN 'timeliness' THEN 'Oportunidad' ELSE dimension END AS dimension_label, fields, value, lower_better\nFROM quality_gold.v_chart_dimensions_by_cut",
+  "sql": "SELECT dataset, cut, for_cut, dimension, CASE dimension WHEN 'completeness' THEN 'Faltantes (completitud)' WHEN 'validity' THEN 'Validez' WHEN 'uniqueness' THEN 'Unicidad' WHEN 'accuracy' THEN 'Precisión' WHEN 'consistency' THEN 'Consistencia' WHEN 'timeliness' THEN 'Oportunidad' ELSE dimension END AS dimension_label, fields, value, lower_better\nFROM quality_gold.v_chart_dimensions_by_cut",
   "table_name": "qd_dimensions_by_cut_es",
   "template_params": null,
   "uuid": "5ec98ba4-e431-5f21-9e94-58a6d674572e",

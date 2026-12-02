@@ -9,7 +9,7 @@
     "all_columns": [
       "field",
       "dimension_label",
-      "kind",
+      "kind_label",
       "n",
       "hits",
       "hits_2",
@@ -44,7 +44,7 @@
     "viz_type": "table"
   },
   "query_context": null,
-  "slice_name": "Conteos por campo y dimensión",
+  "slice_name": "Conteos por campo y dimensión (detalle)",
   "uuid": "e5050311-37f6-55b2-9c42-9b3b43b1e89a",
   "version": "1.0.0",
   "viz_type": "table"

@@ -1,0 +1,75 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "e84e1b98-ec8b-5d80-b011-c29ee4ecc56f",
+  "description": "The dataset's value for the cut: the plain mean of its fields. Share of the records that meet the dimension: 100 % is best.",
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_f9b54837",
+        "isExtra": false,
+        "sqlExpression": "dimension = 'timeliness'"
+      },
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_e033f709",
+        "isExtra": false,
+        "sqlExpression": "for_cut = cut"
+      }
+    ],
+    "annotation_layers": [],
+    "conditional_formatting": [
+      {
+        "colorScheme": "#c0392b",
+        "column": "Timeliness",
+        "operator": "<",
+        "targetValue": 0.8,
+        "useGradient": false
+      },
+      {
+        "colorScheme": "#a15c00",
+        "column": "Timeliness",
+        "operator": "≤ x <",
+        "targetValueLeft": 0.8,
+        "targetValueRight": 0.95,
+        "useGradient": false
+      },
+      {
+        "colorScheme": "#1a7f37",
+        "column": "Timeliness",
+        "operator": "≥",
+        "targetValue": 0.95,
+        "useGradient": false
+      }
+    ],
+    "currency_format": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "force_timestamp_formatting": false,
+    "header_font_size": 0.4,
+    "metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Timeliness",
+      "optionName": "metric_96c0f38d",
+      "sqlExpression": "AVG(value)"
+    },
+    "show_metric_name": false,
+    "subtitle": "Higher is better",
+    "subtitle_font_size": 0.15,
+    "time_format": "smart_date",
+    "time_range": "No filter",
+    "viz_type": "big_number_total",
+    "y_axis_format": ".1%"
+  },
+  "query_context": null,
+  "slice_name": "Timeliness",
+  "uuid": "2a70f6a8-d792-5f86-88fd-b06103b32642",
+  "version": "1.0.0",
+  "viz_type": "big_number_total"
+}
