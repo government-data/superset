@@ -24,9 +24,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dimensions  # noqa: E402  (the definitions, beside this file)
+import entity  # noqa: E402
 import quality  # noqa: E402
 
-DEFINITIONS = (dimensions, quality)
+DEFINITIONS = (dimensions, quality, entity)
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "assets"
