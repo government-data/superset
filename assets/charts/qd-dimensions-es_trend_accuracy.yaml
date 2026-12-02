@@ -28,8 +28,8 @@
       {
         "expressionType": "SQL",
         "hasCustomLabel": true,
-        "label": "Precisión",
-        "optionName": "metric_00663d8e",
+        "label": "Exactitud",
+        "optionName": "metric_d380fae0",
         "sqlExpression": "AVG(value)"
       }
     ],
@@ -60,7 +60,7 @@
     "zoomable": false
   },
   "query_context": null,
-  "slice_name": "Precisión en los últimos 12 cortes",
+  "slice_name": "Exactitud en los últimos 12 cortes",
   "uuid": "e8da0566-0358-508e-8f7d-a089f2e37131",
   "version": "1.0.0",
   "viz_type": "echarts_timeseries_line"

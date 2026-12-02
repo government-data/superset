@@ -131,7 +131,7 @@
       "meta": {
         "chartId": 4,
         "height": 26,
-        "sliceName": "Precisión",
+        "sliceName": "Exactitud",
         "uuid": "05565fe7-f53b-5b45-8130-41acb761b994",
         "width": 2
       },
@@ -233,7 +233,7 @@
       "meta": {
         "chartId": 11,
         "height": 44,
-        "sliceName": "Precisión en los últimos 12 cortes",
+        "sliceName": "Exactitud en los últimos 12 cortes",
         "uuid": "e8da0566-0358-508e-8f7d-a089f2e37131",
         "width": 4
       },
