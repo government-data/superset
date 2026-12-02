@@ -733,6 +733,14 @@
       "type": "CHART"
     },
     "DASHBOARD_VERSION_KEY": "v2",
+    "GRID_ID": {
+      "children": [],
+      "id": "GRID_ID",
+      "parents": [
+        "ROOT_ID"
+      ],
+      "type": "GRID"
+    },
     "HEADER_ID": {
       "id": "HEADER_ID",
       "meta": {
@@ -1030,8 +1038,6 @@
       ],
       "id": "TAB-dimensions",
       "meta": {
-        "defaultText": "Tab title",
-        "placeholder": "Tab title",
         "text": "Dimensiones"
       },
       "parents": [
@@ -1048,8 +1054,6 @@
       ],
       "id": "TAB-entity",
       "meta": {
-        "defaultText": "Tab title",
-        "placeholder": "Tab title",
         "text": "Entidad"
       },
       "parents": [
@@ -1069,8 +1073,6 @@
       ],
       "id": "TAB-rules",
       "meta": {
-        "defaultText": "Tab title",
-        "placeholder": "Tab title",
         "text": "Reglas y campos"
       },
       "parents": [
@@ -1087,8 +1089,6 @@
       ],
       "id": "TAB-summary",
       "meta": {
-        "defaultText": "Tab title",
-        "placeholder": "Tab title",
         "text": "Resumen"
       },
       "parents": [

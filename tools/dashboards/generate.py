@@ -74,6 +74,9 @@ def position(title, charts, tabs=None):
            "ROOT_ID": {"type": "ROOT", "id": "ROOT_ID", "children": []},
            "HEADER_ID": {"id": "HEADER_ID", "type": "HEADER", "meta": {"text": title}}}
     parents = {}
+    # An empty GRID_ID stays beside top-level tabs, as Superset's own
+    # tabbed example (examples/sales_dashboard) keeps it.
+    pos["GRID_ID"] = {"type": "GRID", "id": "GRID_ID", "children": [], "parents": ["ROOT_ID"]}
     if tabs:
         pos["ROOT_ID"]["children"] = ["TABS-main"]
         pos["TABS-main"] = {"type": "TABS", "id": "TABS-main", "children": [],
@@ -83,11 +86,10 @@ def position(title, charts, tabs=None):
             pos["TABS-main"]["children"].append(tid)
             pos[tid] = {"type": "TAB", "id": tid, "children": [],
                         "parents": ["ROOT_ID", "TABS-main"],
-                        "meta": {"text": text, "defaultText": "Tab title", "placeholder": "Tab title"}}
+                        "meta": {"text": text}}
             parents[key] = ["ROOT_ID", "TABS-main", tid]
     else:
         pos["ROOT_ID"]["children"] = ["GRID_ID"]
-        pos["GRID_ID"] = {"type": "GRID", "id": "GRID_ID", "children": [], "parents": ["ROOT_ID"]}
     rows = {}
     for n, ch in enumerate(charts, 1):
         up = parents[ch["tab"]] if tabs else ["ROOT_ID", "GRID_ID"]
