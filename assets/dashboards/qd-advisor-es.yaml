@@ -458,6 +458,14 @@
       "type": "CHART"
     },
     "DASHBOARD_VERSION_KEY": "v2",
+    "GRID_ID": {
+      "children": [],
+      "id": "GRID_ID",
+      "parents": [
+        "ROOT_ID"
+      ],
+      "type": "GRID"
+    },
     "HEADER_ID": {
       "id": "HEADER_ID",
       "meta": {
@@ -638,8 +646,6 @@
       ],
       "id": "TAB-advisors",
       "meta": {
-        "defaultText": "Tab title",
-        "placeholder": "Tab title",
         "text": "Asesores"
       },
       "parents": [
@@ -655,8 +661,6 @@
       ],
       "id": "TAB-corrections",
       "meta": {
-        "defaultText": "Tab title",
-        "placeholder": "Tab title",
         "text": "Correcciones"
       },
       "parents": [
@@ -672,8 +676,6 @@
       ],
       "id": "TAB-fix",
       "meta": {
-        "defaultText": "Tab title",
-        "placeholder": "Tab title",
         "text": "Qué corregir"
       },
       "parents": [
@@ -690,8 +692,6 @@
       ],
       "id": "TAB-mine",
       "meta": {
-        "defaultText": "Tab title",
-        "placeholder": "Tab title",
         "text": "Mi calidad"
       },
       "parents": [
