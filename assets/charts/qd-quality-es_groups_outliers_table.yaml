@@ -1,0 +1,55 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "a755efc8-9e5a-5bc3-b725-842d0d08d766",
+  "description": null,
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_009341b7",
+        "isExtra": false,
+        "sqlExpression": "part_label = 'Bajos'"
+      }
+    ],
+    "all_columns": [
+      "variable",
+      "group_label",
+      "records",
+      "low",
+      "high",
+      "share"
+    ],
+    "annotation_layers": [],
+    "column_config": {
+      "share": {
+        "d3NumberFormat": ".1%"
+      }
+    },
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "groupby": [],
+    "include_search": true,
+    "metrics": [],
+    "order_by_cols": [
+      "[\"outlier_rank\", true]"
+    ],
+    "percent_metrics": [],
+    "query_mode": "raw",
+    "row_limit": 10000,
+    "server_page_length": 20,
+    "server_pagination": false,
+    "show_cell_bars": true,
+    "table_timestamp_format": "%Y-%m-%d",
+    "time_range": "No filter",
+    "viz_type": "table"
+  },
+  "query_context": null,
+  "slice_name": "Atípicos por grupo (tabla)",
+  "uuid": "0457207d-3ed8-54b9-8917-47632fdb2307",
+  "version": "1.0.0",
+  "viz_type": "table"
+}

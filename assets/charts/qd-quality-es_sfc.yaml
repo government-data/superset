@@ -1,0 +1,64 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "140d8100-f7ba-5807-8d57-c76f3a4d3a20",
+  "description": "La proporción de registros activos correctos de cada celda, la peor arriba. Verde cumple (≥ 90 %); ámbar no cumple y está en la franja 80–90 %, donde menos correcciones la hacen cumplir; rojo, por debajo.",
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "color_scheme": "supersetColors",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [
+      "state_label"
+    ],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Proporción correcta",
+        "optionName": "metric_7fcc2d46",
+        "sqlExpression": "MAX(p)"
+      }
+    ],
+    "only_total": true,
+    "orientation": "horizontal",
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "show_legend": true,
+    "show_value": true,
+    "sort_series_ascending": true,
+    "sort_series_type": "name",
+    "stack": "Stack",
+    "time_range": "No filter",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_bar",
+    "xAxisLabelRotation": 0,
+    "x_axis": "cell",
+    "x_axis_sort": "sum",
+    "x_axis_sort_asc": false,
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      0,
+      1
+    ],
+    "y_axis_format": ".1%",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Celdas del indicador SFC",
+  "uuid": "f9cb02a5-ddab-5430-a7c9-4cfdba47f5b3",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_bar"
+}

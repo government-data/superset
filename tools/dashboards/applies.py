@@ -23,6 +23,7 @@ are the only Spanish here.
 """
 
 import entity as e
+import groups as g
 import quality as q
 
 V, D, B = q.V, q.D, q.B
@@ -45,6 +46,9 @@ NOT_APPLIES = {"es": "No aplica: requiere "}
 TABS = {
     "dimensions": ("dimensions_by_field", "dimensions_by_cut"),
     "entity": ("icd_distribution", "band_transitions", "bands_by_segment", "update_recency"),
+    "sfc": ("sfc_view",),
+    "groups": ("groups_p_chart", "largest_groups", "groups_changed", "remediation_queues",
+               "outliers_by_group", "psi_by_decile"),
 }
 LABELS = {"es": {
     "dimensions_by_field": "Dimensiones del corte y por campo",
@@ -53,6 +57,13 @@ LABELS = {"es": {
     "band_transitions": e.TEXTS["es"]["moves"],
     "bands_by_segment": e.TEXTS["es"]["segments"],
     "update_recency": e.TEXTS["es"]["age"],
+    "sfc_view": g.TEXTS["es"]["sfc"],
+    "groups_p_chart": g.TEXTS["es"]["p_chart"],
+    "largest_groups": g.TEXTS["es"]["largest"],
+    "groups_changed": g.TEXTS["es"]["changed"],
+    "remediation_queues": g.TEXTS["es"]["queues"],
+    "outliers_by_group": g.TEXTS["es"]["outliers"],
+    "psi_by_decile": g.TEXTS["es"]["psi"],
 }}
 
 TEXTS = {"es": {

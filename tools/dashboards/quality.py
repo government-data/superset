@@ -173,13 +173,15 @@ def label_colours(lang):
 SUMMARY_ROWS = ("tiles", "trend", "trend_table")
 # The dashboard's tabs, in order (the user's ruling of 2026-12-02).
 TABS = {"es": [("summary", "Resumen"), ("dimensions", "Dimensiones"),
-               ("rules", "Reglas y campos"), ("entity", "Entidad")]}
+               ("rules", "Reglas y campos"), ("entity", "Entidad"), ("sfc", "SFC"),
+               ("groups", "Grupos y colas")]}
 
 
 def dashboards():
     return [{"lang": lang, "slug": f"qd-quality-{lang}", "uuid": DASHBOARD_UUIDS[lang],
              "filter_dataset": f"runs_{lang}", "texts": TEXTS[lang], "tabs": TABS[lang],
-             "label_colors": {**label_colours(lang), **entity_module().label_colours(lang)}}
+             "label_colors": {**label_colours(lang), **entity_module().label_colours(lang),
+                              **groups_module().label_colours(lang)}}
             for lang in LANGS]
 
 
@@ -188,6 +190,13 @@ def entity_module():
     import entity
 
     return entity
+
+
+def groups_module():
+    """tools/dashboards/groups.py, which builds on this module."""
+    import groups
+
+    return groups
 
 
 def applies_module():
@@ -275,9 +284,10 @@ def charts(lang):
     """The dashboard's charts in order, each with its tab, row and size (a
     row is 12 wide; a height unit is 8 px): the summary's, the quality
     dimensions' (tools/dashboards/dimensions.py), the rules' with the
-    profiling's, and the entity's (tools/dashboards/entity.py); the
-    dimensions' and the entity's tabs open with which of their charts
-    apply (tools/dashboards/applies.py)."""
+    profiling's, the entity's (tools/dashboards/entity.py), the SFC's and
+    the groups' and queues' (tools/dashboards/groups.py); the tabs after
+    the summary and the rules' open with which of their charts apply
+    (tools/dashboards/applies.py)."""
     own = rule_charts(lang)
     applies = applies_module()
     summary = [{**ch, "tab": "summary"} for ch in own if ch["row"] in SUMMARY_ROWS]
@@ -287,7 +297,10 @@ def charts(lang):
     more = entity_module().charts(lang)
     profiling = [ch for ch in more if ch["tab"] == "rules"]
     entity = applies.charts(lang, "entity") + [ch for ch in more if ch["tab"] == "entity"]
-    return summary + dims + rules + profiling + entity
+    late = groups_module().charts(lang)
+    sfc = applies.charts(lang, "sfc") + [ch for ch in late if ch["tab"] == "sfc"]
+    grouped = applies.charts(lang, "groups") + [ch for ch in late if ch["tab"] == "groups"]
+    return summary + dims + rules + profiling + entity + sfc + grouped
 
 
 def rule_charts(lang):

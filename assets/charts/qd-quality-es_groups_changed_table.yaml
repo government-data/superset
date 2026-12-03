@@ -1,0 +1,51 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "7d83211d-ad93-5ab9-80b9-df6a76e6f352",
+  "description": null,
+  "params": {
+    "adhoc_filters": [],
+    "all_columns": [
+      "group_label",
+      "before_share",
+      "now_share",
+      "change"
+    ],
+    "annotation_layers": [],
+    "column_config": {
+      "before_share": {
+        "d3NumberFormat": ".1%"
+      },
+      "change": {
+        "d3NumberFormat": "+.1%"
+      },
+      "now_share": {
+        "d3NumberFormat": ".1%"
+      }
+    },
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "groupby": [],
+    "include_search": true,
+    "metrics": [],
+    "order_by_cols": [
+      "[\"change_rank\", true]"
+    ],
+    "percent_metrics": [],
+    "query_mode": "raw",
+    "row_limit": 10000,
+    "server_page_length": 20,
+    "server_pagination": false,
+    "show_cell_bars": true,
+    "table_timestamp_format": "%Y-%m-%d",
+    "time_range": "No filter",
+    "viz_type": "table"
+  },
+  "query_context": null,
+  "slice_name": "Grupos que más cambiaron (tabla)",
+  "uuid": "bac208b9-db49-5984-849e-5cc8a4436093",
+  "version": "1.0.0",
+  "viz_type": "table"
+}
