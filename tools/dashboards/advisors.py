@@ -21,10 +21,14 @@ The score of several datasets together is 100 × their clients' mean
 record ICD: each dataset's mean weighed by its clients. The cut filter
 (required, the newest first), the office filter and the advisor filter
 (optional, an advisor among the office's) reach every chart: every
-dataset has `cut`, `office` and `advisor`. Until Trino's row filter keeps
-an advisor to their own rows (decision 0098's second batch), the advisor
-filter shows every advisor. Generic: no organisation's names. Read by
-generate.py; the texts people read are the only Spanish here.
+dataset has `cut`, `office` and `advisor`. Trino's row filter keeps each
+person to the advisors they may read (core decision 0098): an advisor to
+their own code, an office supervisor to their offices' advisors, a
+supervisor to all. So the office and advisor filters list only those:
+Superset cannot show a native filter or a tab to some roles only, so an
+advisor sees them too, with their own code alone. Generic: no
+organisation's names. Read by generate.py; the texts people read are the
+only Spanish here.
 """
 
 import uuid

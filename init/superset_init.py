@@ -20,8 +20,13 @@ from shipped_assets import import_assets, retire
 
 # Role -> the Superset role it starts from. QD Guest gets no datasource
 # permission: a guest reaches a dataset only through a chart of the
-# dashboard its token names (decision 0089, V3).
-ROLES = {"QD Viewer": "Gamma", "QD Author": "Alpha", "QD Guest": "Gamma"}
+# dashboard its token names (decision 0089, V3). QD Advisor reads the
+# advisors' dashboard's datasets only, so it sees that dashboard and no
+# other, without SQL Lab (core decision 0098).
+ROLES = {"QD Viewer": "Gamma", "QD Author": "Alpha", "QD Guest": "Gamma", "QD Advisor": "Gamma"}
+ADVISOR_ROLE = "QD Advisor"
+# The advisors' dashboard's datasets (tools/dashboards/advisors.py).
+ADVISOR_DATASETS = "qd_advisor_"
 INIT_USER = "bi-superset-init"
 # The one data source: Trino's gold catalog, read-only (core decision 0089,
 # point 3). Each statement runs as the person (superset_config's mutator).
@@ -80,6 +85,20 @@ def roles(sm, database_perm):
                 r.permissions.append(pvm)
 
 
+def advisor_role(db, sm):
+    """QD Advisor reads the advisors' dashboard's datasets and nothing
+    else: run after the import, which makes them."""
+    from superset.connectors.sqla.models import SqlaTable
+
+    role = sm.find_role(ADVISOR_ROLE)
+    tables = db.session.query(SqlaTable).filter(SqlaTable.table_name.like(ADVISOR_DATASETS + "%")).all()
+    for table in tables:
+        pvm = sm.add_permission_view_menu("datasource_access", table.get_perm())
+        if pvm not in role.permissions:
+            role.permissions.append(pvm)
+    print("advisor datasets:", len(tables))
+
+
 def init_user(sm):
     """The importers make the current user the owner of what they import:
     superset-init's own user, an Admin that cannot sign in."""
@@ -109,6 +128,8 @@ def main():
         print("roles:", ", ".join(sorted(r.name for r in sm.get_all_roles())))
         import_assets(db, sm.find_user(username=INIT_USER), DATABASE_UUID)
         retire(db)
+        advisor_role(db, sm)
+        db.session.commit()
 
 
 if __name__ == "__main__":
