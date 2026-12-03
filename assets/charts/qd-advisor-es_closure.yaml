@@ -3,7 +3,7 @@
   "certification_details": null,
   "certified_by": null,
   "dataset_uuid": "81df095d-50b1-52be-a431-ff1e163a2391",
-  "description": "Cerrados en el corte sobre los abiertos en el corte anterior.",
+  "description": "Cerrados en el corte sobre los abiertos en el corte anterior. Sin corte anterior, o sin abiertos en él, la tasa no se define: se muestra sin dato.",
   "params": {
     "adhoc_filters": [],
     "annotation_layers": [],
@@ -21,7 +21,7 @@
       "sqlExpression": "SUM(closed) / NULLIF(CAST(SUM(open_before) AS DOUBLE), 0)"
     },
     "show_metric_name": false,
-    "subtitle": "",
+    "subtitle": "Sin dato si no hay abiertos en un corte anterior",
     "subtitle_font_size": 0.15,
     "time_format": "smart_date",
     "time_range": "No filter",
