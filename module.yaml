@@ -75,6 +75,10 @@ oidc:
         viewer: quality:ViewResults
         author: bi-superset:Author
         admin: bi-superset:Administer
+        # The advisors' dashboard only (core decision 0098).
+        advisor: quality:ViewOwnAdvisor
+        office_supervisor: quality:ViewOfficeAdvisors
+        supervisor: quality:ViewAllAdvisors
   # The module's own client: it exchanges a person's token for Trino, and
   # lists gold's tables when no person is behind a connection.
   machine:
