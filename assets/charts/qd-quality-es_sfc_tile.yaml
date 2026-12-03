@@ -3,10 +3,34 @@
   "certification_details": null,
   "certified_by": null,
   "dataset_uuid": "140d8100-f7ba-5807-8d57-c76f3a4d3a20",
-  "description": "La proporción de celdas que cumplen: al menos el 90 % de los registros activos con el campo correcto.",
+  "description": "Celdas que cumplen sobre celdas medidas. Una celda es un campo en una dimensión de las medidas declaradas, y cumple con al menos 90 % de los registros activos correctos. Rojo por debajo del 90 %; verde adecuado desde 90 %; la meta es 100 %.",
   "params": {
     "adhoc_filters": [],
     "annotation_layers": [],
+    "conditional_formatting": [
+      {
+        "colorScheme": "#c0392b",
+        "column": "Indicador SFC",
+        "operator": "<",
+        "targetValue": 0.9,
+        "useGradient": false
+      },
+      {
+        "colorScheme": "#1a7f37",
+        "column": "Indicador SFC",
+        "operator": "≤ x <",
+        "targetValueLeft": 0.9,
+        "targetValueRight": 1,
+        "useGradient": false
+      },
+      {
+        "colorScheme": "#0e5a24",
+        "column": "Indicador SFC",
+        "operator": "≥",
+        "targetValue": 1,
+        "useGradient": false
+      }
+    ],
     "currency_format": {},
     "dashboards": [],
     "datasource": "0__table",
@@ -17,11 +41,11 @@
       "expressionType": "SQL",
       "hasCustomLabel": true,
       "label": "Indicador SFC",
-      "optionName": "metric_9b9301d8",
-      "sqlExpression": "MAX(sfc)"
+      "optionName": "metric_a980e4f4",
+      "sqlExpression": "MAX(indicator)"
     },
     "show_metric_name": false,
-    "subtitle": "",
+    "subtitle": "Adecuado ≥ 90 % · meta 100 %",
     "subtitle_font_size": 0.15,
     "time_format": "smart_date",
     "time_range": "No filter",

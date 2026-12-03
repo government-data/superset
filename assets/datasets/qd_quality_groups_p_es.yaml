@@ -99,7 +99,7 @@
       "is_dttm": false,
       "python_date_format": null,
       "type": "DOUBLE",
-      "verbose_name": "Proporción correcta"
+      "verbose_name": "Proporción con falla grave"
     },
     {
       "advanced_data_type": null,

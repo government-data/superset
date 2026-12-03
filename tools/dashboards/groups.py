@@ -1,16 +1,12 @@
-"""The data quality dashboard's "SFC" and "Grupos y colas" tabs (core
-decision 0089, point 7; the user guide's chart pages: the SFC indicator,
-the p′ chart by group, the largest groups, the groups that changed most,
-outliers by group, PSI by deciles and the remediation queues), over gold's
-`v_chart_<id>`. tools/dashboards/quality.py places them, each tab after
-its applicability table (tools/dashboards/applies.py).
+"""The data quality dashboard's "Grupos y colas" tab (core decision 0089,
+point 7; the user guide's chart pages: the p′ chart by group, the largest
+groups, the groups that changed most, outliers by group, PSI by deciles
+and the remediation queues), over gold's `v_chart_<id>`.
+tools/dashboards/quality.py places it after its applicability table
+(tools/dashboards/applies.py); the SFC tab is tools/dashboards/sfc.py.
 
 Where the guide's figure does not fit Superset:
 
-- the SFC's dots on a common scale with the 90 % line and the 80–90 %
-  band: horizontal bars of each cell's share, coloured by its state (it
-  passes, it is in the 80–90 % band, it is below), since a bar chart over
-  categories draws no reference line or band;
 - the p′ chart: a bubble per group (records across, share with a serious
   failure up, coloured by its signal), as the guide draws its points; the
   limits, which differ per group, are in the table beneath;
@@ -27,11 +23,6 @@ V, B, F = q.V, q.B, q.F
 LANGS = q.LANGS
 
 EMPTY_GROUP = {"es": "(vacío)"}
-# The SFC cell's state, by its share (the guide: 90 % threshold, 80–90 %
-# the band of most priority), coloured as the entity bands.
-SFC_STATES = {"es": {"passes": "1 · Cumple (≥ 90 %)", "band": "2 · No cumple, franja 80–90 %",
-                     "below": "3 · No cumple (< 80 %)"}}
-SFC_COLOURS = {"passes": "#1a7f37", "band": "#d9a400", "below": "#c0392b"}
 # The p′ chart's signals, as the guide colours them (in control grey).
 SIGNALS = {"es": {"above": "Por encima del límite", "in": "Dentro de los límites",
                   "below": "Por debajo del límite"}}
@@ -51,10 +42,7 @@ PSI_READING = {"es": [(0.10, "Estable"), (0.25, "Deriva moderada"),
                       (None, "Deriva significativa")]}
 
 COLUMNS = {"es": {
-    "dataset": "Conjunto de datos", "cut": "Corte", "cell": "Celda (campo)",
-    "ok": "Activos correctos", "total": "Activos", "p": "Proporción correcta",
-    "passes": "Cumple (sí o no)", "missing": "Faltan para cumplir", "margin": "Margen",
-    "closeness": "Cercanía (Prox)", "sfc": "Indicador SFC", "state_label": "Estado",
+    "dataset": "Conjunto de datos", "cut": "Corte", "p": "Proporción con falla grave",
     "p_rank": "Orden (peor primero)", "dimension": "Campo de agrupación", "grp": "Grupo (valor)",
     "group_label": "Grupo", "records": "Registros", "serious": "Con falla grave",
     "p_bar": "Promedio del campo (p̄)", "lcl": "Límite inferior", "ucl": "Límite superior",
@@ -72,16 +60,6 @@ COLUMNS = {"es": {
     "psi": "PSI", "psi_reading": "Lectura"}}
 
 TEXTS = {"es": {
-    "sfc_tile": "Indicador SFC del corte",
-    "sfc_tile_note": "La proporción de celdas que cumplen: al menos el 90 % de los registros "
-                     "activos con el campo correcto.",
-    "sfc": "Celdas del indicador SFC",
-    "sfc_note": ("La proporción de registros activos correctos de cada celda, la peor arriba. "
-                 "Verde cumple (≥ 90 %); ámbar no cumple y está en la franja 80–90 %, donde "
-                 "menos correcciones la hacen cumplir; rojo, por debajo."),
-    "sfc_table": "Celdas del indicador SFC (tabla)",
-    "sfc_table_note": "Por celda: lo que falta para cumplir, el margen antes de dejar de cumplir "
-                      "y la cercanía al umbral.",
     "p_chart": "Carta p′ por grupo",
     "p_chart_note": ("Un punto por grupo: a lo ancho sus registros, a lo alto su proporción con "
                      "una falla grave. Solo los grupos fuera de sus límites (rojo por encima, "
@@ -138,9 +116,6 @@ def parts(a, b):
 def tables(lang):
     """Per dataset: its view, what follows its FROM, its columns (name,
     type, the SELECT's expression)."""
-    s = SFC_STATES[lang]
-    state = (f"CASE WHEN passes THEN '{s['passes']}' WHEN p >= 0.8 THEN '{s['band']}' "
-             f"ELSE '{s['below']}' END")
     psi_reading = "CASE " + " ".join(
         f"WHEN psi < {lim} THEN '{text}'" for lim, text in PSI_READING[lang] if lim) + \
         f" ELSE '{PSI_READING[lang][-1][1]}' END"
@@ -148,11 +123,6 @@ def tables(lang):
     outliers = parts(("low", "low"), ("high", "high"))
     g = group_label(lang)
     return {
-        "sfc": ("v_chart_sfc_view", "",
-                [("cell", V, "cell"), ("ok", B, "ok"), ("total", B, "total"), ("p", F, "p"),
-                 ("passes", "BOOLEAN", "passes"), ("missing", B, "missing"),
-                 ("margin", B, "margin"), ("closeness", F, "closeness"), ("sfc", F, "sfc"),
-                 ("state_label", V, state), ("p_rank", B, rank("p ASC NULLS LAST, cell"))]),
         "groups_p": ("v_chart_groups_p_chart", "",
                      [("dimension", V, "dimension"), ("grp", V, "grp"), ("group_label", V, g),
                       ("records", B, "records"), ("serious", B, "serious"), ("p", F, "p"),
@@ -213,8 +183,7 @@ def datasets():
 
 
 def label_colours(lang):
-    out = {SFC_STATES[lang][k]: v for k, v in SFC_COLOURS.items()}
-    out.update({SIGNALS[lang][k]: v for k, v in SIGNAL_COLOURS.items()})
+    out = {SIGNALS[lang][k]: v for k, v in SIGNAL_COLOURS.items()}
     out.update({CHANGES[lang][k]: v for k, v in CHANGE_COLOURS.items()})
     parts_ = {**OUTLIERS[lang], **QUEUES[lang]}
     out.update({parts_[k]: v for k, v in PART_COLOURS.items()})
@@ -259,7 +228,7 @@ def psi_table(lang):
 
 
 def charts(lang):
-    """The SFC tab's charts, then the groups' tab's, in order."""
+    """The groups' tab's charts, in order."""
     t, c = TEXTS[lang], COLUMNS[lang]
 
     def ch(tab, key, dataset, row, width, height, params, note=None):
@@ -275,15 +244,6 @@ def charts(lang):
     queues_one = q.where(f"part_label = '{QUEUES[lang]['overdue']}'")
     outliers_one = q.where(f"part_label = '{OUTLIERS[lang]['low']}'")
     return [
-        ch("sfc", "sfc_tile", "sfc", "sfc", 4, 60,
-           {**q.tile("MAX(sfc)", c["sfc"], ".1%"), "adhoc_filters": []}, t["sfc_tile_note"]),
-        ch("sfc", "sfc", "sfc", "sfc", 8, 60,
-           q.bars("cell", "MAX(p)", c["p"], [], ".1%", True, "low", groupby="state_label"),
-           t["sfc_note"]),
-        ch("sfc", "sfc_table", "sfc", "sfc_table", 12, 50,
-           q.table(["cell", "ok", "total", "p", "state_label", "missing", "margin",
-                    "closeness"], [("p_rank", True)], {"p": ".1%", "closeness": ".1f"}),
-           t["sfc_table_note"]),
         ch("groups", "p_chart", "groups_p", "p_chart", 12, 70, bubbles(lang), t["p_chart_note"]),
         ch("groups", "p_chart_table", "groups_p", "p_chart_table", 12, 50,
            q.table(["group_label", "records", "serious", "p", "p_bar", "lcl", "ucl",

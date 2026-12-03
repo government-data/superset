@@ -25,6 +25,7 @@ are the only Spanish here.
 import entity as e
 import groups as g
 import quality as q
+import sfc as s
 
 V, D, B = q.V, q.D, q.B
 LANGS = q.LANGS
@@ -57,7 +58,7 @@ LABELS = {"es": {
     "band_transitions": e.TEXTS["es"]["moves"],
     "bands_by_segment": e.TEXTS["es"]["segments"],
     "update_recency": e.TEXTS["es"]["age"],
-    "sfc_view": g.TEXTS["es"]["sfc"],
+    "sfc_view": s.TEXTS["es"]["matrix"],
     "groups_p_chart": g.TEXTS["es"]["p_chart"],
     "largest_groups": g.TEXTS["es"]["largest"],
     "groups_changed": g.TEXTS["es"]["changed"],

@@ -9,8 +9,8 @@ In Spanish only (the user's ruling of 2026-12-01): one dashboard, the
 data quality's (tools/dashboards/quality.py), in tabs: its summary, the
 quality dimensions (core decision 0095, step 6; their datasets and
 charts in tools/dashboards/dimensions.py), the rule charts, the entity's,
-the SFC's and the groups' and queues' (tools/dashboards/entity.py and
-groups.py), over gold's `v_chart_<id>`; its filters and the charts that apply to a dataset
+the SFC's and the groups' and queues' (tools/dashboards/entity.py, sfc.py
+and groups.py), over gold's `v_chart_<id>`; its filters and the charts that apply to a dataset
 from tools/dashboards/applies.py.
 
     python3 tools/dashboards/generate.py            # write assets/
@@ -31,8 +31,9 @@ import dimensions  # noqa: E402
 import entity  # noqa: E402
 import groups  # noqa: E402
 import quality  # noqa: E402
+import sfc  # noqa: E402
 
-DEFINITIONS = (dimensions, quality, entity, groups, applies, advisors)
+DEFINITIONS = (dimensions, quality, entity, sfc, groups, applies, advisors)
 # The definitions that ship dashboards (their charts and filters).
 BOARDS = (quality, advisors)
 
