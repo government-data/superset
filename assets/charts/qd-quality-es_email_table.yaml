@@ -1,0 +1,45 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "0aff6db4-e7ff-57a6-ad70-caaa1e8087bc",
+  "description": "Por campo y dominio: su estado, el motivo del DNS y sus registros. Filtre por estado escribiéndolo en la búsqueda («No resuelve», «Desconocido», «Sin dominio», «Resuelve»). Desconocido no falla la regla.",
+  "params": {
+    "adhoc_filters": [],
+    "all_columns": [
+      "field",
+      "domain_label",
+      "state_label",
+      "reason_label",
+      "records",
+      "domains"
+    ],
+    "annotation_layers": [],
+    "column_config": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "groupby": [],
+    "include_search": true,
+    "metrics": [],
+    "order_by_cols": [
+      "[\"state_order\", true]",
+      "[\"records\", false]",
+      "[\"domain_label\", true]"
+    ],
+    "percent_metrics": [],
+    "query_mode": "raw",
+    "row_limit": 10000,
+    "server_page_length": 20,
+    "server_pagination": false,
+    "show_cell_bars": false,
+    "table_timestamp_format": "%Y-%m-%d",
+    "time_range": "No filter",
+    "viz_type": "table"
+  },
+  "query_context": null,
+  "slice_name": "Dominios de correo revisados (tabla)",
+  "uuid": "d044debc-a2c9-569b-abe2-3901c97d5f4b",
+  "version": "1.0.0",
+  "viz_type": "table"
+}

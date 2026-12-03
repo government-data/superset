@@ -22,6 +22,7 @@ Spanish only. Read by generate.py and quality.py; the texts people read
 are the only Spanish here.
 """
 
+import emails as m
 import entity as e
 import groups as g
 import quality as q
@@ -36,7 +37,8 @@ COLUMNS = {"es": {"dataset": "Conjunto de datos", "cut": "Corte", "chart": "Grá
 
 # What a chart needs, as people read it: a field role by its name in the
 # mapping (as the core's texts name them), or measures declared.
-NEEDS = {"es": {"measures": "medidas declaradas (measures)"}}
+NEEDS = {"es": {"measures": "medidas declaradas (measures)",
+                "domain_resolves": "una regla aprobada de dominio de correo (domain_resolves)"}}
 ROLE = {"es": "el rol "}
 AND = {"es": " y "}
 APPLIES = {"es": "Aplica"}
@@ -46,6 +48,8 @@ NOT_APPLIES = {"es": "No aplica: requiere "}
 # the name people read for each.
 TABS = {
     "dimensions": ("dimensions_by_field", "dimensions_by_cut"),
+    # The rules' tab: its e-mail section only (its other charts need nothing).
+    "rules": ("email_domains",),
     "entity": ("icd_distribution", "band_transitions", "bands_by_segment", "update_recency"),
     "sfc": ("sfc_view",),
     "groups": ("groups_p_chart", "largest_groups", "groups_changed", "remediation_queues",
@@ -65,13 +69,15 @@ LABELS = {"es": {
     "remediation_queues": g.TEXTS["es"]["queues"],
     "outliers_by_group": g.TEXTS["es"]["outliers"],
     "psi_by_decile": g.TEXTS["es"]["psi"],
+    "email_domains": m.TEXTS["es"]["table"].removesuffix(" (tabla)"),
 }}
 
 TEXTS = {"es": {
     "applies": "Qué gráficos de esta pestaña aplican al conjunto",
-    "applies_note": ("Cada gráfico necesita algo del conjunto de datos (un rol en su mapeo o "
-                     "medidas declaradas). Uno que no aplica aparece vacío: aquí se dice qué "
-                     "requiere."),
+    "applies_note": ("Cada gráfico necesita algo del conjunto de datos (un rol en su mapeo, "
+                     "medidas declaradas o una regla aprobada de un patrón). Uno que no aplica "
+                     "aparece vacío: aquí se dice qué requiere."),
+    "applies_rules": "Si aplica la sección de correos al conjunto",
 }}
 
 
@@ -117,7 +123,7 @@ def charts(lang, tab):
     params = {**q.table(["chart_label", "state"], [("position", True)], {}),
               "adhoc_filters": [q.where(f"chart IN ({inside})")], "include_search": False,
               "show_cell_bars": False}
-    return [{"tab": tab, "key": f"applies_{tab}", "title": t["applies"],
+    return [{"tab": tab, "key": f"applies_{tab}", "title": t.get(f"applies_{tab}", t["applies"]),
              "description": t["applies_note"], "dataset": f"applies_{lang}",
              "row": "applies", "width": 12, "height": 14 + 6 * len(TABS[tab]),
              "params": params}]

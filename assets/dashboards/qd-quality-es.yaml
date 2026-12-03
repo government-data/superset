@@ -137,7 +137,7 @@
       "children": [],
       "id": "CHART-applies_entity",
       "meta": {
-        "chartId": 31,
+        "chartId": 35,
         "height": 38,
         "sliceName": "Qué gráficos de esta pestaña aplican al conjunto",
         "uuid": "bcd4eb94-5bfa-5905-bf1b-b255c42e94a5",
@@ -155,7 +155,7 @@
       "children": [],
       "id": "CHART-applies_groups",
       "meta": {
-        "chartId": 44,
+        "chartId": 48,
         "height": 50,
         "sliceName": "Qué gráficos de esta pestaña aplican al conjunto",
         "uuid": "dc2dc160-1a55-56e5-9816-fd865a4ecb51",
@@ -169,11 +169,29 @@
       ],
       "type": "CHART"
     },
+    "CHART-applies_rules": {
+      "children": [],
+      "id": "CHART-applies_rules",
+      "meta": {
+        "chartId": 31,
+        "height": 20,
+        "sliceName": "Si aplica la sección de correos al conjunto",
+        "uuid": "fc2f8871-6999-5055-aa6f-5eeeae301588",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-rules",
+        "ROW-rules-applies"
+      ],
+      "type": "CHART"
+    },
     "CHART-applies_sfc": {
       "children": [],
       "id": "CHART-applies_sfc",
       "meta": {
-        "chartId": 38,
+        "chartId": 42,
         "height": 20,
         "sliceName": "Qué gráficos de esta pestaña aplican al conjunto",
         "uuid": "95f86a2f-a74d-5e24-83a8-469c3abb49e9",
@@ -475,11 +493,65 @@
       ],
       "type": "CHART"
     },
+    "CHART-email_bars": {
+      "children": [],
+      "id": "CHART-email_bars",
+      "meta": {
+        "chartId": 33,
+        "height": 70,
+        "sliceName": "Dominios que no resuelven (los 15 con más registros)",
+        "uuid": "61b10939-7a8e-5548-bcbf-bff986c27700",
+        "width": 8
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-rules",
+        "ROW-rules-email"
+      ],
+      "type": "CHART"
+    },
+    "CHART-email_table": {
+      "children": [],
+      "id": "CHART-email_table",
+      "meta": {
+        "chartId": 34,
+        "height": 60,
+        "sliceName": "Dominios de correo revisados (tabla)",
+        "uuid": "d044debc-a2c9-569b-abe2-3901c97d5f4b",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-rules",
+        "ROW-rules-email_table"
+      ],
+      "type": "CHART"
+    },
+    "CHART-email_tile": {
+      "children": [],
+      "id": "CHART-email_tile",
+      "meta": {
+        "chartId": 32,
+        "height": 70,
+        "sliceName": "Correos cuyo dominio no resuelve",
+        "uuid": "8f4d58f1-06ad-5dfc-a3c3-05508d98672c",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-rules",
+        "ROW-rules-email"
+      ],
+      "type": "CHART"
+    },
     "CHART-entity_age": {
       "children": [],
       "id": "CHART-entity_age",
       "meta": {
-        "chartId": 35,
+        "chartId": 39,
         "height": 70,
         "sliceName": "Antigüedad de la actualización",
         "uuid": "467c8baf-018d-5b0c-8224-df936c1a2666",
@@ -497,7 +569,7 @@
       "children": [],
       "id": "CHART-entity_age_table",
       "meta": {
-        "chartId": 37,
+        "chartId": 41,
         "height": 50,
         "sliceName": "Antigüedad de la actualización (tabla, con su A)",
         "uuid": "cb553e2f-f678-5502-b5f2-21cb5d119c7e",
@@ -533,7 +605,7 @@
       "children": [],
       "id": "CHART-entity_icd",
       "meta": {
-        "chartId": 32,
+        "chartId": 36,
         "height": 60,
         "sliceName": "Distribución del ICD por entidad",
         "uuid": "6bb3b8af-019f-5fe3-bcf5-06afcf787915",
@@ -551,7 +623,7 @@
       "children": [],
       "id": "CHART-entity_moves",
       "meta": {
-        "chartId": 33,
+        "chartId": 37,
         "height": 60,
         "sliceName": "Cómo se movieron las entidades entre bandas",
         "uuid": "437d3dfb-6456-5078-ac81-2174aa1978ec",
@@ -587,7 +659,7 @@
       "children": [],
       "id": "CHART-entity_segments",
       "meta": {
-        "chartId": 34,
+        "chartId": 38,
         "height": 70,
         "sliceName": "Estado de los datos por segmento",
         "uuid": "7e8b5ea0-5b4b-5fc1-9cb2-f89e3d6a5a83",
@@ -605,7 +677,7 @@
       "children": [],
       "id": "CHART-entity_segments_table",
       "meta": {
-        "chartId": 36,
+        "chartId": 40,
         "height": 50,
         "sliceName": "Estado por segmento (tabla)",
         "uuid": "ba5c2563-75bd-5062-9288-7e8da275ef94",
@@ -659,7 +731,7 @@
       "children": [],
       "id": "CHART-groups_changed",
       "meta": {
-        "chartId": 48,
+        "chartId": 52,
         "height": 70,
         "sliceName": "Grupos que más cambiaron (los 15 primeros)",
         "uuid": "525676f4-131f-52fc-bf01-0f2789bcedab",
@@ -677,7 +749,7 @@
       "children": [],
       "id": "CHART-groups_changed_table",
       "meta": {
-        "chartId": 50,
+        "chartId": 54,
         "height": 50,
         "sliceName": "Grupos que más cambiaron (tabla)",
         "uuid": "bac208b9-db49-5984-849e-5cc8a4436093",
@@ -695,7 +767,7 @@
       "children": [],
       "id": "CHART-groups_largest",
       "meta": {
-        "chartId": 47,
+        "chartId": 51,
         "height": 70,
         "sliceName": "Grupos más grandes (los 15 primeros)",
         "uuid": "11c6aef1-5aa1-5587-87f9-cf126d68da77",
@@ -713,7 +785,7 @@
       "children": [],
       "id": "CHART-groups_largest_table",
       "meta": {
-        "chartId": 49,
+        "chartId": 53,
         "height": 50,
         "sliceName": "Grupos más grandes (tabla)",
         "uuid": "9ec9ede7-d643-57eb-a3af-e217877011b0",
@@ -731,7 +803,7 @@
       "children": [],
       "id": "CHART-groups_outliers",
       "meta": {
-        "chartId": 53,
+        "chartId": 57,
         "height": 70,
         "sliceName": "Atípicos por grupo (los 15 con más)",
         "uuid": "7f34e450-6a81-5834-a8f4-16b0df7d7a39",
@@ -749,7 +821,7 @@
       "children": [],
       "id": "CHART-groups_outliers_table",
       "meta": {
-        "chartId": 54,
+        "chartId": 58,
         "height": 70,
         "sliceName": "Atípicos por grupo (tabla)",
         "uuid": "0457207d-3ed8-54b9-8917-47632fdb2307",
@@ -767,7 +839,7 @@
       "children": [],
       "id": "CHART-groups_p_chart",
       "meta": {
-        "chartId": 45,
+        "chartId": 49,
         "height": 70,
         "sliceName": "Carta p′ por grupo",
         "uuid": "2cd20941-9ceb-5fd0-8e6b-4257d9b39910",
@@ -785,7 +857,7 @@
       "children": [],
       "id": "CHART-groups_p_chart_table",
       "meta": {
-        "chartId": 46,
+        "chartId": 50,
         "height": 50,
         "sliceName": "Carta p′ por grupo (tabla, con sus límites)",
         "uuid": "152edb30-2ee5-52ba-9d4e-a84f92a8abf7",
@@ -803,7 +875,7 @@
       "children": [],
       "id": "CHART-groups_psi",
       "meta": {
-        "chartId": 55,
+        "chartId": 59,
         "height": 70,
         "sliceName": "PSI por deciles",
         "uuid": "d6a7ff78-e00c-5b96-aada-bdafe0f1befe",
@@ -821,7 +893,7 @@
       "children": [],
       "id": "CHART-groups_psi_table",
       "meta": {
-        "chartId": 56,
+        "chartId": 60,
         "height": 70,
         "sliceName": "PSI por variable",
         "uuid": "e84393d9-99c9-5c2c-ab2e-87907343d493",
@@ -839,7 +911,7 @@
       "children": [],
       "id": "CHART-groups_queues",
       "meta": {
-        "chartId": 51,
+        "chartId": 55,
         "height": 70,
         "sliceName": "Colas de remediación (las 15 con más abiertos)",
         "uuid": "689bb617-f71c-58aa-ad60-953b57513629",
@@ -857,7 +929,7 @@
       "children": [],
       "id": "CHART-groups_queues_table",
       "meta": {
-        "chartId": 52,
+        "chartId": 56,
         "height": 50,
         "sliceName": "Colas de remediación (tabla)",
         "uuid": "72503d28-9bcb-570c-b71f-a24588982467",
@@ -947,7 +1019,7 @@
       "children": [],
       "id": "CHART-sfc",
       "meta": {
-        "chartId": 41,
+        "chartId": 45,
         "height": 90,
         "sliceName": "Celdas del indicador SFC: campo por dimensión",
         "uuid": "f9cb02a5-ddab-5430-a7c9-4cfdba47f5b3",
@@ -965,7 +1037,7 @@
       "children": [],
       "id": "CHART-sfc_band",
       "meta": {
-        "chartId": 40,
+        "chartId": 44,
         "height": 40,
         "sliceName": "Banda del indicador",
         "uuid": "bb705683-1ba2-5240-a617-14a6a41d1149",
@@ -983,7 +1055,7 @@
       "children": [],
       "id": "CHART-sfc_near",
       "meta": {
-        "chartId": 42,
+        "chartId": 46,
         "height": 60,
         "sliceName": "Celdas más cerca del umbral (las 15 primeras)",
         "uuid": "aa9b176a-d90a-54f6-a288-b16174c644ee",
@@ -1001,7 +1073,7 @@
       "children": [],
       "id": "CHART-sfc_table",
       "meta": {
-        "chartId": 43,
+        "chartId": 47,
         "height": 60,
         "sliceName": "Celdas del indicador SFC (tabla)",
         "uuid": "dc083d0a-7e7a-518a-b940-42474f86badf",
@@ -1019,7 +1091,7 @@
       "children": [],
       "id": "CHART-sfc_tile",
       "meta": {
-        "chartId": 39,
+        "chartId": 43,
         "height": 40,
         "sliceName": "Indicador SFC del corte",
         "uuid": "e9ab4df3-8ef0-5d61-aa7b-aec8dcce5314",
@@ -1447,6 +1519,21 @@
       ],
       "type": "ROW"
     },
+    "ROW-rules-applies": {
+      "children": [
+        "CHART-applies_rules"
+      ],
+      "id": "ROW-rules-applies",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-rules"
+      ],
+      "type": "ROW"
+    },
     "ROW-rules-detail": {
       "children": [
         "CHART-dimensions_table",
@@ -1454,6 +1541,37 @@
         "CHART-icd_table"
       ],
       "id": "ROW-rules-detail",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-rules"
+      ],
+      "type": "ROW"
+    },
+    "ROW-rules-email": {
+      "children": [
+        "CHART-email_tile",
+        "CHART-email_bars"
+      ],
+      "id": "ROW-rules-email",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-rules"
+      ],
+      "type": "ROW"
+    },
+    "ROW-rules-email_table": {
+      "children": [
+        "CHART-email_table"
+      ],
+      "id": "ROW-rules-email_table",
       "meta": {
         "background": "BACKGROUND_TRANSPARENT"
       },
@@ -1729,7 +1847,10 @@
         "ROW-rules-rules_table",
         "ROW-rules-detail",
         "ROW-rules-profiling",
-        "ROW-rules-profiling_table"
+        "ROW-rules-profiling_table",
+        "ROW-rules-applies",
+        "ROW-rules-email",
+        "ROW-rules-email_table"
       ],
       "id": "TAB-rules",
       "meta": {

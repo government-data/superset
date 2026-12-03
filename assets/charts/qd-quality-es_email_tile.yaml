@@ -1,0 +1,36 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "0aff6db4-e7ff-57a6-ad70-caaa1e8087bc",
+  "description": "De los correos que evalúan las reglas de dominio (domain_resolves), la proporción cuyo dominio no resuelve por DNS. Un registro con dos campos de correo cuenta dos veces.",
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "currency_format": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "force_timestamp_formatting": false,
+    "header_font_size": 0.4,
+    "metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Correos cuyo dominio no resuelve",
+      "optionName": "metric_281f13f0",
+      "sqlExpression": "SUM(CASE WHEN state = 'does_not_resolve' THEN records ELSE 0 END) / CAST(NULLIF(SUM(records), 0) AS DOUBLE)"
+    },
+    "show_metric_name": false,
+    "subtitle": "",
+    "subtitle_font_size": 0.15,
+    "time_format": "smart_date",
+    "time_range": "No filter",
+    "viz_type": "big_number_total",
+    "y_axis_format": ".1%"
+  },
+  "query_context": null,
+  "slice_name": "Correos cuyo dominio no resuelve",
+  "uuid": "8f4d58f1-06ad-5dfc-a3c3-05508d98672c",
+  "version": "1.0.0",
+  "viz_type": "big_number_total"
+}
