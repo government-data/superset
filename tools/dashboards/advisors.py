@@ -25,7 +25,8 @@ decision 0098, point 6), in Spanish only, over gold's per-advisor charts
 
 The score of several datasets together is 100 × their clients' mean
 record ICD: each dataset's mean weighed by its clients. The cut filter
-(required, the newest first), the office filter and the advisor filter
+(required, the newest first, its choices never empty: cuts_sql), the
+office filter and the advisor filter
 (optional, an advisor among the office's) reach every chart: every
 dataset has `cut`, `office` and `advisor`. Trino's row filter keeps each
 person to the advisors they may read (core decision 0098): an advisor to
@@ -90,7 +91,9 @@ TEXTS = {
     "timeline": "Hallazgos abiertos, nuevos y cerrados por corte",
     "timeline_note": "Cerrados: estaban en el corte anterior y ya no están.",
     "closure": "Tasa de cierre del corte",
-    "closure_note": "Cerrados en el corte sobre los abiertos en el corte anterior.",
+    "closure_note": ("Cerrados en el corte sobre los abiertos en el corte anterior. Sin corte "
+                     "anterior, o sin abiertos en él, la tasa no se define: se muestra sin dato."),
+    "closure_sub": "Sin dato si no hay abiertos en un corte anterior",
     "closure_trend": "Tasa de cierre por corte",
     "rank_failures": f"Asesores con más fallos (los {TOP} primeros)",
     "rank_score": f"Asesores con menor puntaje (los {TOP} más bajos)",
@@ -158,6 +161,22 @@ def totals_sql():
             "GROUP BY cut, advisor, office")
 
 
+def cuts_sql():
+    """The cut filter's choices: the cuts of the advisors' rows the person
+    reads. A person who reads none (an advisor without a link: Trino's row
+    filter leaves them no row) gets the cuts of the advisors' datasets'
+    runs instead (their grant on `current_run` is by dataset, not by
+    advisor), else today: the required filter always has a first value,
+    so the dashboard loads and its charts show no data."""
+    return ("WITH own AS (SELECT DISTINCT cut FROM quality_gold.v_chart_advisor_score),\n"
+            "runs AS (SELECT DISTINCT cut FROM quality_gold.current_run\n"
+            "  WHERE NOT EXISTS (SELECT 1 FROM own))\n"
+            "SELECT cut FROM own\n"
+            "UNION ALL SELECT cut FROM runs\n"
+            "UNION ALL SELECT current_date FROM (VALUES 1) AS one (x)\n"
+            "  WHERE NOT EXISTS (SELECT 1 FROM own) AND NOT EXISTS (SELECT 1 FROM runs)")
+
+
 TABLES = {
     "score": (view("v_chart_advisor_score", SCORE_COLS), None, SCORE_COLS),
     "fields": (fields_sql(), None, FIELD_COLS + [("rule_hover", V)]),
@@ -168,20 +187,25 @@ TABLES = {
 
 
 def datasets():
+    cuts = {"key": f"advisor_cuts_{LANG}", "name": f"qd_advisor_cuts_{LANG}", "sql": cuts_sql(),
+            "dttm": None, "columns": [("cut", D, COLUMNS["cut"])]}
     return [{"key": f"advisor_{k}_{LANG}", "name": f"qd_advisor_{k}_{LANG}", "sql": sql,
              "dttm": dttm, "columns": [(c, ty, COLUMNS[c]) for c, ty in KEYS + cols]}
-            for k, (sql, dttm, cols) in TABLES.items()]
+            for k, (sql, dttm, cols) in TABLES.items()] + [cuts]
 
 
 def dashboards():
     ds = f"advisor_score_{LANG}"
+    # The cut's choices never empty (cuts_sql); it applies to every chart by
+    # its column, `cut`.
+    cuts = f"advisor_cuts_{LANG}"
     return [{"lang": LANG, "slug": SLUG, "uuid": DASHBOARD_UUID, "texts": TEXTS,
              "tabs": [("mine", "Mi calidad"), ("fix", "Qué corregir"),
                       ("corrections", "Correcciones"), ("advisors", "Asesores"),
                       ("campaigns", "Campañas")],
              "label_colors": SERIES_COLOURS,
              # (key, name, column, dataset, required, parent)
-             "filters": [("cut", TEXTS["filter_cut"], "cut", ds, True, None),
+             "filters": [("cut", TEXTS["filter_cut"], "cut", cuts, True, None),
                          ("office", TEXTS["filter_office"], "office", ds, False, None),
                          ("advisor", TEXTS["filter_advisor"], "advisor", ds, False, "office"),
                          ("campaign", TEXTS["filter_campaign"], "campaign_name",
@@ -341,7 +365,7 @@ def charts(lang=LANG):
                  metric("SUM(closed)", "Cerrados")], ",d", (0, None), legend=True),
            t["timeline_note"]),
         ch("closure", "corrections", "score", "timeline", 4, 50,
-           tile(closure, c["closure_rate"], ".1%"), t["closure_note"]),
+           tile(closure, c["closure_rate"], ".1%", t["closure_sub"]), t["closure_note"]),
         ch("closure_trend", "corrections", "timeline", "closure", 12, 40,
            line([metric(closure, c["closure_rate"])], ".0%", (0, 1))),
         ch("rank_failures", "advisors", "totals", "rank", 4, 80,
