@@ -1,0 +1,102 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "72ea6be1-3970-5d52-8d0e-eaf9820be147",
+  "description": "Meta de cierre: el porcentaje de los hallazgos abiertos al inicio ya cerrados. Meta de puntaje: el puntaje. Cumplida cuando alcanza la meta.",
+  "params": {
+    "adhoc_filters": [],
+    "all_columns": [],
+    "annotation_layers": [],
+    "column_config": {
+      "Avance": {
+        "d3NumberFormat": ".1f"
+      },
+      "Meta": {
+        "d3NumberFormat": ".1f"
+      }
+    },
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "groupby": [
+      "campaign_name",
+      "advisor",
+      "office"
+    ],
+    "include_search": false,
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Avance",
+        "optionName": "metric_b117d3b9",
+        "sqlExpression": "CASE WHEN MAX(goal) = 'close_percent' THEN 100 * SUM(closed) / NULLIF(CAST(SUM(open_at_start) AS DOUBLE), 0) ELSE 100 * SUM(icd * clients) / NULLIF(SUM(CASE WHEN icd IS NOT NULL THEN clients END), 0) END"
+      },
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Meta",
+        "optionName": "metric_cc665959",
+        "sqlExpression": "MAX(target)"
+      },
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Meta cumplida",
+        "optionName": "metric_41f28f1a",
+        "sqlExpression": "CASE WHEN (CASE WHEN MAX(goal) = 'close_percent' THEN 100 * SUM(closed) / NULLIF(CAST(SUM(open_at_start) AS DOUBLE), 0) ELSE 100 * SUM(icd * clients) / NULLIF(SUM(CASE WHEN icd IS NOT NULL THEN clients END), 0) END) >= MAX(target) THEN 'Cumplida' ELSE 'Aún no' END"
+      },
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Abiertos al inicio",
+        "optionName": "metric_5e1de613",
+        "sqlExpression": "SUM(open_at_start)"
+      },
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Hallazgos cerrados",
+        "optionName": "metric_932361f8",
+        "sqlExpression": "SUM(closed)"
+      },
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Hallazgos abiertos",
+        "optionName": "metric_2d24babe",
+        "sqlExpression": "SUM(open)"
+      },
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Hallazgos vencidos",
+        "optionName": "metric_90d65fb7",
+        "sqlExpression": "SUM(overdue)"
+      }
+    ],
+    "order_desc": true,
+    "percent_metrics": [],
+    "query_mode": "aggregate",
+    "row_limit": 10000,
+    "server_page_length": 20,
+    "server_pagination": false,
+    "show_cell_bars": true,
+    "table_timestamp_format": "%Y-%m-%d",
+    "time_range": "No filter",
+    "timeseries_limit_metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Avance",
+      "optionName": "metric_b117d3b9",
+      "sqlExpression": "CASE WHEN MAX(goal) = 'close_percent' THEN 100 * SUM(closed) / NULLIF(CAST(SUM(open_at_start) AS DOUBLE), 0) ELSE 100 * SUM(icd * clients) / NULLIF(SUM(CASE WHEN icd IS NOT NULL THEN clients END), 0) END"
+    },
+    "viz_type": "table"
+  },
+  "query_context": null,
+  "slice_name": "Avance por asesor",
+  "uuid": "65154f8d-298e-58a0-8f14-02d2615766c4",
+  "version": "1.0.0",
+  "viz_type": "table"
+}

@@ -126,6 +126,42 @@
           }
         ],
         "type": "NATIVE_FILTER"
+      },
+      {
+        "cascadeParentIds": [],
+        "controlValues": {
+          "defaultToFirstItem": false,
+          "enableEmptyFilter": false,
+          "inverseSelection": false,
+          "multiSelect": false,
+          "searchAllOptions": false,
+          "sortAscending": true
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-campaign",
+        "name": "Campaña",
+        "requiredFirst": false,
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "campaign_name"
+            },
+            "datasetUuid": "72ea6be1-3970-5d52-8d0e-eaf9820be147"
+          }
+        ],
+        "type": "NATIVE_FILTER"
       }
     ],
     "refresh_frequency": 0,
@@ -133,6 +169,150 @@
     "timed_refresh_immune_slices": []
   },
   "position": {
+    "CHART-camp_closed": {
+      "children": [],
+      "id": "CHART-camp_closed",
+      "meta": {
+        "chartId": 22,
+        "height": 26,
+        "sliceName": "Cerrados desde el inicio",
+        "uuid": "fa1ad24c-51f5-56b2-bb6d-414f68b03f5c",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_lowest": {
+      "children": [],
+      "id": "CHART-camp_lowest",
+      "meta": {
+        "chartId": 25,
+        "height": 60,
+        "sliceName": "Asesores con menor avance (los 15 más bajos)",
+        "uuid": "e921af1e-0268-5505-89e9-4e6904350c7b",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_lowest"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_open": {
+      "children": [],
+      "id": "CHART-camp_open",
+      "meta": {
+        "chartId": 23,
+        "height": 26,
+        "sliceName": "Abiertos ahora",
+        "uuid": "e338e1ad-94b2-58eb-b13d-d2e6910c7cac",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_counts"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_overdue": {
+      "children": [],
+      "id": "CHART-camp_overdue",
+      "meta": {
+        "chartId": 24,
+        "height": 26,
+        "sliceName": "Vencidos ahora",
+        "uuid": "0083dca9-9553-5242-9593-410e240ccb38",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_counts"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_progress": {
+      "children": [],
+      "id": "CHART-camp_progress",
+      "meta": {
+        "chartId": 19,
+        "height": 26,
+        "sliceName": "Avance de la campaña",
+        "uuid": "663086cf-1fa9-5780-9f9b-bbc2ed94f6cf",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_score": {
+      "children": [],
+      "id": "CHART-camp_score",
+      "meta": {
+        "chartId": 20,
+        "height": 26,
+        "sliceName": "Puntaje en la campaña",
+        "uuid": "c1a95303-e35d-5250-ba74-967ee5db3286",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_start": {
+      "children": [],
+      "id": "CHART-camp_start",
+      "meta": {
+        "chartId": 21,
+        "height": 26,
+        "sliceName": "Abiertos al inicio",
+        "uuid": "4afb6a3f-3140-56dd-bcf8-7fc68daa4b40",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_table": {
+      "children": [],
+      "id": "CHART-camp_table",
+      "meta": {
+        "chartId": 26,
+        "height": 60,
+        "sliceName": "Avance por asesor",
+        "uuid": "65154f8d-298e-58a0-8f14-02d2615766c4",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_table"
+      ],
+      "type": "CHART"
+    },
     "CHART-clients": {
       "children": [],
       "id": "CHART-clients",
@@ -527,6 +707,70 @@
       ],
       "type": "ROW"
     },
+    "ROW-campaigns-camp_counts": {
+      "children": [
+        "CHART-camp_open",
+        "CHART-camp_overdue"
+      ],
+      "id": "ROW-campaigns-camp_counts",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns"
+      ],
+      "type": "ROW"
+    },
+    "ROW-campaigns-camp_lowest": {
+      "children": [
+        "CHART-camp_lowest"
+      ],
+      "id": "ROW-campaigns-camp_lowest",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns"
+      ],
+      "type": "ROW"
+    },
+    "ROW-campaigns-camp_table": {
+      "children": [
+        "CHART-camp_table"
+      ],
+      "id": "ROW-campaigns-camp_table",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns"
+      ],
+      "type": "ROW"
+    },
+    "ROW-campaigns-camp_tiles": {
+      "children": [
+        "CHART-camp_progress",
+        "CHART-camp_score",
+        "CHART-camp_start",
+        "CHART-camp_closed"
+      ],
+      "id": "ROW-campaigns-camp_tiles",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns"
+      ],
+      "type": "ROW"
+    },
     "ROW-corrections-closure": {
       "children": [
         "CHART-closure_trend"
@@ -654,6 +898,23 @@
       ],
       "type": "TAB"
     },
+    "TAB-campaigns": {
+      "children": [
+        "ROW-campaigns-camp_tiles",
+        "ROW-campaigns-camp_counts",
+        "ROW-campaigns-camp_lowest",
+        "ROW-campaigns-camp_table"
+      ],
+      "id": "TAB-campaigns",
+      "meta": {
+        "text": "Campañas"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
     "TAB-corrections": {
       "children": [
         "ROW-corrections-timeline",
@@ -705,7 +966,8 @@
         "TAB-mine",
         "TAB-fix",
         "TAB-corrections",
-        "TAB-advisors"
+        "TAB-advisors",
+        "TAB-campaigns"
       ],
       "id": "TABS-main",
       "meta": {},

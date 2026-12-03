@@ -188,7 +188,8 @@ def render(body):
 
 def validate(out):
     """What the importer needs and the decision asks: every chart a
-    dashboard places exists, every chart's dataset is shipped, both
+    dashboard places exists, every chart's dataset is shipped and its x
+    axis is not also a series (`groupby`), both
     languages of a dashboard place the same charts, no connection is
     shipped."""
     uuids = {v["uuid"] for k, v in out.items() if k.startswith(("charts/", "datasets/"))}
@@ -198,6 +199,9 @@ def validate(out):
         assert not k.startswith("databases/"), f"{k}: the module's connection is never shipped"
         if k.startswith("charts/"):
             assert v["dataset_uuid"] in sets, f"{k}: its dataset is not shipped"
+            axis = v["params"].get("x_axis")
+            assert axis is None or axis not in v["params"].get("groupby", []), \
+                f"{k}: its x axis is in groupby too (Superset refuses a label twice)"
         if k.startswith("dashboards/"):
             placed = [m["meta"]["uuid"] for m in v["position"].values()
                       if isinstance(m, dict) and m.get("type") == "CHART"]

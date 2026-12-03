@@ -1,0 +1,36 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "72ea6be1-3970-5d52-8d0e-eaf9820be147",
+  "description": null,
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "currency_format": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "force_timestamp_formatting": false,
+    "header_font_size": 0.4,
+    "metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Abiertos al inicio",
+      "optionName": "metric_5e1de613",
+      "sqlExpression": "SUM(open_at_start)"
+    },
+    "show_metric_name": false,
+    "subtitle": "",
+    "subtitle_font_size": 0.15,
+    "time_format": "smart_date",
+    "time_range": "No filter",
+    "viz_type": "big_number_total",
+    "y_axis_format": ",d"
+  },
+  "query_context": null,
+  "slice_name": "Abiertos al inicio",
+  "uuid": "4afb6a3f-3140-56dd-bcf8-7fc68daa4b40",
+  "version": "1.0.0",
+  "viz_type": "big_number_total"
+}

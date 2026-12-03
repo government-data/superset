@@ -1,0 +1,36 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "72ea6be1-3970-5d52-8d0e-eaf9820be147",
+  "description": "Abiertos desde hace más días que el plazo de corrección de su cola (30 días si no tiene uno).",
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "currency_format": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "force_timestamp_formatting": false,
+    "header_font_size": 0.4,
+    "metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Hallazgos vencidos",
+      "optionName": "metric_90d65fb7",
+      "sqlExpression": "SUM(overdue)"
+    },
+    "show_metric_name": false,
+    "subtitle": "",
+    "subtitle_font_size": 0.15,
+    "time_format": "smart_date",
+    "time_range": "No filter",
+    "viz_type": "big_number_total",
+    "y_axis_format": ",d"
+  },
+  "query_context": null,
+  "slice_name": "Vencidos ahora",
+  "uuid": "0083dca9-9553-5242-9593-410e240ccb38",
+  "version": "1.0.0",
+  "viz_type": "big_number_total"
+}
