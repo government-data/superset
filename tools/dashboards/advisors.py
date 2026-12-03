@@ -15,7 +15,13 @@ decision 0098, point 6), in Spanish only, over gold's per-advisor charts
   closure rate (closed over the previous cut's open);
 - Asesores: the supervisors' ranking, the advisors with the most
   failures, the lowest scores and the most overdue findings, and how the
-  scores are distributed.
+  scores are distributed;
+- Campañas: each campaign's progress (core decision 0098, point 8) over
+  `v_chart_campaign_progress`: the share of the findings open at its
+  start now closed, the score, the findings open and overdue, and each
+  advisor's progress toward the goal. The campaign filter (optional, by
+  the campaign's name) is the one the campaign's e-mail sets in its link
+  (`NATIVE_FILTER-campaign`, column `campaign_name`).
 
 The score of several datasets together is 100 × their clients' mean
 record ICD: each dataset's mean weighed by its clients. The cut filter
@@ -56,6 +62,8 @@ COLUMNS = {
     "dimension": "Dimensión", "severity": "Severidad", "priority": "Prioridad",
     "for_cut": "Corte de la tendencia", "opened": "Hallazgos abiertos en el corte",
     "score_from": "Puntaje desde",
+    "campaign_name": "Campaña", "goal": "Meta (clave)", "target": "Meta",
+    "baseline_cut": "Corte de inicio", "open_at_start": "Abiertos al inicio",
 }
 
 TEXTS = {
@@ -90,6 +98,18 @@ TEXTS = {
     "distribution": "Distribución de los puntajes",
     "distribution_note": "Cuántos asesores tienen su puntaje en cada tramo de 5 puntos.",
     "rank_table": "Asesores (detalle)",
+    "filter_campaign": "Campaña",
+    "camp_progress": "Avance de la campaña",
+    "camp_progress_note": ("Hallazgos de las reglas de la campaña abiertos en su corte de inicio "
+                           "que ya se cerraron, sobre los abiertos al inicio."),
+    "camp_score": "Puntaje en la campaña",
+    "camp_start": "Abiertos al inicio", "camp_closed": "Cerrados desde el inicio",
+    "camp_open": "Abiertos ahora", "camp_overdue": "Vencidos ahora",
+    "camp_lowest": f"Asesores con menor avance (los {TOP} más bajos)",
+    "camp_lowest_note": "El avance hacia la meta de cada asesor: el porcentaje cerrado o el puntaje.",
+    "camp_table": "Avance por asesor",
+    "camp_table_note": ("Meta de cierre: el porcentaje de los hallazgos abiertos al inicio ya "
+                        "cerrados. Meta de puntaje: el puntaje. Cumplida cuando alcanza la meta."),
 }
 
 V, D, B, F = "VARCHAR", "DATE", "BIGINT", "DOUBLE"
@@ -114,6 +134,9 @@ FIELD_COLS = [("field", V), ("rule", V), ("dimension", V), ("severity", V), ("fa
               ("open", B), ("new", B), ("priority", F), ("rule_text", V)]
 TIMELINE_COLS = [("for_cut", D), ("clients", B), ("icd", F), ("opened", B), ("closed", B),
                  ("open", B), ("open_before", B)]
+CAMPAIGN_COLS = [("campaign_name", V), ("goal", V), ("target", F), ("baseline_cut", D),
+                 ("clients", B), ("icd", F), ("open_at_start", B), ("closed", B), ("open", B),
+                 ("overdue", B)]
 TOTAL_COLS = [("clients", B), ("failures", B), ("score", F), ("score_from", B), ("open", B),
               ("overdue", B)]
 
@@ -140,6 +163,7 @@ TABLES = {
     "fields": (fields_sql(), None, FIELD_COLS + [("rule_hover", V)]),
     "timeline": (view("v_chart_advisor_timeline", TIMELINE_COLS), "for_cut", TIMELINE_COLS),
     "totals": (totals_sql(), None, TOTAL_COLS),
+    "campaign": (view("v_chart_campaign_progress", CAMPAIGN_COLS), None, CAMPAIGN_COLS),
 }
 
 
@@ -153,12 +177,15 @@ def dashboards():
     ds = f"advisor_score_{LANG}"
     return [{"lang": LANG, "slug": SLUG, "uuid": DASHBOARD_UUID, "texts": TEXTS,
              "tabs": [("mine", "Mi calidad"), ("fix", "Qué corregir"),
-                      ("corrections", "Correcciones"), ("advisors", "Asesores")],
+                      ("corrections", "Correcciones"), ("advisors", "Asesores"),
+                      ("campaigns", "Campañas")],
              "label_colors": SERIES_COLOURS,
              # (key, name, column, dataset, required, parent)
              "filters": [("cut", TEXTS["filter_cut"], "cut", ds, True, None),
                          ("office", TEXTS["filter_office"], "office", ds, False, None),
-                         ("advisor", TEXTS["filter_advisor"], "advisor", ds, False, "office")]}]
+                         ("advisor", TEXTS["filter_advisor"], "advisor", ds, False, "office"),
+                         ("campaign", TEXTS["filter_campaign"], "campaign_name",
+                          f"advisor_campaign_{LANG}", False, None)]}]
 
 
 def metric(expr, label):
@@ -267,6 +294,11 @@ def charts(lang=LANG):
     t, c = TEXTS, COLUMNS
     ds = {k: f"advisor_{k}_{lang}" for k in TABLES}
     closure = "SUM(closed) / NULLIF(CAST(SUM(open_before) AS DOUBLE), 0)"
+    closed_share = "100 * SUM(closed) / NULLIF(CAST(SUM(open_at_start) AS DOUBLE), 0)"
+    # Toward the goal: the closed share for a closing goal, else the score.
+    progress = f"CASE WHEN MAX(goal) = 'close_percent' THEN {closed_share} ELSE {SCORE} END"
+    met = (f"CASE WHEN ({progress}) >= MAX(target) THEN 'Cumplida' "
+           "ELSE 'Aún no' END")
 
     def ch(key, tab, dataset, row, width, height, params, note=None):
         return {"key": key, "title": t[key], "description": note, "tab": tab,
@@ -318,4 +350,25 @@ def charts(lang=LANG):
         ch("rank_table", "advisors", "totals", "rank_table", 12, 60,
            table(["advisor", "office", "clients", "score", "failures", "open", "overdue"],
                  [("score", True), ("advisor", True)], {"score": ".1f"})),
+        ch("camp_progress", "campaigns", "campaign", "camp_tiles", 4, 26,
+           tile(closed_share, c["closed"], ".1f", "%"), t["camp_progress_note"]),
+        ch("camp_score", "campaigns", "campaign", "camp_tiles", 4, 26,
+           tile(SCORE, c["score"], ".1f", t["bands"], banded=True)),
+        ch("camp_start", "campaigns", "campaign", "camp_tiles", 2, 26,
+           tile("SUM(open_at_start)", c["open_at_start"], ",d")),
+        ch("camp_closed", "campaigns", "campaign", "camp_tiles", 2, 26,
+           tile("SUM(closed)", c["closed"], ",d")),
+        ch("camp_open", "campaigns", "campaign", "camp_counts", 6, 26,
+           tile("SUM(open)", c["open"], ",d")),
+        ch("camp_overdue", "campaigns", "campaign", "camp_counts", 6, 26,
+           tile("SUM(overdue)", c["overdue"], ",d"), t["overdue_note"]),
+        ch("camp_lowest", "campaigns", "campaign", "camp_lowest", 12, 60,
+           bars("advisor", progress, "Avance", ".1f", "low"), t["camp_lowest_note"]),
+        ch("camp_table", "campaigns", "campaign", "camp_table", 12, 60,
+           sums(["campaign_name", "advisor", "office"],
+                [metric(progress, "Avance"), metric("MAX(target)", c["target"]),
+                 metric(met, "Meta cumplida"), metric("SUM(open_at_start)", c["open_at_start"]),
+                 metric("SUM(closed)", c["closed"]), metric("SUM(open)", c["open"]),
+                 metric("SUM(overdue)", c["overdue"])],
+                {"Avance": ".1f", c["target"]: ".1f"}), t["camp_table_note"]),
     ]
