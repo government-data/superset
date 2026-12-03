@@ -13,9 +13,7 @@
     "datasource": "0__table",
     "extra_form_data": {},
     "forecastEnabled": false,
-    "groupby": [
-      "field"
-    ],
+    "groupby": [],
     "legendOrientation": "top",
     "legendType": "plain",
     "metrics": [
@@ -31,8 +29,7 @@
     "order_desc": true,
     "orientation": "horizontal",
     "rich_tooltip": false,
-    "row_limit": 10000,
-    "series_limit": 15,
+    "row_limit": 15,
     "series_limit_metric": {
       "expressionType": "SQL",
       "hasCustomLabel": true,
@@ -51,7 +48,7 @@
     "viz_type": "echarts_timeseries_bar",
     "xAxisLabelRotation": 0,
     "x_axis": "field",
-    "x_axis_sort": "sum",
+    "x_axis_sort": "Hallazgos abiertos",
     "x_axis_sort_asc": true,
     "x_axis_title": "",
     "x_axis_title_margin": 15,

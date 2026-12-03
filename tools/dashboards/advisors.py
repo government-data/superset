@@ -234,16 +234,21 @@ def line(metrics, fmt, bounds=(None, None), legend=False):
 
 def bars(category, expr, label, fmt, top, hover=None):
     """Horizontal bars, the most important at the top (`top`: "high" for
-    the highest value, "low" for the lowest), the first TOP by that order:
-    each bar its own series (named by `hover`, else by `category`), so the
-    series limit keeps the TOP and the tooltip shows the series' name.
-    ECharts draws a horizontal chart's first category at the bottom, so
-    the sort is the reverse of the reading order."""
+    the highest value, "low" for the lowest), the first TOP by that order.
+    The x axis is `category` and is never in `groupby` too (Superset
+    refuses a label twice): with `hover`, each bar is its own series named
+    by it, so the series limit keeps the TOP and the tooltip shows it;
+    without it, one series, its rows ordered by the metric and limited to
+    the TOP. ECharts draws a horizontal chart's first category at the
+    bottom, so the sort is the reverse of the reading order."""
     m = metric(expr, label)
+    series = [hover] if hover and hover != category else []
+    limit = ({"row_limit": 10000, "series_limit": TOP, "x_axis_sort": "sum"} if series
+             else {"row_limit": TOP, "x_axis_sort": label})
     return {"viz_type": "echarts_timeseries_bar", "x_axis": category, "metrics": [m],
-            "groupby": [hover or category], "adhoc_filters": [], "row_limit": 10000,
-            "series_limit": TOP, "series_limit_metric": m, "order_desc": top == "high",
-            "orientation": "horizontal", "x_axis_sort": "sum", "x_axis_sort_asc": top == "high",
+            "groupby": series, "adhoc_filters": [], **limit,
+            "series_limit_metric": m, "order_desc": top == "high",
+            "orientation": "horizontal", "x_axis_sort_asc": top == "high",
             "stack": "Stack", "show_value": True, "only_total": True, "show_legend": False,
             "legendType": "plain", "legendOrientation": "top", "sort_series_type": "name",
             "sort_series_ascending": True, "x_axis_title": "", "x_axis_title_margin": 15,
