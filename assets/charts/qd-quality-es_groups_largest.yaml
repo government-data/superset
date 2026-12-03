@@ -1,0 +1,70 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "0e2a26cb-dfaf-58e2-96d0-cb12b742bae3",
+  "description": "Los registros de cada grupo; un «(vacío)» grande es un problema de captura.",
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_052c6607",
+        "isExtra": false,
+        "sqlExpression": "size_rank <= 15"
+      }
+    ],
+    "annotation_layers": [],
+    "color_scheme": "supersetColors",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Registros",
+        "optionName": "metric_7edc4921",
+        "sqlExpression": "SUM(records)"
+      }
+    ],
+    "only_total": false,
+    "orientation": "horizontal",
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "show_legend": false,
+    "show_value": true,
+    "sort_series_ascending": true,
+    "sort_series_type": "name",
+    "stack": null,
+    "time_range": "No filter",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_bar",
+    "xAxisLabelRotation": 0,
+    "x_axis": "group_label",
+    "x_axis_sort": "Registros",
+    "x_axis_sort_asc": true,
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      0,
+      null
+    ],
+    "y_axis_format": ",d",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Grupos más grandes (los 15 primeros)",
+  "uuid": "11c6aef1-5aa1-5587-87f9-cf126d68da77",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_bar"
+}

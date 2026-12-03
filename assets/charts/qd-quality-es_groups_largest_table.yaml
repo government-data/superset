@@ -1,0 +1,49 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "0e2a26cb-dfaf-58e2-96d0-cb12b742bae3",
+  "description": null,
+  "params": {
+    "adhoc_filters": [],
+    "all_columns": [
+      "group_label",
+      "records",
+      "serious",
+      "serious_share",
+      "icd"
+    ],
+    "annotation_layers": [],
+    "column_config": {
+      "icd": {
+        "d3NumberFormat": ".4f"
+      },
+      "serious_share": {
+        "d3NumberFormat": ".1%"
+      }
+    },
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "groupby": [],
+    "include_search": true,
+    "metrics": [],
+    "order_by_cols": [
+      "[\"size_rank\", true]"
+    ],
+    "percent_metrics": [],
+    "query_mode": "raw",
+    "row_limit": 10000,
+    "server_page_length": 20,
+    "server_pagination": false,
+    "show_cell_bars": true,
+    "table_timestamp_format": "%Y-%m-%d",
+    "time_range": "No filter",
+    "viz_type": "table"
+  },
+  "query_context": null,
+  "slice_name": "Grupos más grandes (tabla)",
+  "uuid": "9ec9ede7-d643-57eb-a3af-e217877011b0",
+  "version": "1.0.0",
+  "viz_type": "table"
+}

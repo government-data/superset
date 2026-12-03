@@ -1,0 +1,72 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "7d83211d-ad93-5ab9-80b9-df6a76e6f352",
+  "description": "El cambio de su proporción con falla grave desde el corte evaluado anterior, en puntos porcentuales: a la derecha peor, a la izquierda mejor. Necesita un corte evaluado anterior.",
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_d8327056",
+        "isExtra": false,
+        "sqlExpression": "change_rank <= 15"
+      }
+    ],
+    "annotation_layers": [],
+    "color_scheme": "supersetColors",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [
+      "direction_label"
+    ],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Cambio",
+        "optionName": "metric_d743322a",
+        "sqlExpression": "SUM(change)"
+      }
+    ],
+    "only_total": true,
+    "orientation": "horizontal",
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "show_legend": true,
+    "show_value": true,
+    "sort_series_ascending": true,
+    "sort_series_type": "name",
+    "stack": "Stack",
+    "time_range": "No filter",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_bar",
+    "xAxisLabelRotation": 0,
+    "x_axis": "group_label",
+    "x_axis_sort": "sum",
+    "x_axis_sort_asc": true,
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      null,
+      null
+    ],
+    "y_axis_format": "+.1%",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Grupos que más cambiaron (los 15 primeros)",
+  "uuid": "525676f4-131f-52fc-bf01-0f2789bcedab",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_bar"
+}
