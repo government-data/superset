@@ -181,7 +181,8 @@ def dashboards():
     return [{"lang": lang, "slug": f"qd-quality-{lang}", "uuid": DASHBOARD_UUIDS[lang],
              "filter_dataset": f"runs_{lang}", "texts": TEXTS[lang], "tabs": TABS[lang],
              "label_colors": {**label_colours(lang), **entity_module().label_colours(lang),
-                              **groups_module().label_colours(lang)}}
+                              **groups_module().label_colours(lang),
+                              **sfc_module().label_colours(lang)}}
             for lang in LANGS]
 
 
@@ -197,6 +198,13 @@ def groups_module():
     import groups
 
     return groups
+
+
+def sfc_module():
+    """tools/dashboards/sfc.py, which builds on this module."""
+    import sfc
+
+    return sfc
 
 
 def applies_module():
@@ -284,8 +292,9 @@ def charts(lang):
     """The dashboard's charts in order, each with its tab, row and size (a
     row is 12 wide; a height unit is 8 px): the summary's, the quality
     dimensions' (tools/dashboards/dimensions.py), the rules' with the
-    profiling's, the entity's (tools/dashboards/entity.py), the SFC's and
-    the groups' and queues' (tools/dashboards/groups.py); the tabs after
+    profiling's, the entity's (tools/dashboards/entity.py), the SFC's
+    (tools/dashboards/sfc.py) and the groups' and queues'
+    (tools/dashboards/groups.py); the tabs after
     the summary and the rules' open with which of their charts apply
     (tools/dashboards/applies.py)."""
     own = rule_charts(lang)
@@ -298,7 +307,7 @@ def charts(lang):
     profiling = [ch for ch in more if ch["tab"] == "rules"]
     entity = applies.charts(lang, "entity") + [ch for ch in more if ch["tab"] == "entity"]
     late = groups_module().charts(lang)
-    sfc = applies.charts(lang, "sfc") + [ch for ch in late if ch["tab"] == "sfc"]
+    sfc = applies.charts(lang, "sfc") + sfc_module().charts(lang)
     grouped = applies.charts(lang, "groups") + [ch for ch in late if ch["tab"] == "groups"]
     return summary + dims + rules + profiling + entity + sfc + grouped
 

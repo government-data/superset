@@ -5,7 +5,7 @@
   "columns": [
     {
       "advanced_data_type": null,
-      "column_name": "cell",
+      "column_name": "band",
       "description": null,
       "expression": null,
       "extra": {},
@@ -15,11 +15,53 @@
       "is_dttm": false,
       "python_date_format": null,
       "type": "VARCHAR",
-      "verbose_name": "Celda (campo)"
+      "verbose_name": "Banda (clave)"
     },
     {
       "advanced_data_type": null,
-      "column_name": "closeness",
+      "column_name": "band_label",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "VARCHAR",
+      "verbose_name": "Banda"
+    },
+    {
+      "advanced_data_type": null,
+      "column_name": "cell_rank",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "BIGINT",
+      "verbose_name": "Orden"
+    },
+    {
+      "advanced_data_type": null,
+      "column_name": "cells",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "BIGINT",
+      "verbose_name": "Celdas"
+    },
+    {
+      "advanced_data_type": null,
+      "column_name": "correct",
       "description": null,
       "expression": null,
       "extra": {},
@@ -29,7 +71,7 @@
       "is_dttm": false,
       "python_date_format": null,
       "type": "DOUBLE",
-      "verbose_name": "Cercanía (Prox)"
+      "verbose_name": "Activos correctos"
     },
     {
       "advanced_data_type": null,
@@ -61,6 +103,104 @@
     },
     {
       "advanced_data_type": null,
+      "column_name": "dimension",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "VARCHAR",
+      "verbose_name": "Dimensión (clave)"
+    },
+    {
+      "advanced_data_type": null,
+      "column_name": "dimension_label",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "VARCHAR",
+      "verbose_name": "Dimensión"
+    },
+    {
+      "advanced_data_type": null,
+      "column_name": "distance",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "DOUBLE",
+      "verbose_name": "Distancia al 90 %"
+    },
+    {
+      "advanced_data_type": null,
+      "column_name": "field",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "VARCHAR",
+      "verbose_name": "Campo"
+    },
+    {
+      "advanced_data_type": null,
+      "column_name": "indicator",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "DOUBLE",
+      "verbose_name": "Indicador SFC"
+    },
+    {
+      "advanced_data_type": null,
+      "column_name": "kind",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "VARCHAR",
+      "verbose_name": "Tipo (clave)"
+    },
+    {
+      "advanced_data_type": null,
+      "column_name": "kind_label",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "VARCHAR",
+      "verbose_name": "Tipo"
+    },
+    {
+      "advanced_data_type": null,
       "column_name": "margin",
       "description": null,
       "expression": null,
@@ -89,7 +229,7 @@
     },
     {
       "advanced_data_type": null,
-      "column_name": "ok",
+      "column_name": "n",
       "description": null,
       "expression": null,
       "extra": {},
@@ -99,11 +239,25 @@
       "is_dttm": false,
       "python_date_format": null,
       "type": "BIGINT",
-      "verbose_name": "Activos correctos"
+      "verbose_name": "Registros activos"
     },
     {
       "advanced_data_type": null,
-      "column_name": "p",
+      "column_name": "near_rank",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "BIGINT",
+      "verbose_name": "Orden (más cerca primero)"
+    },
+    {
+      "advanced_data_type": null,
+      "column_name": "nearness",
       "description": null,
       "expression": null,
       "extra": {},
@@ -113,11 +267,11 @@
       "is_dttm": false,
       "python_date_format": null,
       "type": "DOUBLE",
-      "verbose_name": "Proporción correcta"
+      "verbose_name": "|Distancia al 90 %|"
     },
     {
       "advanced_data_type": null,
-      "column_name": "p_rank",
+      "column_name": "pass_label",
       "description": null,
       "expression": null,
       "extra": {},
@@ -126,8 +280,8 @@
       "is_active": true,
       "is_dttm": false,
       "python_date_format": null,
-      "type": "BIGINT",
-      "verbose_name": "Orden (peor primero)"
+      "type": "VARCHAR",
+      "verbose_name": "Cumple"
     },
     {
       "advanced_data_type": null,
@@ -145,35 +299,7 @@
     },
     {
       "advanced_data_type": null,
-      "column_name": "sfc",
-      "description": null,
-      "expression": null,
-      "extra": {},
-      "filterable": true,
-      "groupby": true,
-      "is_active": true,
-      "is_dttm": false,
-      "python_date_format": null,
-      "type": "DOUBLE",
-      "verbose_name": "Indicador SFC"
-    },
-    {
-      "advanced_data_type": null,
-      "column_name": "state_label",
-      "description": null,
-      "expression": null,
-      "extra": {},
-      "filterable": true,
-      "groupby": true,
-      "is_active": true,
-      "is_dttm": false,
-      "python_date_format": null,
-      "type": "VARCHAR",
-      "verbose_name": "Estado"
-    },
-    {
-      "advanced_data_type": null,
-      "column_name": "total",
+      "column_name": "passing",
       "description": null,
       "expression": null,
       "extra": {},
@@ -183,7 +309,35 @@
       "is_dttm": false,
       "python_date_format": null,
       "type": "BIGINT",
-      "verbose_name": "Activos"
+      "verbose_name": "Celdas que cumplen"
+    },
+    {
+      "advanced_data_type": null,
+      "column_name": "shown",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "DOUBLE",
+      "verbose_name": "Valor"
+    },
+    {
+      "advanced_data_type": null,
+      "column_name": "value",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "DOUBLE",
+      "verbose_name": "Valor"
     }
   ],
   "database_uuid": "4cb5b7e6-1e14-53af-be23-5e3590f0bf3a",
@@ -212,7 +366,7 @@
   "offset": 0,
   "params": null,
   "schema": "quality_gold",
-  "sql": "SELECT dataset,\n  cut,\n  cell AS cell,\n  ok AS ok,\n  total AS total,\n  p AS p,\n  passes AS passes,\n  missing AS missing,\n  margin AS margin,\n  closeness AS closeness,\n  sfc AS sfc,\n  CASE WHEN passes THEN '1 · Cumple (≥ 90 %)' WHEN p >= 0.8 THEN '2 · No cumple, franja 80–90 %' ELSE '3 · No cumple (< 80 %)' END AS state_label,\n  row_number() OVER (PARTITION BY dataset, cut ORDER BY p ASC NULLS LAST, cell) AS p_rank\nFROM quality_gold.v_chart_sfc_view",
+  "sql": "SELECT dataset, cut, field, dimension,\n  CASE dimension WHEN 'completeness' THEN 'Completitud (llenos)' WHEN 'validity' THEN 'Validez' WHEN 'uniqueness' THEN 'Unicidad' WHEN 'accuracy' THEN 'Exactitud' WHEN 'consistency' THEN 'Consistencia' WHEN 'timeliness' THEN 'Oportunidad' ELSE dimension END AS dimension_label, kind,\n  CASE kind WHEN 'document' THEN 'documento' WHEN 'name' THEN 'nombre' WHEN 'phone' THEN 'teléfono' WHEN 'email' THEN 'correo electrónico' WHEN 'date' THEN 'fecha' WHEN 'financial' THEN 'financiero' WHEN 'income' THEN 'ingresos' WHEN 'expenses' THEN 'egresos' ELSE kind END AS kind_label, n, correct, value,\n  CASE WHEN passes THEN value ELSE least(value, 0.8999) END AS shown, passes,\n  CASE WHEN passes THEN 'Cumple' ELSE 'No cumple' END AS pass_label,\n  missing, margin, distance,\n  abs(distance) AS nearness,\n  row_number() OVER (PARTITION BY dataset, cut ORDER BY abs(distance) ASC NULLS LAST, field, dimension) AS near_rank,\n  row_number() OVER (PARTITION BY dataset, cut ORDER BY field, dimension) AS cell_rank,\n  cells, passing, indicator, band,\n  CASE band WHEN 'target' THEN 'Meta cumplida: 100 %' WHEN 'adequate' THEN 'Adecuado: ≥ 90 %' WHEN 'below' THEN 'Por debajo del 90 %' ELSE band END AS band_label\nFROM quality_gold.v_chart_sfc_view\nWHERE field IS NOT NULL",
   "table_name": "qd_quality_sfc_es",
   "template_params": null,
   "uuid": "140d8100-f7ba-5807-8d57-c76f3a4d3a20",
