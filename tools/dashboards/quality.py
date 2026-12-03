@@ -207,6 +207,13 @@ def sfc_module():
     return sfc
 
 
+def emails_module():
+    """tools/dashboards/emails.py, which builds on this module."""
+    import emails
+
+    return emails
+
+
 def applies_module():
     """tools/dashboards/applies.py, which builds on this module."""
     import applies
@@ -294,8 +301,9 @@ def charts(lang):
     dimensions' (tools/dashboards/dimensions.py), the rules' with the
     profiling's, the entity's (tools/dashboards/entity.py), the SFC's
     (tools/dashboards/sfc.py) and the groups' and queues'
-    (tools/dashboards/groups.py); the tabs after
-    the summary and the rules' open with which of their charts apply
+    (tools/dashboards/groups.py); the tabs after the summary and the
+    rules' open with which of their charts apply, and the rules' e-mail
+    section (tools/dashboards/emails.py) after its own
     (tools/dashboards/applies.py)."""
     own = rule_charts(lang)
     applies = applies_module()
@@ -305,11 +313,12 @@ def charts(lang):
         {**ch, "key": "dim_" + ch["key"], "tab": "dimensions"} for ch in dimensions.charts(lang)]
     more = entity_module().charts(lang)
     profiling = [ch for ch in more if ch["tab"] == "rules"]
+    mail = applies.charts(lang, "rules") + emails_module().charts(lang)
     entity = applies.charts(lang, "entity") + [ch for ch in more if ch["tab"] == "entity"]
     late = groups_module().charts(lang)
     sfc = applies.charts(lang, "sfc") + sfc_module().charts(lang)
     grouped = applies.charts(lang, "groups") + [ch for ch in late if ch["tab"] == "groups"]
-    return summary + dims + rules + profiling + entity + sfc + grouped
+    return summary + dims + rules + profiling + mail + entity + sfc + grouped
 
 
 def rule_charts(lang):

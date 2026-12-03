@@ -10,7 +10,8 @@ data quality's (tools/dashboards/quality.py), in tabs: its summary, the
 quality dimensions (core decision 0095, step 6; their datasets and
 charts in tools/dashboards/dimensions.py), the rule charts, the entity's,
 the SFC's and the groups' and queues' (tools/dashboards/entity.py, sfc.py
-and groups.py), over gold's `v_chart_<id>`; its filters and the charts that apply to a dataset
+and groups.py) and the checked e-mail domains (emails.py, core decision
+0097), over gold's `v_chart_<id>`; its filters and the charts that apply to a dataset
 from tools/dashboards/applies.py.
 
     python3 tools/dashboards/generate.py            # write assets/
@@ -28,12 +29,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import advisors  # noqa: E402  (the definitions, beside this file)
 import applies  # noqa: E402
 import dimensions  # noqa: E402
+import emails  # noqa: E402
 import entity  # noqa: E402
 import groups  # noqa: E402
 import quality  # noqa: E402
 import sfc  # noqa: E402
 
-DEFINITIONS = (dimensions, quality, entity, sfc, groups, applies, advisors)
+DEFINITIONS = (dimensions, quality, entity, sfc, groups, emails, applies, advisors)
 # The definitions that ship dashboards (their charts and filters).
 BOARDS = (quality, advisors)
 
