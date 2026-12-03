@@ -11,6 +11,7 @@ token or a secret.
 
 import hashlib
 import os
+import re
 import threading
 import time
 from urllib.parse import quote
@@ -18,6 +19,7 @@ from urllib.parse import quote
 import requests
 from flask import g, has_request_context, redirect, request, session, url_for
 from flask_appbuilder import expose
+from flask_appbuilder.const import FLAMSG_ERR_SEC_ACCESS_DENIED
 from flask_appbuilder.security.manager import AUTH_OAUTH
 from flask_appbuilder.security.views import AuthOAuthView
 from superset.security import SupersetSecurityManager
@@ -114,22 +116,39 @@ OAUTH_PROVIDERS = [{
 }]
 
 
+def _only_access_denied():
+    """Whether every flashed message is Flask-AppBuilder's "Access is Denied",
+    which `has_access` flashes for any page asked for without a session: not
+    a sign-in error."""
+    denied = {"Access is Denied", str(FLAMSG_ERR_SEC_ACCESS_DENIED)}
+    return all(category == "danger" and str(message) in denied
+               for category, message in session.get("_flashes") or [])
+
+
 class QdAuthOAuthView(AuthOAuthView):
     """/login/ goes straight to the core's provider, under the application
-    root. Superset 6.1's own login page links its provider button to
-    `/login/<provider>` without SUPERSET_APP_ROOT, which under /bi lands
-    outside the module (tools/verify/app-root-login.sh). With a sign-in
-    error to show (a flashed message), Flask-AppBuilder's page is rendered
-    instead, whose button keeps the root: redirecting again would loop."""
+    root, keeping `next`. Superset 6.1's own login page links its provider
+    button to `/login/<provider>` without SUPERSET_APP_ROOT, which under /bi
+    lands outside the module (tools/verify/app-root-login.sh). An anonymous
+    page (a dashboard from the core's landing or a campaign e-mail) arrives
+    with "Access is Denied" flashed: dropped, so it signs in too. With a
+    sign-in error to show (any other flashed message), Flask-AppBuilder's
+    page is rendered instead, whose button keeps the root: redirecting again
+    would loop."""
 
     @expose("/login/")
     @expose("/login/<provider>")
     def login(self, provider=None):
         providers = self.appbuilder.sm.oauth_providers
-        if provider is None and len(providers) == 1 and not session.get("_flashes"):
-            if not (g.user is not None and g.user.is_authenticated):
-                return redirect(url_for(".login", provider=providers[0]["name"], **request.args.to_dict()))
+        signed_in = g.user is not None and g.user.is_authenticated
+        if provider is None and len(providers) == 1 and not signed_in and _only_access_denied():
+            session.pop("_flashes", None)
+            return redirect(url_for(".login", provider=providers[0]["name"], **request.args.to_dict()))
         return super().login(provider)
+
+
+# The core's account ids, the username of every person's Superset user.
+_ACCOUNT_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 
 class QdSecurityManager(SupersetSecurityManager):
@@ -148,6 +167,31 @@ class QdSecurityManager(SupersetSecurityManager):
             return {"username": None}
         return {"username": claims["sub"], "email": claims.get("email", ""),
                 "first_name": claims.get("name", ""), "last_name": "", "role_keys": roles}
+
+    def auth_user_oauth(self, userinfo):
+        self._release_stale_email(userinfo.get("username"), userinfo.get("email"))
+        return super().auth_user_oauth(userinfo)
+
+    def _release_stale_email(self, account, email):
+        """Frees an e-mail a new account needs from the Superset user of
+        another account id. Superset's e-mails are unique and it never
+        forgets a user, so an account re-created with a deleted account's
+        e-mail would be refused. The row is never handed over: the e-mail it
+        holds is a snapshot of its account's last sign-in, and that account
+        may still be live with a changed address, so taking its row could
+        merge two people. The core keeps e-mails unique among live accounts
+        now, so the signing-in account's claim is the address's owner: the
+        other row keeps its username, roles and objects and gets a reserved
+        `<account id>@released.invalid`; its own account, if live, signs in
+        to it as before. A user whose username is not an account id (a
+        local administrator) is never touched."""
+        if not account or not email or self.find_user(username=account) is not None:
+            return
+        stale = self.session.query(self.user_model).filter_by(email=email).one_or_none()
+        if stale is None or stale.username == account or not _ACCOUNT_ID.fullmatch(stale.username or ""):
+            return
+        stale.email = f"{stale.username}@released.invalid"
+        self.session.commit()
 
 
 CUSTOM_SECURITY_MANAGER = QdSecurityManager

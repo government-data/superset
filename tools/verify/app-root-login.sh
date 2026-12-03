@@ -10,6 +10,14 @@
 # sign-in error to show renders Flask-AppBuilder's page, whose button keeps
 # the root.
 #
+# Found in a browser (2026-12-03, core decision 0098): an anonymous
+# dashboard (the advisors' landing, a campaign e-mail's link) stopped at
+# the sign-in page, because Flask-AppBuilder flashes "Access is Denied" for
+# it, and an account re-created with a deleted account's e-mail was refused
+# (Superset keeps the old user; its e-mails are unique). Both are checked:
+# the dashboard goes on to the provider with its next, and the old user's
+# e-mail is released, never its row handed over.
+#
 # Runs the module's image, built from this checkout, with its real
 # configuration behind a Traefik v3.6 stand-in of the core's route
 # (`PathPrefix(/bi/)`, TLS), with PostgreSQL 16 and Valkey, and a stand-in
@@ -109,6 +117,11 @@ get() {
     -b /d/jar -c /d/jar "https://$APP$path" "$@"
 }
 loc() { get "$1" -o /dev/null -w '%{http_code} %{redirect_url}'; }
+state_next() { # AUTHORIZE-URL: the next its state carries
+  python3 -I -c 'import base64, json, sys
+p = sys.argv[1].split(".")[1]
+print(json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4)))["next"][0])' "$(query "$1" state)"
+}
 query() { # URL NAME: one query parameter, decoded
   python3 -I -c 'import sys, urllib.parse as u; print(u.parse_qs(u.urlsplit(sys.argv[1]).query)[sys.argv[2]][0])' "$1" "$2"
 }
@@ -126,10 +139,18 @@ R=$(loc "/bi/login/qd?next=$NEXT")
 expect "/bi/login/qd to the provider's authorize endpoint" "302 https://$APP/api/oauth/authorize" "${R%%\?*}"
 expect "  its redirect_uri (module.yaml's redirect_paths)" "https://$APP/bi/oauth-authorized/qd" \
   "$(query "${R#* }" redirect_uri)"
-expect "  its state carries next" "/bi/superset/welcome/" \
-  "$(python3 -I -c 'import base64, json, sys
-p = sys.argv[1].split(".")[1]
-print(json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4)))["next"][0])' "$(query "${R#* }" state)")"
+expect "  its state carries next" "/bi/superset/welcome/" "$(state_next "${R#* }")"
+
+echo "== An anonymous page signs in with qd, keeping its next (core decision 0098)"
+# Superset flashes "Access is Denied" for it: no sign-in error, so no page.
+DASH=/bi/superset/dashboard/qd-advisor-es/
+R=$(loc "$DASH")  # next: has_access gives the absolute URL
+expect "the dashboard, signed out, to /bi/login/" "302 https://$APP/bi/login/?next=https://$APP$DASH" "$R"
+R=$(loc "${R#* https://"$APP"}")
+expect "  /bi/login/ goes on to /bi/login/qd, not to the sign-in page" "302 https://$APP/bi/login/qd?next=https://$APP$DASH" "$R"
+R=$(loc "${R#* https://"$APP"}")
+expect "  then to the provider's authorize endpoint" "302 https://$APP/api/oauth/authorize" "${R%%\?*}"
+expect "  its state carries the dashboard" "https://$APP$DASH" "$(state_next "${R#* }")"
 
 echo "== A sign-in error is shown, not looped, and its button keeps /bi"
 R=$(loc "/bi/oauth-authorized/qd?code=x&state=x")
@@ -139,6 +160,10 @@ expect "/bi/login/ with the error: a page (200), not a redirect" 200 "$(cat "$D/
 expect "  the page's sign-in base URL" '/bi/login/' \
   "$(sed -n 's/.*var baseLoginUrl = "\([^"]*\)".*/\1/p' "$D/error.html")"
 expect "  the next visit goes straight to the provider again" "302 https://$APP/bi/login/qd" "$(loc /bi/login/)"
+get "/bi/oauth-authorized/qd?code=x&state=x" -o /dev/null
+get "$DASH" -o /dev/null
+expect "a refused callback, then the dashboard: the error page (200), not the provider" 200 \
+  "$(get "/bi/login/?next=$DASH" -o /dev/null -w '%{http_code}')"
 
 echo "== The shell's language (core decision 0094): en and es, the catalogue compiled"
 R=$(loc /bi/lang/es)
@@ -168,6 +193,33 @@ with app.test_request_context("/bi/superset/welcome/"):
     session["locale"] = "es"
     c._before_request()
     print(session.get("oauth"), session.get("locale"))' 2>/dev/null | tail -1)"
+
+echo "== An account re-created with a deleted one's e-mail signs in (PostgreSQL's unique e-mail)"
+# OLD signs in, is deleted in the core, NEW gets its e-mail; LOCAL is not
+# an account id (a local admin), so its e-mail is never taken from it.
+expect "new account in, old row kept with its e-mail released, local user untouched" \
+  "new:yes old:kept released:yes old-again:same local:refused local-email:kept" \
+  "$(docker exec -e SUPERSET_APP_ROOT=/bi "$P-superset" /app/.venv/bin/python -c 'import uuid
+from superset.app import create_app
+app = create_app()
+with app.app_context():
+    from superset import security_manager as sm
+    old, new, other = (str(uuid.uuid4()) for _ in range(3))
+    info = lambda sub, email: {"username": sub, "email": email, "first_name": "", "last_name": "",
+                               "role_keys": ["viewer"]}
+    first = sm.auth_user_oauth(info(old, "person@example.com"))
+    second = sm.auth_user_oauth(info(new, "person@example.com"))
+    kept = sm.find_user(username=old)
+    again = sm.auth_user_oauth(info(old, "person.renamed@example.com"))
+    sm.add_user("local-admin", "a", "b", "admin@example.com", [], password="x")
+    refused = sm.auth_user_oauth(info(other, "admin@example.com"))
+    print("new:" + ("yes" if second and second.email == "person@example.com" else "no"),
+          "old:" + ("kept" if kept and kept.id == first.id else "gone"),
+          "released:" + ("yes" if kept and kept.email != "person@example.com" else "no"),
+          "old-again:" + ("same" if again and again.id == first.id else "other"),
+          "local:" + ("refused" if refused is None else "signed-in"),
+          "local-email:" + ("kept" if sm.find_user(username="local-admin").email == "admin@example.com" else "taken"))' \
+    2>/dev/null | tail -1)"
 
 echo "== Outside /bi is not the module's"
 expect "/login/qd without /bi (what Superset's own page linked to)" 404 \
