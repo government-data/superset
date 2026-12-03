@@ -15,7 +15,9 @@ Formulaciones page orders them:
 - each chart's rows as a table beneath, for the figures behind the bars.
 
 The dataset and cut filters (required, one choice, the newest cut first)
-reach every chart. Generic: no organisation's names. Read by generate.py;
+reach every chart; they offer only cuts whose run evaluated rules, and a
+tab whose charts need something of the dataset says first which apply
+(tools/dashboards/applies.py, core decision 0103). Generic: no organisation's names. Read by generate.py;
 the texts people read are the only Spanish here.
 """
 
@@ -176,7 +178,7 @@ TABS = {"es": [("summary", "Resumen"), ("dimensions", "Dimensiones"),
 
 def dashboards():
     return [{"lang": lang, "slug": f"qd-quality-{lang}", "uuid": DASHBOARD_UUIDS[lang],
-             "filter_dataset": f"trend_{lang}", "texts": TEXTS[lang], "tabs": TABS[lang],
+             "filter_dataset": f"runs_{lang}", "texts": TEXTS[lang], "tabs": TABS[lang],
              "label_colors": {**label_colours(lang), **entity_module().label_colours(lang)}}
             for lang in LANGS]
 
@@ -186,6 +188,13 @@ def entity_module():
     import entity
 
     return entity
+
+
+def applies_module():
+    """tools/dashboards/applies.py, which builds on this module."""
+    import applies
+
+    return applies
 
 
 def metric(expr, label):
@@ -266,15 +275,18 @@ def charts(lang):
     """The dashboard's charts in order, each with its tab, row and size (a
     row is 12 wide; a height unit is 8 px): the summary's, the quality
     dimensions' (tools/dashboards/dimensions.py), the rules' with the
-    profiling's, and the entity's (tools/dashboards/entity.py)."""
+    profiling's, and the entity's (tools/dashboards/entity.py); the
+    dimensions' and the entity's tabs open with which of their charts
+    apply (tools/dashboards/applies.py)."""
     own = rule_charts(lang)
+    applies = applies_module()
     summary = [{**ch, "tab": "summary"} for ch in own if ch["row"] in SUMMARY_ROWS]
     rules = [{**ch, "tab": "rules"} for ch in own if ch["row"] not in SUMMARY_ROWS]
-    dims = [{**ch, "key": "dim_" + ch["key"], "tab": "dimensions"}
-            for ch in dimensions.charts(lang)]
+    dims = applies.charts(lang, "dimensions") + [
+        {**ch, "key": "dim_" + ch["key"], "tab": "dimensions"} for ch in dimensions.charts(lang)]
     more = entity_module().charts(lang)
     profiling = [ch for ch in more if ch["tab"] == "rules"]
-    entity = [ch for ch in more if ch["tab"] == "entity"]
+    entity = applies.charts(lang, "entity") + [ch for ch in more if ch["tab"] == "entity"]
     return summary + dims + rules + profiling + entity
 
 

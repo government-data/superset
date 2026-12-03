@@ -9,7 +9,8 @@ In Spanish only (the user's ruling of 2026-12-01): one dashboard, the
 data quality's (tools/dashboards/quality.py), in tabs: its summary, the
 quality dimensions (core decision 0095, step 6; their datasets and
 charts in tools/dashboards/dimensions.py) and the rule charts, over
-gold's `v_chart_<id>`.
+gold's `v_chart_<id>`; its filters and the charts that apply to a dataset
+from tools/dashboards/applies.py.
 
     python3 tools/dashboards/generate.py            # write assets/
     python3 tools/dashboards/generate.py --check    # assets/ is what the definition gives
@@ -24,11 +25,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import advisors  # noqa: E402  (the definitions, beside this file)
+import applies  # noqa: E402
 import dimensions  # noqa: E402
 import entity  # noqa: E402
 import quality  # noqa: E402
 
-DEFINITIONS = (dimensions, quality, entity, advisors)
+DEFINITIONS = (dimensions, quality, entity, applies, advisors)
 # The definitions that ship dashboards (their charts and filters).
 BOARDS = (quality, advisors)
 

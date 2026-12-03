@@ -1,0 +1,47 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "17a172f2-8ed6-53b4-af63-e3c5781d0043",
+  "description": "Cada gráfico necesita algo del conjunto de datos (un rol en su mapeo o medidas declaradas). Uno que no aplica aparece vacío: aquí se dice qué requiere.",
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_f462245d",
+        "isExtra": false,
+        "sqlExpression": "chart IN ('dimensions_by_field', 'dimensions_by_cut')"
+      }
+    ],
+    "all_columns": [
+      "chart_label",
+      "state"
+    ],
+    "annotation_layers": [],
+    "column_config": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "groupby": [],
+    "include_search": false,
+    "metrics": [],
+    "order_by_cols": [
+      "[\"position\", true]"
+    ],
+    "percent_metrics": [],
+    "query_mode": "raw",
+    "row_limit": 10000,
+    "server_page_length": 20,
+    "server_pagination": false,
+    "show_cell_bars": false,
+    "table_timestamp_format": "%Y-%m-%d",
+    "time_range": "No filter",
+    "viz_type": "table"
+  },
+  "query_context": null,
+  "slice_name": "Qué gráficos de esta pestaña aplican al conjunto",
+  "uuid": "373922c8-6f68-5480-93e5-039db27ea5ae",
+  "version": "1.0.0",
+  "viz_type": "table"
+}
