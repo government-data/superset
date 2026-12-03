@@ -11,6 +11,7 @@ token or a secret.
 
 import hashlib
 import os
+import re
 import threading
 import time
 from urllib.parse import quote
@@ -146,6 +147,10 @@ class QdAuthOAuthView(AuthOAuthView):
         return super().login(provider)
 
 
+# The core's account ids, the username of every person's Superset user.
+_ACCOUNT_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
 class QdSecurityManager(SupersetSecurityManager):
     """The username is the account id; no role claim, no entry."""
 
@@ -162,6 +167,31 @@ class QdSecurityManager(SupersetSecurityManager):
             return {"username": None}
         return {"username": claims["sub"], "email": claims.get("email", ""),
                 "first_name": claims.get("name", ""), "last_name": "", "role_keys": roles}
+
+    def auth_user_oauth(self, userinfo):
+        self._release_stale_email(userinfo.get("username"), userinfo.get("email"))
+        return super().auth_user_oauth(userinfo)
+
+    def _release_stale_email(self, account, email):
+        """Frees an e-mail a new account needs from the Superset user of
+        another account id. Superset's e-mails are unique and it never
+        forgets a user, so an account re-created with a deleted account's
+        e-mail would be refused. The row is never handed over: the e-mail it
+        holds is a snapshot of its account's last sign-in, and that account
+        may still be live with a changed address, so taking its row could
+        merge two people. The core keeps e-mails unique among live accounts
+        now, so the signing-in account's claim is the address's owner: the
+        other row keeps its username, roles and objects and gets a reserved
+        `<account id>@released.invalid`; its own account, if live, signs in
+        to it as before. A user whose username is not an account id (a
+        local administrator) is never touched."""
+        if not account or not email or self.find_user(username=account) is not None:
+            return
+        stale = self.session.query(self.user_model).filter_by(email=email).one_or_none()
+        if stale is None or stale.username == account or not _ACCOUNT_ID.fullmatch(stale.username or ""):
+            return
+        stale.email = f"{stale.username}@released.invalid"
+        self.session.commit()
 
 
 CUSTOM_SECURITY_MANAGER = QdSecurityManager

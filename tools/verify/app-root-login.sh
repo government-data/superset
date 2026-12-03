@@ -13,7 +13,10 @@
 # Found in a browser (2026-12-03, core decision 0098): an anonymous
 # dashboard (the advisors' landing, a campaign e-mail's link) stopped at
 # the sign-in page, because Flask-AppBuilder flashes "Access is Denied" for
-# it: it goes on to the provider with its next.
+# it, and an account re-created with a deleted account's e-mail was refused
+# (Superset keeps the old user; its e-mails are unique). Both are checked:
+# the dashboard goes on to the provider with its next, and the old user's
+# e-mail is released, never its row handed over.
 #
 # Runs the module's image, built from this checkout, with its real
 # configuration behind a Traefik v3.6 stand-in of the core's route
@@ -190,6 +193,33 @@ with app.test_request_context("/bi/superset/welcome/"):
     session["locale"] = "es"
     c._before_request()
     print(session.get("oauth"), session.get("locale"))' 2>/dev/null | tail -1)"
+
+echo "== An account re-created with a deleted one's e-mail signs in (PostgreSQL's unique e-mail)"
+# OLD signs in, is deleted in the core, NEW gets its e-mail; LOCAL is not
+# an account id (a local admin), so its e-mail is never taken from it.
+expect "new account in, old row kept with its e-mail released, local user untouched" \
+  "new:yes old:kept released:yes old-again:same local:refused local-email:kept" \
+  "$(docker exec -e SUPERSET_APP_ROOT=/bi "$P-superset" /app/.venv/bin/python -c 'import uuid
+from superset.app import create_app
+app = create_app()
+with app.app_context():
+    from superset import security_manager as sm
+    old, new, other = (str(uuid.uuid4()) for _ in range(3))
+    info = lambda sub, email: {"username": sub, "email": email, "first_name": "", "last_name": "",
+                               "role_keys": ["viewer"]}
+    first = sm.auth_user_oauth(info(old, "person@example.com"))
+    second = sm.auth_user_oauth(info(new, "person@example.com"))
+    kept = sm.find_user(username=old)
+    again = sm.auth_user_oauth(info(old, "person.renamed@example.com"))
+    sm.add_user("local-admin", "a", "b", "admin@example.com", [], password="x")
+    refused = sm.auth_user_oauth(info(other, "admin@example.com"))
+    print("new:" + ("yes" if second and second.email == "person@example.com" else "no"),
+          "old:" + ("kept" if kept and kept.id == first.id else "gone"),
+          "released:" + ("yes" if kept and kept.email != "person@example.com" else "no"),
+          "old-again:" + ("same" if again and again.id == first.id else "other"),
+          "local:" + ("refused" if refused is None else "signed-in"),
+          "local-email:" + ("kept" if sm.find_user(username="local-admin").email == "admin@example.com" else "taken"))' \
+    2>/dev/null | tail -1)"
 
 echo "== Outside /bi is not the module's"
 expect "/login/qd without /bi (what Superset's own page linked to)" 404 \
