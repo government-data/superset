@@ -53,7 +53,7 @@
             "column": {
               "name": "dataset"
             },
-            "datasetUuid": "f76051a8-a7ac-5f3a-ba85-cb6c45b9bd17"
+            "datasetUuid": "d529ee16-cad3-52d9-a676-dafbcf2413a8"
           }
         ],
         "type": "NATIVE_FILTER"
@@ -91,7 +91,7 @@
             "column": {
               "name": "cut"
             },
-            "datasetUuid": "f76051a8-a7ac-5f3a-ba85-cb6c45b9bd17"
+            "datasetUuid": "d529ee16-cad3-52d9-a676-dafbcf2413a8"
           }
         ],
         "type": "NATIVE_FILTER"
@@ -102,11 +102,47 @@
     "timed_refresh_immune_slices": []
   },
   "position": {
+    "CHART-applies_dimensions": {
+      "children": [],
+      "id": "CHART-applies_dimensions",
+      "meta": {
+        "chartId": 6,
+        "height": 26,
+        "sliceName": "Qué gráficos de esta pestaña aplican al conjunto",
+        "uuid": "373922c8-6f68-5480-93e5-039db27ea5ae",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-dimensions",
+        "ROW-dimensions-applies"
+      ],
+      "type": "CHART"
+    },
+    "CHART-applies_entity": {
+      "children": [],
+      "id": "CHART-applies_entity",
+      "meta": {
+        "chartId": 31,
+        "height": 38,
+        "sliceName": "Qué gráficos de esta pestaña aplican al conjunto",
+        "uuid": "bcd4eb94-5bfa-5905-bf1b-b255c42e94a5",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-entity",
+        "ROW-entity-applies"
+      ],
+      "type": "CHART"
+    },
     "CHART-dim_fields": {
       "children": [],
       "id": "CHART-dim_fields",
       "meta": {
-        "chartId": 12,
+        "chartId": 13,
         "height": 110,
         "sliceName": "Campos por dimensión, el peor primero",
         "uuid": "bd4e228e-ba80-56d0-89c5-082c6225b8d5",
@@ -124,7 +160,7 @@
       "children": [],
       "id": "CHART-dim_table",
       "meta": {
-        "chartId": 19,
+        "chartId": 20,
         "height": 60,
         "sliceName": "Conteos por campo y dimensión (detalle)",
         "uuid": "509ce610-0e0f-5460-8891-63dc9cec258a",
@@ -142,7 +178,7 @@
       "children": [],
       "id": "CHART-dim_tile_accuracy",
       "meta": {
-        "chartId": 9,
+        "chartId": 10,
         "height": 26,
         "sliceName": "Exactitud",
         "uuid": "d9df745f-68da-571f-a4a6-ff4e24680be4",
@@ -160,7 +196,7 @@
       "children": [],
       "id": "CHART-dim_tile_completeness",
       "meta": {
-        "chartId": 6,
+        "chartId": 7,
         "height": 26,
         "sliceName": "Faltantes (completitud) — más bajo es mejor",
         "uuid": "725c26e5-4927-555a-adf9-2765fc461fa0",
@@ -178,7 +214,7 @@
       "children": [],
       "id": "CHART-dim_tile_consistency",
       "meta": {
-        "chartId": 10,
+        "chartId": 11,
         "height": 26,
         "sliceName": "Consistencia",
         "uuid": "419ed32e-9371-59ae-84a1-d9c7b89a331a",
@@ -196,7 +232,7 @@
       "children": [],
       "id": "CHART-dim_tile_timeliness",
       "meta": {
-        "chartId": 11,
+        "chartId": 12,
         "height": 26,
         "sliceName": "Oportunidad",
         "uuid": "6e8d93da-f898-55e7-ad38-cfac7113cf35",
@@ -214,7 +250,7 @@
       "children": [],
       "id": "CHART-dim_tile_uniqueness",
       "meta": {
-        "chartId": 8,
+        "chartId": 9,
         "height": 26,
         "sliceName": "Unicidad",
         "uuid": "fdabdbd6-daec-5c01-8185-06d0afa1a123",
@@ -232,7 +268,7 @@
       "children": [],
       "id": "CHART-dim_tile_validity",
       "meta": {
-        "chartId": 7,
+        "chartId": 8,
         "height": 26,
         "sliceName": "Validez",
         "uuid": "b5ddba92-c717-5037-ad34-1f18086ba6d0",
@@ -250,7 +286,7 @@
       "children": [],
       "id": "CHART-dim_trend_accuracy",
       "meta": {
-        "chartId": 16,
+        "chartId": 17,
         "height": 44,
         "sliceName": "Exactitud en los últimos 12 cortes",
         "uuid": "7374ab4f-700d-5681-b7b5-4cb5bca5fb2c",
@@ -268,7 +304,7 @@
       "children": [],
       "id": "CHART-dim_trend_completeness",
       "meta": {
-        "chartId": 13,
+        "chartId": 14,
         "height": 44,
         "sliceName": "Faltantes (completitud) en los últimos 12 cortes — más bajo es mejor",
         "uuid": "703db389-b7b5-5ff9-b542-b49fc6e0dc03",
@@ -286,7 +322,7 @@
       "children": [],
       "id": "CHART-dim_trend_consistency",
       "meta": {
-        "chartId": 17,
+        "chartId": 18,
         "height": 44,
         "sliceName": "Consistencia en los últimos 12 cortes",
         "uuid": "845a8a5d-cc8e-5f6e-9429-3effc0249bd3",
@@ -304,7 +340,7 @@
       "children": [],
       "id": "CHART-dim_trend_timeliness",
       "meta": {
-        "chartId": 18,
+        "chartId": 19,
         "height": 44,
         "sliceName": "Oportunidad en los últimos 12 cortes",
         "uuid": "e2d65a80-4179-59c2-bfcf-a0e7e67eb90b",
@@ -322,7 +358,7 @@
       "children": [],
       "id": "CHART-dim_trend_uniqueness",
       "meta": {
-        "chartId": 15,
+        "chartId": 16,
         "height": 44,
         "sliceName": "Unicidad en los últimos 12 cortes",
         "uuid": "94e5fd29-54ca-5351-a4c7-24a7f5d75f01",
@@ -340,7 +376,7 @@
       "children": [],
       "id": "CHART-dim_trend_validity",
       "meta": {
-        "chartId": 14,
+        "chartId": 15,
         "height": 44,
         "sliceName": "Validez en los últimos 12 cortes",
         "uuid": "46d15538-bd5b-573d-8423-9677690563eb",
@@ -358,7 +394,7 @@
       "children": [],
       "id": "CHART-dimensions",
       "meta": {
-        "chartId": 21,
+        "chartId": 22,
         "height": 80,
         "sliceName": "Fallos por dimensión y severidad",
         "uuid": "0aa16642-be51-5a83-8f6f-a00812431cc6",
@@ -376,7 +412,7 @@
       "children": [],
       "id": "CHART-dimensions_table",
       "meta": {
-        "chartId": 25,
+        "chartId": 26,
         "height": 50,
         "sliceName": "Fallos por dimensión y severidad (tabla)",
         "uuid": "f9194bd9-688a-5b0a-bb3c-288b906070f2",
@@ -394,7 +430,7 @@
       "children": [],
       "id": "CHART-entity_age",
       "meta": {
-        "chartId": 33,
+        "chartId": 35,
         "height": 70,
         "sliceName": "Antigüedad de la actualización",
         "uuid": "467c8baf-018d-5b0c-8224-df936c1a2666",
@@ -412,7 +448,7 @@
       "children": [],
       "id": "CHART-entity_age_table",
       "meta": {
-        "chartId": 35,
+        "chartId": 37,
         "height": 50,
         "sliceName": "Antigüedad de la actualización (tabla, con su A)",
         "uuid": "cb553e2f-f678-5502-b5f2-21cb5d119c7e",
@@ -430,7 +466,7 @@
       "children": [],
       "id": "CHART-entity_empty",
       "meta": {
-        "chartId": 28,
+        "chartId": 29,
         "height": 70,
         "sliceName": "Campos más vacíos (los 15 primeros)",
         "uuid": "070de581-e9ce-59ad-8d8f-14e42793f531",
@@ -448,7 +484,7 @@
       "children": [],
       "id": "CHART-entity_icd",
       "meta": {
-        "chartId": 30,
+        "chartId": 32,
         "height": 60,
         "sliceName": "Distribución del ICD por entidad",
         "uuid": "6bb3b8af-019f-5fe3-bcf5-06afcf787915",
@@ -466,7 +502,7 @@
       "children": [],
       "id": "CHART-entity_moves",
       "meta": {
-        "chartId": 31,
+        "chartId": 33,
         "height": 60,
         "sliceName": "Cómo se movieron las entidades entre bandas",
         "uuid": "437d3dfb-6456-5078-ac81-2174aa1978ec",
@@ -484,7 +520,7 @@
       "children": [],
       "id": "CHART-entity_profiling",
       "meta": {
-        "chartId": 29,
+        "chartId": 30,
         "height": 60,
         "sliceName": "Perfilado de los campos (tabla)",
         "uuid": "211336e4-0bc8-5d06-b66e-4dbadf247600",
@@ -502,7 +538,7 @@
       "children": [],
       "id": "CHART-entity_segments",
       "meta": {
-        "chartId": 32,
+        "chartId": 34,
         "height": 70,
         "sliceName": "Estado de los datos por segmento",
         "uuid": "7e8b5ea0-5b4b-5fc1-9cb2-f89e3d6a5a83",
@@ -520,7 +556,7 @@
       "children": [],
       "id": "CHART-entity_segments_table",
       "meta": {
-        "chartId": 34,
+        "chartId": 36,
         "height": 50,
         "sliceName": "Estado por segmento (tabla)",
         "uuid": "ba5c2563-75bd-5062-9288-7e8da275ef94",
@@ -538,7 +574,7 @@
       "children": [],
       "id": "CHART-fields",
       "meta": {
-        "chartId": 22,
+        "chartId": 23,
         "height": 80,
         "sliceName": "Campos con más fallos (los 15 primeros)",
         "uuid": "540a2fee-af69-585d-b222-5b636574b34e",
@@ -556,7 +592,7 @@
       "children": [],
       "id": "CHART-fields_table",
       "meta": {
-        "chartId": 26,
+        "chartId": 27,
         "height": 50,
         "sliceName": "Fallos por campo (tabla)",
         "uuid": "e8f6779c-db1a-5f1c-a365-6f0833ee3dcf",
@@ -574,7 +610,7 @@
       "children": [],
       "id": "CHART-icd",
       "meta": {
-        "chartId": 23,
+        "chartId": 24,
         "height": 80,
         "sliceName": "Campos con menor ICD (los 15 más bajos)",
         "uuid": "a0600175-9fdc-590f-8b83-34c68a6c081a",
@@ -592,7 +628,7 @@
       "children": [],
       "id": "CHART-icd_table",
       "meta": {
-        "chartId": 27,
+        "chartId": 28,
         "height": 50,
         "sliceName": "ICD por campo (tabla)",
         "uuid": "05828331-4419-5aff-a64a-4768f1e3fd2c",
@@ -610,7 +646,7 @@
       "children": [],
       "id": "CHART-rules",
       "meta": {
-        "chartId": 20,
+        "chartId": 21,
         "height": 80,
         "sliceName": "Reglas con menor conformidad (las 15 peores)",
         "uuid": "30a606ae-6688-55ac-b393-2fc88ca87e6e",
@@ -628,7 +664,7 @@
       "children": [],
       "id": "CHART-rules_table",
       "meta": {
-        "chartId": 24,
+        "chartId": 25,
         "height": 60,
         "sliceName": "Conformidad por regla (tabla)",
         "uuid": "1bbac350-322c-5308-bd66-ccc8ca27f3f0",
@@ -755,6 +791,21 @@
       "id": "ROOT_ID",
       "type": "ROOT"
     },
+    "ROW-dimensions-applies": {
+      "children": [
+        "CHART-applies_dimensions"
+      ],
+      "id": "ROW-dimensions-applies",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-dimensions"
+      ],
+      "type": "ROW"
+    },
     "ROW-dimensions-fields": {
       "children": [
         "CHART-dim_fields"
@@ -836,6 +887,21 @@
         "ROOT_ID",
         "TABS-main",
         "TAB-dimensions"
+      ],
+      "type": "ROW"
+    },
+    "ROW-entity-applies": {
+      "children": [
+        "CHART-applies_entity"
+      ],
+      "id": "ROW-entity-applies",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-entity"
       ],
       "type": "ROW"
     },
@@ -1030,6 +1096,7 @@
     },
     "TAB-dimensions": {
       "children": [
+        "ROW-dimensions-applies",
         "ROW-dimensions-tiles",
         "ROW-dimensions-fields",
         "ROW-dimensions-trend_1",
@@ -1048,6 +1115,7 @@
     },
     "TAB-entity": {
       "children": [
+        "ROW-entity-applies",
         "ROW-entity-icd",
         "ROW-entity-segments",
         "ROW-entity-tables"
