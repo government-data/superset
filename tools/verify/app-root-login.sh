@@ -10,6 +10,11 @@
 # sign-in error to show renders Flask-AppBuilder's page, whose button keeps
 # the root.
 #
+# Found in a browser (2026-12-03, core decision 0098): an anonymous
+# dashboard (the advisors' landing, a campaign e-mail's link) stopped at
+# the sign-in page, because Flask-AppBuilder flashes "Access is Denied" for
+# it: it goes on to the provider with its next.
+#
 # Runs the module's image, built from this checkout, with its real
 # configuration behind a Traefik v3.6 stand-in of the core's route
 # (`PathPrefix(/bi/)`, TLS), with PostgreSQL 16 and Valkey, and a stand-in
@@ -109,6 +114,11 @@ get() {
     -b /d/jar -c /d/jar "https://$APP$path" "$@"
 }
 loc() { get "$1" -o /dev/null -w '%{http_code} %{redirect_url}'; }
+state_next() { # AUTHORIZE-URL: the next its state carries
+  python3 -I -c 'import base64, json, sys
+p = sys.argv[1].split(".")[1]
+print(json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4)))["next"][0])' "$(query "$1" state)"
+}
 query() { # URL NAME: one query parameter, decoded
   python3 -I -c 'import sys, urllib.parse as u; print(u.parse_qs(u.urlsplit(sys.argv[1]).query)[sys.argv[2]][0])' "$1" "$2"
 }
@@ -126,10 +136,18 @@ R=$(loc "/bi/login/qd?next=$NEXT")
 expect "/bi/login/qd to the provider's authorize endpoint" "302 https://$APP/api/oauth/authorize" "${R%%\?*}"
 expect "  its redirect_uri (module.yaml's redirect_paths)" "https://$APP/bi/oauth-authorized/qd" \
   "$(query "${R#* }" redirect_uri)"
-expect "  its state carries next" "/bi/superset/welcome/" \
-  "$(python3 -I -c 'import base64, json, sys
-p = sys.argv[1].split(".")[1]
-print(json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4)))["next"][0])' "$(query "${R#* }" state)")"
+expect "  its state carries next" "/bi/superset/welcome/" "$(state_next "${R#* }")"
+
+echo "== An anonymous page signs in with qd, keeping its next (core decision 0098)"
+# Superset flashes "Access is Denied" for it: no sign-in error, so no page.
+DASH=/bi/superset/dashboard/qd-advisor-es/
+R=$(loc "$DASH")  # next: has_access gives the absolute URL
+expect "the dashboard, signed out, to /bi/login/" "302 https://$APP/bi/login/?next=https://$APP$DASH" "$R"
+R=$(loc "${R#* https://"$APP"}")
+expect "  /bi/login/ goes on to /bi/login/qd, not to the sign-in page" "302 https://$APP/bi/login/qd?next=https://$APP$DASH" "$R"
+R=$(loc "${R#* https://"$APP"}")
+expect "  then to the provider's authorize endpoint" "302 https://$APP/api/oauth/authorize" "${R%%\?*}"
+expect "  its state carries the dashboard" "https://$APP$DASH" "$(state_next "${R#* }")"
 
 echo "== A sign-in error is shown, not looped, and its button keeps /bi"
 R=$(loc "/bi/oauth-authorized/qd?code=x&state=x")
@@ -139,6 +157,10 @@ expect "/bi/login/ with the error: a page (200), not a redirect" 200 "$(cat "$D/
 expect "  the page's sign-in base URL" '/bi/login/' \
   "$(sed -n 's/.*var baseLoginUrl = "\([^"]*\)".*/\1/p' "$D/error.html")"
 expect "  the next visit goes straight to the provider again" "302 https://$APP/bi/login/qd" "$(loc /bi/login/)"
+get "/bi/oauth-authorized/qd?code=x&state=x" -o /dev/null
+get "$DASH" -o /dev/null
+expect "a refused callback, then the dashboard: the error page (200), not the provider" 200 \
+  "$(get "/bi/login/?next=$DASH" -o /dev/null -w '%{http_code}')"
 
 echo "== The shell's language (core decision 0094): en and es, the catalogue compiled"
 R=$(loc /bi/lang/es)
