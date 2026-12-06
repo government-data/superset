@@ -43,7 +43,14 @@ menu:
   # A file of this package, drawn by the core's menu (lucide, see
   # icon-LICENSE.txt).
   icon: icon.svg
-  requires: bi-superset:Author
+  # Whoever may sign in to it (its role claim's actions below): results
+  # viewers, authors, administrators, advisors and their supervisors.
+  requires:
+    - quality:ViewResults
+    - bi-superset:Author
+    - bi-superset:Administer
+    - quality:ViewOwnAdvisor
+    - quality:ViewOfficeAdvisors
   # It follows the shell's theme and language (core decision 0094): the
   # theme mode is read at start from Superset's key; the language is the
   # session's, set by /lang/<locale> (LANGUAGES in superset_config.py).
