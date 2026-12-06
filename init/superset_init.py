@@ -3,25 +3,60 @@ service starts (core decision 0089, point 6). Migrates Superset's metadata
 database, makes or updates the Trino connection from the sql-query
 provider's endpoint (QD_TRINO_URL), runs `superset init` (which makes the
 connection's permission), makes the module's roles and superset-init's own
-user. Every step can run twice. The shipped dashboards' import comes with
-step 9. Prints names only, never a secret.
+user, then imports the dashboards the module ships (shipped_assets.py).
+Every step can run twice. The connection keeps a fixed UUID, which the
+shipped dashboards and an entity's name; superset-config imports an
+entity's. Prints names only, never a secret.
 
     python superset_init.py
 """
 
 import os
 import subprocess
+import uuid
 from urllib.parse import urlsplit
+
+from shipped_assets import import_assets, retire
 
 # Role -> the Superset role it starts from. QD Guest gets no datasource
 # permission: a guest reaches a dataset only through a chart of the
-# dashboard its token names (decision 0089, V3).
-ROLES = {"QD Viewer": "Gamma", "QD Author": "Alpha", "QD Guest": "Gamma"}
+# dashboard its token names (decision 0089, V3). QD Advisor reads the
+# advisors' dashboard's datasets only, so it sees that dashboard and no
+# other, without SQL Lab, Explore or the connections (core decision 0098,
+# ruling 7: ADVISOR_DENIED).
+ROLES = {"QD Viewer": "Gamma", "QD Author": "Alpha", "QD Guest": "Gamma", "QD Advisor": "Gamma"}
+ADVISOR_ROLE = "QD Advisor"
+# The advisors' dashboard's datasets (tools/dashboards/advisors.py).
+ADVISOR_DATASETS = "qd_advisor_"
+# What Gamma has and an advisor does not: Explore (a chart opened apart, a
+# new one), the connections and datasets (lists, metadata), SQL Lab's
+# export and saved queries, exporting a chart or dashboard (its export
+# carries the connection), and making or changing charts, dashboards and
+# tags. What viewing the dashboard needs stays: the dashboard, its charts'
+# data, its filters' state, its permalinks, CSV of a chart, the person's
+# own profile. tools/verify/advisor-role.sh checks both sides.
+ADVISOR_DENIED = {
+    ("can_explore", "Superset"), ("can_explore_json", "Superset"), ("can_slice", "Superset"),
+    ("can_read", "Explore"), ("can_read", "ExploreFormDataRestApi"),
+    ("can_write", "ExploreFormDataRestApi"), ("can_read", "ExplorePermalinkRestApi"),
+    ("can_write", "ExplorePermalinkRestApi"),
+    ("can_read", "Database"), ("menu_access", "Databases"), ("menu_access", "Data"),
+    ("can_read", "Dataset"), ("menu_access", "Datasets"), ("can_get", "Datasource"),
+    ("can_external_metadata", "Datasource"), ("can_external_metadata_by_name", "Datasource"),
+    ("can_fetch_datasource_metadata", "Superset"),
+    ("can_export_streaming_csv", "SQLLab"), ("can_list", "SavedQuery"),
+    ("can_write", "Chart"), ("can_write", "Dashboard"), ("menu_access", "Charts"),
+    ("can_export", "Chart"), ("can_export", "Dashboard"), ("can_export_as_example", "Dashboard"),
+    ("can_tag", "Chart"), ("can_tag", "Dashboard"), ("can_write", "Tag"), ("can_bulk_create", "Tag"),
+}
 INIT_USER = "bi-superset-init"
 # The one data source: Trino's gold catalog, read-only (core decision 0089,
 # point 3). Each statement runs as the person (superset_config's mutator).
 DATABASE = "Quality results"
 CATALOG = "gold"
+# Its fixed UUID: the dashboards an entity ships name it (quality-sdk
+# decision 0024); superset-config points every dataset at it.
+DATABASE_UUID = "4cb5b7e6-1e14-53af-be23-5e3590f0bf3a"
 
 
 def trino_uri(url):
@@ -43,6 +78,7 @@ def trino_database(db, uri):
         found = Database(database_name=DATABASE)
         db.session.add(found)
     found.set_sqlalchemy_uri(uri)
+    found.uuid = uuid.UUID(DATABASE_UUID)
     found.expose_in_sqllab = True
     for flag in ("allow_dml", "allow_ctas", "allow_cvas", "allow_file_upload", "allow_run_async",
                  "impersonate_user"):
@@ -69,6 +105,23 @@ def roles(sm, database_perm):
         for pvm in add:
             if pvm and pvm not in r.permissions:
                 r.permissions.append(pvm)
+
+
+def advisor_role(db, sm):
+    """QD Advisor reads the advisors' dashboard's datasets and nothing
+    else: Gamma's permissions without ADVISOR_DENIED, plus those datasets.
+    Run after the import, which makes them."""
+    from superset.connectors.sqla.models import SqlaTable
+
+    role = sm.find_role(ADVISOR_ROLE)
+    role.permissions = [p for p in role.permissions
+                        if (p.permission.name, p.view_menu.name) not in ADVISOR_DENIED]
+    tables = db.session.query(SqlaTable).filter(SqlaTable.table_name.like(ADVISOR_DATASETS + "%")).all()
+    for table in tables:
+        pvm = sm.add_permission_view_menu("datasource_access", table.get_perm())
+        if pvm not in role.permissions:
+            role.permissions.append(pvm)
+    print("advisor datasets:", len(tables))
 
 
 def init_user(sm):
@@ -98,6 +151,10 @@ def main():
         init_user(sm)
         db.session.commit()
         print("roles:", ", ".join(sorted(r.name for r in sm.get_all_roles())))
+        import_assets(db, sm.find_user(username=INIT_USER), DATABASE_UUID)
+        retire(db)
+        advisor_role(db, sm)
+        db.session.commit()
 
 
 if __name__ == "__main__":

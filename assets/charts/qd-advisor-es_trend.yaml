@@ -1,0 +1,61 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "7efe1802-6440-586c-99a6-b635df4a0ef9",
+  "description": "El puntaje de cada corte hasta el elegido. El eje no empieza en cero.",
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "color_scheme": "supersetColors",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "markerEnabled": true,
+    "markerSize": 8,
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Puntaje",
+        "optionName": "metric_2a4278d1",
+        "sqlExpression": "100 * SUM(icd * clients) / NULLIF(SUM(CASE WHEN icd IS NOT NULL THEN clients END), 0)"
+      }
+    ],
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "seriesType": "line",
+    "show_legend": false,
+    "show_value": false,
+    "time_grain_sqla": "P1D",
+    "time_range": "No filter",
+    "tooltipTimeFormat": "%Y-%m-%d",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_line",
+    "x_axis": "for_cut",
+    "x_axis_sort_asc": true,
+    "x_axis_time_format": "%Y-%m-%d",
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      null,
+      null
+    ],
+    "y_axis_format": ".1f",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Puntaje en los últimos 12 cortes",
+  "uuid": "624b79b8-9e8e-5b01-b7cb-264f9bc138fd",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_line"
+}

@@ -1,0 +1,72 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "e544b4bf-dd16-55b4-aeed-7d9aed615cc6",
+  "description": "Los hallazgos abiertos de cada cola, en rojo los vencidos por su ANS. El ANS es el vigente al evaluar el corte: un cambio se ve al evaluar de nuevo.",
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_41689474",
+        "isExtra": false,
+        "sqlExpression": "open_rank <= 15"
+      }
+    ],
+    "annotation_layers": [],
+    "color_scheme": "supersetColors",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [
+      "part_label"
+    ],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Hallazgos",
+        "optionName": "metric_d2a3b01d",
+        "sqlExpression": "SUM(part_count)"
+      }
+    ],
+    "only_total": true,
+    "orientation": "horizontal",
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "show_legend": true,
+    "show_value": true,
+    "sort_series_ascending": true,
+    "sort_series_type": "name",
+    "stack": "Stack",
+    "time_range": "No filter",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_bar",
+    "xAxisLabelRotation": 0,
+    "x_axis": "group_label",
+    "x_axis_sort": "sum",
+    "x_axis_sort_asc": true,
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      0,
+      null
+    ],
+    "y_axis_format": ",d",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Colas de remediación (las 15 con más abiertos)",
+  "uuid": "689bb617-f71c-58aa-ad60-953b57513629",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_bar"
+}

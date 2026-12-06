@@ -1,0 +1,129 @@
+"""What the data quality dashboard applies to (core decision 0103: no
+orphan dashboards in BI), placed by tools/dashboards/quality.py:
+
+- the dataset and cut filters' source: only the cuts whose current run
+  evaluated rules (rows in gold's `v_rule_results`), so a dataset without
+  rules (a reference read by other datasets' rules) is not offered;
+- on each tab whose charts need something of the dataset, a small table
+  first that says, per chart of the tab, whether it applies to the chosen
+  dataset and cut or "No aplica: requiere …" with what it needs, from
+  gold's `v_dataset_charts` (chart, met, needs), which the evaluation
+  writes per dataset and cut.
+
+Superset has no per-chart conditional rendering: a chart the dataset does
+not meet has no rows and draws Superset's own empty state. A row standing
+in for the explanation cannot show in a tile or a line (no category to
+name), and in a bar chart it would read as a zero; so the tab says it once,
+above its charts, in a table every chart of the tab is named in. The
+filters and the people's row filter (core decision 0089) apply to it as to
+any chart: it reads a `SECURITY INVOKER` view keyed by dataset and cut.
+
+Spanish only. Read by generate.py and quality.py; the texts people read
+are the only Spanish here.
+"""
+
+import emails as m
+import entity as e
+import groups as g
+import quality as q
+import sfc as s
+
+V, D, B = q.V, q.D, q.B
+LANGS = q.LANGS
+
+COLUMNS = {"es": {"dataset": "Conjunto de datos", "cut": "Corte", "chart": "Gráfico (clave)",
+                  "met": "Aplica (sí o no)", "chart_label": "Gráfico", "state": "Estado",
+                  "position": "Orden"}}
+
+# What a chart needs, as people read it: a field role by its name in the
+# mapping (as the core's texts name them), or measures declared.
+NEEDS = {"es": {"measures": "medidas declaradas (measures)",
+                "domain_resolves": "una regla aprobada de dominio de correo (domain_resolves)"}}
+ROLE = {"es": "el rol "}
+AND = {"es": " y "}
+APPLIES = {"es": "Aplica"}
+NOT_APPLIES = {"es": "No aplica: requiere "}
+
+# Per tab, the catalog's charts it draws, in the order it draws them, and
+# the name people read for each.
+TABS = {
+    "dimensions": ("dimensions_by_field", "dimensions_by_cut"),
+    # The rules' tab: its e-mail section only (its other charts need nothing).
+    "rules": ("email_domains",),
+    "entity": ("icd_distribution", "band_transitions", "bands_by_segment", "update_recency"),
+    "sfc": ("sfc_view",),
+    "groups": ("groups_p_chart", "largest_groups", "groups_changed", "remediation_queues",
+               "outliers_by_group", "psi_by_decile"),
+}
+LABELS = {"es": {
+    "dimensions_by_field": "Dimensiones del corte y por campo",
+    "dimensions_by_cut": "Dimensiones en los últimos cortes",
+    "icd_distribution": e.TEXTS["es"]["icd"],
+    "band_transitions": e.TEXTS["es"]["moves"],
+    "bands_by_segment": e.TEXTS["es"]["segments"],
+    "update_recency": e.TEXTS["es"]["age"],
+    "sfc_view": s.TEXTS["es"]["matrix"],
+    "groups_p_chart": g.TEXTS["es"]["p_chart"],
+    "largest_groups": g.TEXTS["es"]["largest"],
+    "groups_changed": g.TEXTS["es"]["changed"],
+    "remediation_queues": g.TEXTS["es"]["queues"],
+    "outliers_by_group": g.TEXTS["es"]["outliers"],
+    "psi_by_decile": g.TEXTS["es"]["psi"],
+    "email_domains": m.TEXTS["es"]["table"].removesuffix(" (tabla)"),
+}}
+
+TEXTS = {"es": {
+    "applies": "Qué gráficos de esta pestaña aplican al conjunto",
+    "applies_note": ("Cada gráfico necesita algo del conjunto de datos (un rol en su mapeo, "
+                     "medidas declaradas o una regla aprobada de un patrón). Uno que no aplica "
+                     "aparece vacío: aquí se dice qué requiere."),
+    "applies_rules": "Si aplica la sección de correos al conjunto",
+}}
+
+
+def quoted(text):
+    return "'" + text.replace("'", "''") + "'"
+
+
+def applies_select(lang):
+    charts = [c for tab in TABS.values() for c in tab]
+    label = " ".join(f"WHEN '{c}' THEN {quoted(LABELS[lang][c])}" for c in charts)
+    order = " ".join(f"WHEN '{c}' THEN {n}" for n, c in enumerate(charts, 1))
+    needs = " ".join(f"WHEN '{k}' THEN {quoted(v)}" for k, v in NEEDS[lang].items())
+    need = f"CASE n {needs} ELSE {quoted(ROLE[lang])} || n END"
+    return (
+        "SELECT dataset, cut, chart, met,\n"
+        f"  CASE chart {label} ELSE chart END AS chart_label,\n"
+        f"  CASE WHEN met THEN {quoted(APPLIES[lang])}\n"
+        f"    ELSE {quoted(NOT_APPLIES[lang])} || "
+        f"array_join(transform(needs, n -> {need}), {quoted(AND[lang])}) END AS state,\n"
+        f"  CASE chart {order} END AS position\n"
+        "FROM quality_gold.v_dataset_charts")
+
+
+def datasets():
+    out = []
+    for lang in LANGS:
+        c = COLUMNS[lang]
+        out.append({"key": f"runs_{lang}", "name": f"qd_quality_runs_{lang}",
+                    "sql": "SELECT DISTINCT dataset, cut\nFROM quality_gold.v_rule_results",
+                    "dttm": None, "columns": [(k, ty, c[k]) for k, ty in q.KEYS]})
+        cols = q.KEYS + [("chart", V), ("met", "BOOLEAN"), ("chart_label", V), ("state", V),
+                         ("position", B)]
+        out.append({"key": f"applies_{lang}", "name": f"qd_quality_applies_{lang}",
+                    "sql": applies_select(lang), "dttm": None,
+                    "columns": [(k, ty, c[k]) for k, ty in cols]})
+    return out
+
+
+def charts(lang, tab):
+    """The applicability table of `tab`, first in it: one row per chart."""
+    t = TEXTS[lang]
+    inside = ", ".join(f"'{c}'" for c in TABS[tab])
+    params = {**q.table(["chart_label", "state"], [("position", True)], {}),
+              "adhoc_filters": [q.where(f"chart IN ({inside})")], "include_search": False,
+              "show_cell_bars": False}
+    return [{"tab": tab, "key": f"applies_{tab}", "title": t.get(f"applies_{tab}", t["applies"]),
+             "description": t["applies_note"], "dataset": f"applies_{lang}",
+             "row": "applies", "width": 12, "height": 14 + 6 * len(TABS[tab]),
+             "params": params}]

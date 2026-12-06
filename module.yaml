@@ -12,6 +12,9 @@ version: 0.2.0
 # agent 0.21.3; engine-trino 0.1.4 declares it), and superset-init makes
 # the Trino connection from it.
 requires:
+  # The core it runs against (sdk decision 0026: every module requires
+  # it; its /v1 API as of 1.4.0).
+  core: ">=1.4.0"
   capabilities:
     - name: sql-query
       version: 1
@@ -41,6 +44,27 @@ menu:
   # icon-LICENSE.txt).
   icon: icon.svg
   requires: bi-superset:Author
+  # It follows the shell's theme and language (core decision 0094): the
+  # theme mode is read at start from Superset's key; the language is the
+  # session's, set by /lang/<locale> (LANGUAGES in superset_config.py).
+  frame:
+    theme:
+      values: { light: default, dark: dark }
+      storage: { superset-theme-mode: "{theme}" }
+      reload: true
+    lang:
+      request:
+        method: GET
+        path: "lang/{lang}"
+      reload: true
+    # Its top bar carries the shell's avatar, right of the Settings menu;
+    # Superset's own theme and language items are hidden.
+    bar:
+      selector: "#main-menu"
+      hide:
+        - '#main-menu li:has([data-menu-id$="theme-sub-menu"])'
+        - "#main-menu li:has(.f16)"
+      room: 10
 
 oidc:
   people:
@@ -54,6 +78,10 @@ oidc:
         viewer: quality:ViewResults
         author: bi-superset:Author
         admin: bi-superset:Administer
+        # The advisors' dashboard only (core decision 0098).
+        advisor: quality:ViewOwnAdvisor
+        office_supervisor: quality:ViewOfficeAdvisors
+        supervisor: quality:ViewAllAdvisors
   # The module's own client: it exchanges a person's token for Trino, and
   # lists gold's tables when no person is behind a connection.
   machine:
@@ -75,7 +103,9 @@ data:
     - name: bi_superset
       create: true
       critical: true
-  # A cache only: rebuilt from Trino, never needed back.
+  # The cache, rebuilt from Trino, and the people's sessions (an
+  # append-only file, kept when the containers are made again): losing it
+  # only signs people in again, so it is never needed back.
   volumes:
     - name: valkey-data
       service: valkey
@@ -92,6 +122,15 @@ health:
     - service: superset
       command: [curl, -fsS, -o, /dev/null, "http://127.0.0.1:8088/bi/health"]
       timeout_secs: 10
+
+# The dashboards of an entity's configuration release (quality-sdk decision
+# 0024, point 14): the agent runs superset-config once per release with
+# the release's dashboards/ at path, read-only; it exports what it will
+# overwrite, then imports by UUID, every dataset on "Quality results".
+configuration:
+  consumes: dashboards
+  service: superset-config
+  path: /run/qd-configuration
 
 permissions:
   actions:

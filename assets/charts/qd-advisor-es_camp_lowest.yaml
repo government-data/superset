@@ -1,0 +1,70 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "72ea6be1-3970-5d52-8d0e-eaf9820be147",
+  "description": "El avance hacia la meta de cada asesor: el porcentaje cerrado o el puntaje.",
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "color_scheme": "qd_one_blue",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [],
+    "legendOrientation": "top",
+    "legendType": "plain",
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Avance",
+        "optionName": "metric_b117d3b9",
+        "sqlExpression": "CASE WHEN MAX(goal) = 'close_percent' THEN 100 * SUM(closed) / NULLIF(CAST(SUM(open_at_start) AS DOUBLE), 0) ELSE 100 * SUM(icd * clients) / NULLIF(SUM(CASE WHEN icd IS NOT NULL THEN clients END), 0) END"
+      }
+    ],
+    "only_total": true,
+    "order_desc": false,
+    "orientation": "horizontal",
+    "rich_tooltip": false,
+    "row_limit": 15,
+    "series_limit_metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Avance",
+      "optionName": "metric_b117d3b9",
+      "sqlExpression": "CASE WHEN MAX(goal) = 'close_percent' THEN 100 * SUM(closed) / NULLIF(CAST(SUM(open_at_start) AS DOUBLE), 0) ELSE 100 * SUM(icd * clients) / NULLIF(SUM(CASE WHEN icd IS NOT NULL THEN clients END), 0) END"
+    },
+    "show_legend": false,
+    "show_value": true,
+    "sort_series_ascending": true,
+    "sort_series_type": "name",
+    "stack": "Stack",
+    "time_range": "No filter",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_bar",
+    "xAxisLabelRotation": 0,
+    "x_axis": "advisor",
+    "x_axis_sort": "Avance",
+    "x_axis_sort_asc": false,
+    "x_axis_title": "",
+    "x_axis_title_margin": 15,
+    "y_axis_bounds": [
+      0,
+      null
+    ],
+    "y_axis_format": ".1f",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Asesores con menor avance (los 15 más bajos)",
+  "uuid": "e921af1e-0268-5505-89e9-4e6904350c7b",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_bar"
+}

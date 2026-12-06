@@ -1,0 +1,36 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "81df095d-50b1-52be-a431-ff1e163a2391",
+  "description": null,
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "currency_format": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "force_timestamp_formatting": false,
+    "header_font_size": 0.4,
+    "metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Clientes activos",
+      "optionName": "metric_6fe832ae",
+      "sqlExpression": "SUM(clients)"
+    },
+    "show_metric_name": false,
+    "subtitle": "",
+    "subtitle_font_size": 0.15,
+    "time_format": "smart_date",
+    "time_range": "No filter",
+    "viz_type": "big_number_total",
+    "y_axis_format": ",d"
+  },
+  "query_context": null,
+  "slice_name": "Clientes activos",
+  "uuid": "3960cb18-8ae5-5919-8943-e75ea77b2aff",
+  "version": "1.0.0",
+  "viz_type": "big_number_total"
+}

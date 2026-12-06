@@ -1,0 +1,56 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "9d608e10-643e-5d4f-8e5e-f27d7e2b4507",
+  "description": "Cuántos asesores tienen su puntaje en cada tramo de 5 puntos.",
+  "params": {
+    "adhoc_filters": [],
+    "annotation_layers": [],
+    "color_scheme": "qd_one_blue",
+    "comparison_type": "values",
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "forecastEnabled": false,
+    "groupby": [],
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Asesores",
+        "optionName": "metric_287ea78a",
+        "sqlExpression": "COUNT(*)"
+      }
+    ],
+    "orientation": "vertical",
+    "rich_tooltip": true,
+    "row_limit": 10000,
+    "show_legend": false,
+    "show_value": true,
+    "time_range": "No filter",
+    "truncateXAxis": true,
+    "truncateYAxis": true,
+    "viz_type": "echarts_timeseries_bar",
+    "xAxisLabelRotation": 0,
+    "x_axis": "score_from",
+    "x_axis_sort": "score_from",
+    "x_axis_sort_asc": true,
+    "x_axis_title": "Puntaje desde",
+    "x_axis_title_margin": 30,
+    "y_axis_bounds": [
+      0,
+      null
+    ],
+    "y_axis_format": ",d",
+    "y_axis_title": "",
+    "y_axis_title_margin": 15,
+    "y_axis_title_position": "Left",
+    "zoomable": false
+  },
+  "query_context": null,
+  "slice_name": "Distribución de los puntajes",
+  "uuid": "31626c7a-a03c-5bf5-a6ec-6ffa8f080fe5",
+  "version": "1.0.0",
+  "viz_type": "echarts_timeseries_bar"
+}

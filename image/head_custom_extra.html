@@ -1,0 +1,20 @@
+{#
+  The bi-superset module's head_custom_extra.html, Superset's hook for a
+  deployment's own markup in every page's <head> (image/Dockerfile copies
+  it over the upstream one, which holds only comments).
+
+  No brand logo in Superset's top bar: under SUPERSET_APP_ROOT (/bi)
+  Superset 6.1 asks for its logo at /static/... without the root, which is
+  not Superset's, so the image was broken. Its menu draws the brand as the
+  first item of the bar's first column in every layout, either a link with
+  the logo (a theme's brandLogoUrl) or a.navbar-brand (APP_ICON), with no
+  setting to leave it out: both are hidden. An inline style, allowed by the
+  Content-Security-Policy's style-src (superset_config.py).
+#}
+<style>
+  #main-menu a.navbar-brand,
+  #main-menu a:has(img),
+  #main-menu div:has(> a img):not(:has(ul, li)) {
+    display: none !important;
+  }
+</style>

@@ -7,6 +7,30 @@ them. Installed and updated by `quality-sdk` (`qd module add bi-superset`).
 Work in progress: the image, its configuration, the services and the
 manifest come in the next changes.
 
+## Shipped dashboards
+
+`assets/` holds the dashboards every installation gets, in Superset's
+assets export format (unpacked, sorted keys, a fixed timestamp, fixed
+UUIDs, no connection: every dataset names "Quality results" by its UUID).
+They are written from one definition by `python3 tools/dashboards/generate.py`
+(`--check` in `tools/check.sh`) and imported by `superset-init` at install
+and every update, with overwrite, matched by UUID.
+
+So far: the quality dimensions, `qd-dimensions-es` ("Dimensiones de
+calidad") and `qd-dimensions-en` ("Quality dimensions"), over gold's
+`v_chart_dimensions_by_field` and `v_chart_dimensions_by_cut`: a heatmap
+field x dimension with the counts beneath, and the last twelve cuts per
+dimension; completeness, a share missing, on its own panels with its
+colours reversed and "lower is better"; filters by dataset and cut.
+
+Also `qd-advisor-es` ("Calidad por asesor", core decision 0098), over
+gold's `v_chart_advisor_score`, `v_chart_advisor_fields`,
+`v_chart_advisor_timeline` and `v_advisor_office`
+(`tools/dashboards/advisors.py`): one dashboard for every advisor, in the
+tabs Mi calidad, Qué corregir, Correcciones and Asesores (the
+supervisors' ranking), with a cut filter and optional office and advisor
+filters over every chart.
+
 ## Verification
 
 Scripts in `tools/verify/` check external behaviour against the pinned

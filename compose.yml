@@ -11,7 +11,8 @@
 # mirrored into this module's ECR repository. Nothing is pulled from Docker
 # Hub.
 #
-# Three services (core decision 0089, point 6; no Celery, its Open 5):
+# Three services (core decision 0089, point 6; no Celery, its Open 5), and
+# superset-config, run by the agent alone (below):
 #
 # - `superset-init`, one shot: migrates the metadata database, the Trino
 #   connection, `superset init`, the module's roles and superset-init's own
@@ -19,8 +20,10 @@
 # - `superset`, the web service under /bi, reached by Traefik on the edge
 #   network as bi-superset-superset (module.yaml's route), and the core's
 #   PostgreSQL on the database network.
-# - `valkey`, Superset's cache and rate limits only, on the module's own
-#   network; never used for events.
+# - `valkey`, Superset's cache, rate limits and server-side sessions, on
+#   the module's own network; never used for events. It writes an
+#   append-only file to its volume, so the sessions survive the container
+#   being made again (a reload or an update) and nobody signs in again.
 #
 # Secrets are the files the agent writes in QD_SECRETS_DIR (quality-sdk
 # decision 0009), owned by uid 1000 with mode 0400: the three services run
@@ -122,6 +125,18 @@ services:
       retries: 20
       start_period: 60s
 
+  # An entity's configuration release's dashboards (quality-sdk decision
+  # 0024): never started by `up` (its profile); the agent runs it once per
+  # release with `docker compose run --rm superset-config`, mounting the
+  # release's dashboards/ read-only and a backup folder beside it
+  # (module.yaml's configuration).
+  superset-config:
+    <<: *superset
+    entrypoint: ["/app/.venv/bin/python", "/app/qd/superset_config_import.py"]
+    restart: "no"
+    profiles: [configuration]
+    networks: [db, cache]
+
   valkey:
     image: ${IMAGE_VALKEY:?set IMAGE_VALKEY to the Valkey image by digest}
     user: "1000:1000"
@@ -129,7 +144,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     secrets: [valkey-password]
-    entrypoint: ["sh", "-c", 'exec valkey-server --requirepass "$$(cat /run/secrets/valkey-password)" --dir /data --save "" --appendonly no']
+    entrypoint: ["sh", "-c", 'exec valkey-server --requirepass "$$(cat /run/secrets/valkey-password)" --dir /data --save "" --appendonly yes --appendfsync everysec']
     restart: unless-stopped
     networks: [cache]
     volumes:

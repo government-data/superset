@@ -1,0 +1,68 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "2bedc941-545f-55ed-b372-d9b9cafff559",
+  "description": "El valor de cada celda sobre los registros activos: verde cumple (≥ 90 %), rojo no cumple. Vacía donde el campo no se mide en esa dimensión: no es una celda. En completitud, la proporción de llenos. Una celda sin registros activos no tiene valor: no cumple y se ve en 0 %.",
+  "params": {
+    "adhoc_filters": [],
+    "aggregateFunction": "Maximum",
+    "allow_render_html": false,
+    "annotation_layers": [],
+    "colOrder": "key_a_to_z",
+    "colSubTotals": false,
+    "colTotals": false,
+    "combineMetric": false,
+    "conditional_formatting": [
+      {
+        "colorScheme": "#f4a6a0",
+        "column": "Valor",
+        "operator": "<",
+        "targetValue": 0.9,
+        "useGradient": false
+      },
+      {
+        "colorScheme": "#b5dfa0",
+        "column": "Valor",
+        "operator": "≥",
+        "targetValue": 0.9,
+        "useGradient": false
+      }
+    ],
+    "currency_format": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "date_format": "smart_date",
+    "extra_form_data": {},
+    "groupbyColumns": [
+      "dimension_label"
+    ],
+    "groupbyRows": [
+      "field"
+    ],
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "hasCustomLabel": true,
+        "label": "Valor",
+        "optionName": "metric_79d9fdb1",
+        "sqlExpression": "MAX(shown)"
+      }
+    ],
+    "metricsLayout": "COLUMNS",
+    "rowOrder": "key_a_to_z",
+    "rowSubTotals": false,
+    "rowTotals": false,
+    "row_limit": 10000,
+    "series_limit": 0,
+    "time_range": "No filter",
+    "transposePivot": false,
+    "valueFormat": ".2%",
+    "viz_type": "pivot_table_v2"
+  },
+  "query_context": null,
+  "slice_name": "Celdas del indicador SFC: campo por dimensión",
+  "uuid": "f9cb02a5-ddab-5430-a7c9-4cfdba47f5b3",
+  "version": "1.0.0",
+  "viz_type": "pivot_table_v2"
+}

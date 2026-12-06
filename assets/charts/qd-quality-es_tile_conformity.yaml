@@ -1,0 +1,44 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "f76051a8-a7ac-5f3a-ba85-cb6c45b9bd17",
+  "description": "Todos los fallos del corte sobre todas las aplicaciones de sus reglas.",
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_e033f709",
+        "isExtra": false,
+        "sqlExpression": "for_cut = cut"
+      }
+    ],
+    "annotation_layers": [],
+    "currency_format": {},
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "force_timestamp_formatting": false,
+    "header_font_size": 0.4,
+    "metric": {
+      "expressionType": "SQL",
+      "hasCustomLabel": true,
+      "label": "Conformidad",
+      "optionName": "metric_7bcaef6e",
+      "sqlExpression": "MAX(conformity)"
+    },
+    "show_metric_name": false,
+    "subtitle": "",
+    "subtitle_font_size": 0.15,
+    "time_format": "smart_date",
+    "time_range": "No filter",
+    "viz_type": "big_number_total",
+    "y_axis_format": ".1%"
+  },
+  "query_context": null,
+  "slice_name": "Conformidad del corte",
+  "uuid": "a0de5fd3-eec0-5675-9beb-28aa63ca71de",
+  "version": "1.0.0",
+  "viz_type": "big_number_total"
+}

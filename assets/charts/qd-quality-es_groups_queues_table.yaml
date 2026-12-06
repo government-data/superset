@@ -1,0 +1,56 @@
+{
+  "cache_timeout": null,
+  "certification_details": null,
+  "certified_by": null,
+  "dataset_uuid": "e544b4bf-dd16-55b4-aeed-7d9aed615cc6",
+  "description": null,
+  "params": {
+    "adhoc_filters": [
+      {
+        "clause": "WHERE",
+        "expressionType": "SQL",
+        "filterOptionName": "filter_d8dcac9b",
+        "isExtra": false,
+        "sqlExpression": "part_label = 'Vencidos'"
+      }
+    ],
+    "all_columns": [
+      "group_label",
+      "open",
+      "overdue",
+      "resolved",
+      "oldest_days",
+      "sla_days",
+      "priority"
+    ],
+    "annotation_layers": [],
+    "column_config": {
+      "priority": {
+        "d3NumberFormat": ".4f"
+      }
+    },
+    "dashboards": [],
+    "datasource": "0__table",
+    "extra_form_data": {},
+    "groupby": [],
+    "include_search": true,
+    "metrics": [],
+    "order_by_cols": [
+      "[\"open_rank\", true]"
+    ],
+    "percent_metrics": [],
+    "query_mode": "raw",
+    "row_limit": 10000,
+    "server_page_length": 20,
+    "server_pagination": false,
+    "show_cell_bars": true,
+    "table_timestamp_format": "%Y-%m-%d",
+    "time_range": "No filter",
+    "viz_type": "table"
+  },
+  "query_context": null,
+  "slice_name": "Colas de remediación (tabla)",
+  "uuid": "72503d28-9bcb-570c-b71f-a24588982467",
+  "version": "1.0.0",
+  "viz_type": "table"
+}
