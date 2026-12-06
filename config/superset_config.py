@@ -10,6 +10,7 @@ token or a secret.
 """
 
 import hashlib
+import logging
 import os
 import re
 import threading
@@ -160,6 +161,9 @@ class QdSecurityManager(SupersetSecurityManager):
 
     def oauth_user_info(self, provider, response=None):
         claims = (response or {}).get("userinfo") or {}
+        # The person's access token, for the Trino check of what they may
+        # read (auth_user_oauth), before the session holds it.
+        g.qd_login_subject = (response or {}).get("access_token")
         roles = claims.get(ROLE_CLAIM) or []
         # Flask-AppBuilder would register a person with no mapped role as a
         # user with no role: no username refuses the sign-in instead.
@@ -170,7 +174,35 @@ class QdSecurityManager(SupersetSecurityManager):
 
     def auth_user_oauth(self, userinfo):
         self._release_stale_email(userinfo.get("username"), userinfo.get("email"))
-        return super().auth_user_oauth(userinfo)
+        user = super().auth_user_oauth(userinfo)
+        if user is not None:
+            self._grant_readable_datasets(user)
+        return user
+
+    def _grant_readable_datasets(self, user):
+        """A viewer reads the datasets Trino lets them read, and only those:
+        each dataset's query is validated as the person (EXPLAIN (TYPE
+        VALIDATE) checks access without running it), and their own role
+        `QD Reads <account id>` gets `datasource_access` on those that pass.
+        So the dashboards, charts and datasets they are shown are the ones
+        whose data they may see (Trino goes on filtering rows and refusing
+        columns). Admins and authors keep every dataset; advisors keep
+        theirs. Checked at sign-in and kept READS_CACHE_SECONDS per person
+        (a module token lasts 15 minutes and each new one is a sign-in: a
+        permission withdrawn hides its dashboards within that time; Trino
+        refuses its data at once). If Trino cannot be asked, the role is
+        left empty: nothing shown is better than everything."""
+        names = {r.name for r in user.roles}
+        if "Admin" in names or "QD Author" in names or "QD Viewer" not in names:
+            return
+        role_name = f"QD Reads {user.username}"
+        role = self.find_role(role_name) or self.add_role(role_name)
+        readable = _cached_readable(user.username)
+        perms = [self.add_permission_view_menu("datasource_access", t.get_perm()) for t in readable]
+        role.permissions = [p for p in perms if p is not None]
+        if role not in user.roles:
+            user.roles.append(role)
+        self.session.commit()
 
     def _release_stale_email(self, account, email):
         """Frees an e-mail a new account needs from the Superset user of
@@ -343,11 +375,120 @@ def _trino_token(subject):
     return tok[0]
 
 
+def _readable_datasets():
+    """The datasets of the Trino connection that the person signing in may
+    read, as Trino decides it for their token (g.qd_login_subject): every
+    table the datasets read is validated once as them (`SELECT *`, so a
+    table with a column they may not read counts as refused), several at
+    once on connections of their own, and a dataset is theirs when Trino
+    lets them read all of its tables."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    import jwt
+    import trino
+    from sqlalchemy.engine.url import make_url
+    from superset import db
+    from superset.connectors.sqla.models import SqlaTable
+    from superset.models.core import Database
+    from trino.auth import JWTAuthentication
+
+    database = db.session.query(Database).filter_by(database_name=READS_DATABASE).one_or_none()
+    if database is None:
+        return []
+    tables = db.session.query(SqlaTable).filter_by(database_id=database.id).all()
+    url = make_url(database.sqlalchemy_uri_decrypted)
+    token = _trino_token(g.qd_login_subject)
+    user = jwt.decode(token, options={"verify_signature": False})["sub"]
+
+    def connect(schema):
+        http = requests.Session()
+        http.verify = E("QD_TRINO_CA_FILE") or required("QD_DB_CA_FILE")
+        if E("QD_MACHINE_CERT_FILE"):
+            http.cert = (E("QD_MACHINE_CERT_FILE"), required("QD_MACHINE_KEY_FILE"))
+        return trino.dbapi.connect(host=url.host, port=url.port or 443, user=user, http_scheme="https",
+                                   auth=JWTAuthentication(token), http_session=http,
+                                   catalog=(url.database or "").split("/")[0] or None, schema=schema)
+
+    def read_tables(table):
+        """The tables a dataset reads, as (schema, table); None when its
+        query does not parse (then it is not granted)."""
+        import sqlglot
+        from sqlglot import exp
+
+        if not (table.sql or "").strip():
+            return {(table.schema, table.table_name)}
+        try:
+            tree = sqlglot.parse_one(table.sql, read="trino")
+        except Exception:  # noqa: BLE001
+            return None
+        ctes = {c.alias_or_name for c in tree.find_all(exp.CTE)}
+        return {(t.db or table.schema, t.name) for t in tree.find_all(exp.Table)
+                if not (not t.db and t.name in ctes)}
+
+    def selectable(pair):
+        schema, name = pair
+        conn = connect(schema)
+        try:
+            cursor = conn.cursor()
+            cursor.execute(f'EXPLAIN (TYPE VALIDATE) SELECT * FROM "{schema}"."{name}"')
+            cursor.fetchall()
+            return True
+        except Exception:  # noqa: BLE001  Trino refused it (access denied), or no such table
+            return False
+        finally:
+            conn.close()
+
+    started = time.time()
+    reads = {t.id: read_tables(t) for t in tables}
+    distinct = sorted({pair for r in reads.values() if r for pair in r}, key=str)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        allowed = {pair for pair, ok in zip(distinct, pool.map(selectable, distinct)) if ok}
+    logging.getLogger(__name__).info(
+        "readable datasets: %d of %d tables in %.1fs", len(allowed), len(distinct), time.time() - started)
+    return [t for t in tables if reads[t.id] and reads[t.id] <= allowed]
+
+
+# The Trino connection superset-init makes (init/superset_init.py's DATABASE).
+READS_DATABASE = "Quality results"
+READS_CACHE_SECONDS = 600
+
+
+def _cached_readable(account):
+    """_readable_datasets, remembered per account for READS_CACHE_SECONDS in
+    Valkey (dataset ids only)."""
+    import json
+
+    from superset import db
+    from superset.connectors.sqla.models import SqlaTable
+
+    key = f"qd_reads:{account}"
+    try:
+        hit = SESSION_REDIS.get(key)
+    except Exception:  # noqa: BLE001
+        hit = None
+    if hit is not None:
+        ids = json.loads(hit)
+        return db.session.query(SqlaTable).filter(SqlaTable.id.in_(ids)).all() if ids else []
+    try:
+        readable = _readable_datasets()
+    except Exception as e:  # noqa: BLE001
+        logging.getLogger(__name__).warning("readable datasets not checked: %s", e)
+        return []
+    try:
+        SESSION_REDIS.setex(key, READS_CACHE_SECONDS, json.dumps([t.id for t in readable]))
+    except Exception:  # noqa: BLE001
+        pass
+    return readable
+
+
 def _subject():
     """The subject token of this connection: the guest token, the session's,
     or the person's remembered by account id; None for no person."""
     if not has_request_context():
         return None
+    login = getattr(g, "qd_login_subject", None)
+    if login:
+        return login
     user = getattr(g, "user", None)
     if getattr(user, "is_guest_user", False):
         return request.headers.get("X-GuestToken") or request.form.get("guest_token")

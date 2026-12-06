@@ -98,10 +98,12 @@ def roles(sm, database_perm):
     every = sm.find_permission_view_menu("all_datasource_access", "all_datasource_access")
     # Authors query the connection in SQL Lab; viewers read through datasets.
     connection = sm.find_permission_view_menu("database_access", database_perm)
+    # A viewer's datasets are their own role's, checked against Trino at each
+    # sign-in (superset_config.py, _grant_readable_datasets): not every one.
     for role in ("QD Viewer", "QD Author"):
         r = sm.find_role(role)
         author = role == "QD Author"
-        add = [every] + ([connection] + list(sm.find_role("sql_lab").permissions) if author else [])
+        add = [every, connection] + list(sm.find_role("sql_lab").permissions) if author else []
         for pvm in add:
             if pvm and pvm not in r.permissions:
                 r.permissions.append(pvm)
