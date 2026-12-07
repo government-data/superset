@@ -105,8 +105,12 @@ services:
 
   superset:
     <<: *superset
+    # Keep-alive past the core's Traefik idle connections (90 s): with
+    # gunicorn's 2 s, Traefik sent on a connection gunicorn had just closed
+    # and answered 502 at once.
     entrypoint: ["/app/.venv/bin/gunicorn", "--workers", "2", "--threads", "8", "--worker-class", "gthread",
-                 "--bind", "0.0.0.0:8088", "--timeout", "120", "superset.app:create_app()"]
+                 "--bind", "0.0.0.0:8088", "--timeout", "120", "--keep-alive", "120",
+                 "superset.app:create_app()"]
     restart: unless-stopped
     networks:
       edge:
