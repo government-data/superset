@@ -28,6 +28,9 @@ RUN --mount=type=bind,source=image/po2json.py,target=/tmp/po2json.py \
 # No brand logo in Superset's top bar (image/head_custom_extra.html):
 # Superset's hook for a deployment's markup in every page's head.
 COPY --chown=root:root --chmod=0444 image/head_custom_extra.html /app/superset/templates/head_custom_extra.html
+# Superset's page registers /static/service-worker.js, absent upstream:
+# one that does nothing (image/service-worker.js), no 404 on every page.
+COPY --chown=root:root --chmod=0444 image/service-worker.js /app/superset/static/service-worker.js
 # Superset reads /app/pythonpath/superset_config.py (its PYTHONPATH).
 COPY --chown=root:root --chmod=0444 config/superset_config.py /app/pythonpath/superset_config.py
 # The folder first: COPY --chmod would give it the file's 0444.
