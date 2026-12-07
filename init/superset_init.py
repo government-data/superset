@@ -20,12 +20,15 @@ from shipped_assets import import_assets, retire
 
 # Role -> the Superset role it starts from. QD Guest gets no datasource
 # permission: a guest reaches a dataset only through a chart of the
-# dashboard its token names (decision 0089, V3). QD Advisor reads the
+# dashboard its token names (decision 0089, V3). The advisors' roles read the
 # advisors' dashboard's datasets only, so it sees that dashboard and no
 # other, without SQL Lab, Explore or the connections (core decision 0098,
 # ruling 7: ADVISOR_DENIED).
-ROLES = {"QD Viewer": "Gamma", "QD Author": "Alpha", "QD Guest": "Gamma", "QD Advisor": "Gamma"}
-ADVISOR_ROLE = "QD Advisor"
+# An office's supervisor and a supervisor have the advisor's permissions in
+# roles of their own: the page tells them apart (head_custom_extra.html).
+ADVISOR_ROLES = ("QD Advisor", "QD Office Supervisor", "QD Supervisor")
+ROLES = {"QD Viewer": "Gamma", "QD Author": "Alpha", "QD Guest": "Gamma",
+         **{role: "Gamma" for role in ADVISOR_ROLES}}
 # The advisors' dashboard's datasets (tools/dashboards/advisors.py).
 ADVISOR_DATASETS = "qd_advisor_"
 # What Gamma has and an advisor does not: Explore (a chart opened apart, a
@@ -110,19 +113,20 @@ def roles(sm, database_perm):
 
 
 def advisor_role(db, sm):
-    """QD Advisor reads the advisors' dashboard's datasets and nothing
-    else: Gamma's permissions without ADVISOR_DENIED, plus those datasets.
-    Run after the import, which makes them."""
+    """The advisors' roles read the advisors' dashboard's datasets and
+    nothing else: Gamma's permissions without ADVISOR_DENIED, plus those
+    datasets. Run after the import, which makes them."""
     from superset.connectors.sqla.models import SqlaTable
 
-    role = sm.find_role(ADVISOR_ROLE)
-    role.permissions = [p for p in role.permissions
-                        if (p.permission.name, p.view_menu.name) not in ADVISOR_DENIED]
     tables = db.session.query(SqlaTable).filter(SqlaTable.table_name.like(ADVISOR_DATASETS + "%")).all()
-    for table in tables:
-        pvm = sm.add_permission_view_menu("datasource_access", table.get_perm())
-        if pvm not in role.permissions:
-            role.permissions.append(pvm)
+    for name in ADVISOR_ROLES:
+        role = sm.find_role(name)
+        role.permissions = [p for p in role.permissions
+                            if (p.permission.name, p.view_menu.name) not in ADVISOR_DENIED]
+        for table in tables:
+            pvm = sm.add_permission_view_menu("datasource_access", table.get_perm())
+            if pvm not in role.permissions:
+                role.permissions.append(pvm)
     print("advisor datasets:", len(tables))
 
 
