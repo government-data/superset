@@ -39,7 +39,9 @@
 {#
   The advisors' dashboard's filters a role has a single value in are not
   shown: an advisor reads one office and one advisor (Trino's row filter),
-  an office's supervisor one office. Whoever has a wider role (admin,
+  an office's supervisor one office. An advisor others delegated codes to
+  (role QD Advisor Delegate, given at sign-in) reads several advisors: the
+  Asesor filter stays. Whoever has a wider role (admin,
   author, viewer, supervisor) sees them all. Each filter is its own form in
   the filter bar, named by its control's NATIVE_FILTER-<key>.
 #}
@@ -50,7 +52,8 @@
   {% if not wide and ("QD Advisor" in names or "QD Office Supervisor" in names) %}
     {% set hidden = hidden + ["office"] %}
   {% endif %}
-  {% if not wide and "QD Advisor" in names and "QD Office Supervisor" not in names %}
+  {% if not wide and "QD Advisor" in names and "QD Office Supervisor" not in names
+        and "QD Advisor Delegate" not in names %}
     {% set hidden = hidden + ["advisor"] %}
   {% endif %}
   {% if hidden %}
