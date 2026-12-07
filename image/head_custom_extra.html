@@ -36,3 +36,29 @@
     window.location.replace(frame + path.slice(root.length) + window.location.search + window.location.hash);
   })();
 </script>
+{#
+  The advisors' dashboard's filters a role has a single value in are not
+  shown: an advisor reads one office and one advisor (Trino's row filter),
+  an office's supervisor one office. Whoever has a wider role (admin,
+  author, viewer, supervisor) sees them all. Each filter is its own form in
+  the filter bar, named by its control's NATIVE_FILTER-<key>.
+#}
+{% if current_user and current_user.is_authenticated %}
+  {% set names = current_user.roles | map(attribute="name") | list %}
+  {% set wide = names | select("in", ["Admin", "QD Author", "QD Viewer", "QD Supervisor"]) | list %}
+  {% set hidden = [] %}
+  {% if not wide and ("QD Advisor" in names or "QD Office Supervisor" in names) %}
+    {% set hidden = hidden + ["office"] %}
+  {% endif %}
+  {% if not wide and "QD Advisor" in names and "QD Office Supervisor" not in names %}
+    {% set hidden = hidden + ["advisor"] %}
+  {% endif %}
+  {% if hidden %}
+<style>
+  {% for key in hidden %}
+  [data-test="filter-bar"] div:has(> form [data-test="NATIVE_FILTER-{{ key }}"]){{ "," if not loop.last }}
+  {% endfor %}
+  { display: none !important; }
+</style>
+  {% endif %}
+{% endif %}

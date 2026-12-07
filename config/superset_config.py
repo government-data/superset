@@ -126,10 +126,12 @@ AUTH_USER_REGISTRATION = True
 AUTH_USER_REGISTRATION_ROLE = None
 AUTH_ROLES_SYNC_AT_LOGIN = True
 # The advisors' roles (core decision 0098) read the advisors' dashboard only;
-# Trino's row filter keeps each to the advisors they may read.
+# Trino's row filter keeps each to the advisors they may read. One Superset
+# role each, the same permissions (superset_init.py, ADVISOR_ROLES): the
+# page hides the filters a role has one value in (head_custom_extra.html).
 AUTH_ROLES_MAPPING = {"viewer": ["QD Viewer"], "author": ["QD Author"], "admin": ["Admin"],
-                      "advisor": ["QD Advisor"], "office_supervisor": ["QD Advisor"],
-                      "supervisor": ["QD Advisor"]}
+                      "advisor": ["QD Advisor"], "office_supervisor": ["QD Office Supervisor"],
+                      "supervisor": ["QD Supervisor"]}
 ROLE_CLAIM = "bi_roles"
 OAUTH_PROVIDERS = [{
     "name": "qd", "icon": "fa-key", "token_key": "access_token",
