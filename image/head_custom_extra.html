@@ -18,3 +18,21 @@
     display: none !important;
   }
 </style>
+{#
+  Superset lives in the core's frame (/apps/bi-superset/…), whose top bar
+  carries the apps' menu and the sign-out. Opened on its own (a campaign
+  e-mail's link, a bookmark, an old tab), it had neither: so a page shown
+  outside a frame goes there, at the same place, as quality's does. Not
+  the sign-in's own steps (login, oauth-authorized, logout), which run at
+  the top before the frame, nor the API. The script carries Talisman's
+  nonce (script-src, superset_config.py).
+#}
+<script nonce="{{ csp_nonce() }}">
+  (function () {
+    var root = "/bi/", frame = "/apps/bi-superset/";
+    var path = window.location.pathname;
+    if (window.top !== window.self || path.indexOf(root) !== 0) return;
+    if (/^\/bi\/(login|logout|oauth-authorized|api|static)(\/|$)/.test(path)) return;
+    window.location.replace(frame + path.slice(root.length) + window.location.search + window.location.hash);
+  })();
+</script>
