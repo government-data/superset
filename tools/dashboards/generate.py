@@ -67,7 +67,10 @@ def dataset_file(ds):
         "metrics": [{"metric_name": "count", "verbose_name": "COUNT(*)", "metric_type": "count",
                      "expression": "COUNT(*)", "description": None, "d3format": None,
                      "currency": None, "extra": {"warning_markdown": None},
-                     "warning_text": None}],
+                     "warning_text": None}]
+        + [{"metric_type": None, "description": None, "d3format": None, "currency": None,
+            "extra": {"warning_markdown": None}, "warning_text": None, **m}
+           for m in ds.get("metrics", [])],
         "columns": [{"column_name": name, "verbose_name": label, "is_dttm": name == ds.get("dttm"),
                      "is_active": True, "type": ty, "advanced_data_type": None, "groupby": True,
                      "filterable": True, "expression": None, "description": None,
@@ -119,7 +122,7 @@ def position(title, charts, tabs=None):
     return pos
 
 
-def native_filter(key, name, column, dataset_uuid, parent=None, required=True):
+def native_filter(key, name, column, dataset_uuid, parent=None, required=True, sort_metric=None):
     """A required single choice that starts on its first value (the newest
     cut: values sorted descending), over the whole dashboard; not
     `required`, an optional single choice that starts empty. `requiredFirst`
@@ -127,12 +130,17 @@ def native_filter(key, name, column, dataset_uuid, parent=None, required=True):
     charts load: without it the charts load unfiltered (every dataset and
     cut together) until a person presses Apply. No
     `chartsInScope`: it holds chart ids, which the importer does not
-    remap; superset-init writes it after the import (init/shipped_assets.py)."""
+    remap; superset-init writes it after the import (init/shipped_assets.py).
+    `sort_metric`: the values listed by that metric of the dataset, the
+    highest first, so the first value is the highest's."""
     return {"id": f"NATIVE_FILTER-{key}", "name": name, "filterType": "filter_select",
             "type": "NATIVE_FILTER", "targets": [{"datasetUuid": dataset_uuid, "column": {"name": column}}],
             "controlValues": {"enableEmptyFilter": required, "defaultToFirstItem": required,
                               "multiSelect": False, "searchAllOptions": False,
-                              "inverseSelection": False, "sortAscending": column != "cut"},
+                              "inverseSelection": False,
+                              "sortAscending": column != "cut" and not sort_metric,
+                              **({"sortMetric": sort_metric} if sort_metric else {})},
+            **({"sortMetric": sort_metric} if sort_metric else {}),
             "defaultDataMask": {"extraFormData": {}, "filterState": {}, "ownState": {}},
             "cascadeParentIds": [f"NATIVE_FILTER-{parent}"] if parent else [],
             "scope": {"rootPath": ["ROOT_ID"], "excluded": []}, "description": "",
@@ -147,7 +155,8 @@ def dashboard_file(board, charts, datasets):
                    for k, name, col, ds, required, parent in board["filters"]]
     else:
         by_field = datasets[board["filter_dataset"]]["uuid"]
-        filters = [native_filter("dataset", t["filter_dataset"], "dataset", by_field),
+        filters = [native_filter("dataset", t["filter_dataset"], "dataset", by_field,
+                                 sort_metric=board.get("filter_sort_metric")),
                    native_filter("cut", t["filter_cut"], "cut", by_field, parent="dataset")]
     return {"dashboard_title": t["title"], "description": None, "css": "", "slug": board["slug"],
             "certified_by": None, "certification_details": None, "published": True,

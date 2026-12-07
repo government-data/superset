@@ -43,7 +43,8 @@
           "inverseSelection": false,
           "multiSelect": false,
           "searchAllOptions": false,
-          "sortAscending": true
+          "sortAscending": false,
+          "sortMetric": "opens_first"
         },
         "defaultDataMask": {
           "extraFormData": {},
@@ -61,6 +62,7 @@
             "ROOT_ID"
           ]
         },
+        "sortMetric": "opens_first",
         "targets": [
           {
             "column": {
