@@ -95,6 +95,30 @@ LANGUAGES = {
     "es": {"flag": "es", "name": "Spanish"},
 }
 
+# --- Page assets under /bi -------------------------------------------------------
+# Superset 6.1 prefixes an APP_ICON that starts with /static/ with the app
+# root, and its menu prefixes it again (/bi/bi/static/..., a 404 on every
+# page). Without the leading slash only the menu prefixes it. The logo stays
+# hidden (image/head_custom_extra.html); its name keeps "superset-logo-horiz",
+# which Superset reads to leave out its watermark.
+APP_ICON = "static/assets/images/superset-logo-horiz.png"
+
+# The first paint's spinner: with no theme spinner Superset reads its default
+# SVG from the frontend's sources, absent from the image, and warns on every
+# page. An SVG of its own, drawn inline (no script: the CSP allows it).
+_SPINNER = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" width="48" height="48">'
+    '<circle cx="25" cy="25" r="20" fill="none" stroke="#2893B3" stroke-width="4" '
+    'stroke-linecap="round" stroke-dasharray="90 150">'
+    '<animateTransform attributeName="transform" type="rotate" from="0 25 25" '
+    'to="360 25 25" dur="1s" repeatCount="indefinite"/></circle></svg>'
+)
+from superset.config import THEME_DARK, THEME_DEFAULT  # noqa: E402  Superset's own, loading us
+
+THEME_DEFAULT = {**THEME_DEFAULT, "token": {**THEME_DEFAULT["token"], "brandSpinnerSvg": _SPINNER}}
+if THEME_DARK:
+    THEME_DARK = {**THEME_DARK, "token": {**THEME_DARK["token"], "brandSpinnerSvg": _SPINNER}}
+
 # --- Sign-in: the core's provider, the only one; roles from bi_roles -----------
 ISSUER = required("QD_OIDC_ISSUER").rstrip("/")
 AUTH_TYPE = AUTH_OAUTH
