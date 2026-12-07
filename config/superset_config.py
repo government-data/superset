@@ -203,7 +203,26 @@ class QdSecurityManager(SupersetSecurityManager):
         user = super().auth_user_oauth(userinfo)
         if user is not None:
             self._grant_readable_datasets(user)
+            self._mark_delegate(user)
         return user
+
+    def _mark_delegate(self, user):
+        """An advisor someone delegated codes to (quality's delegations: they
+        read those codes' rows) holds DELEGATE_ROLE, no permission of its
+        own: head_custom_extra.html then shows them the Asesor filter, as
+        they read several advisors. Asked of Trino as the person at sign-in
+        (the codes they read), kept READS_CACHE_SECONDS; when Trino cannot
+        be asked, one code is assumed (the filter stays hidden)."""
+        names = {r.name for r in user.roles}
+        if "QD Advisor" not in names:
+            return
+        role = self.find_role(DELEGATE_ROLE) or self.add_role(DELEGATE_ROLE)
+        several = _cached_codes(user.username) > 1
+        if several and role not in user.roles:
+            user.roles.append(role)
+        elif not several and role in user.roles:
+            user.roles.remove(role)
+        self.session.commit()
 
     def _grant_readable_datasets(self, user):
         """A viewer reads the datasets Trino lets them read, and only those:
@@ -473,6 +492,63 @@ def _readable_datasets():
         "readable datasets: %d of %d tables in %.1fs", len(allowed), len(distinct), time.time() - started)
     return [t for t in tables if reads[t.id] and reads[t.id] <= allowed]
 
+
+def _advisor_codes():
+    """How many advisor codes the person signing in reads, as Trino's row
+    filter on gold's advisors' rows decides it for their token."""
+    import jwt
+    import trino
+    from sqlalchemy.engine.url import make_url
+    from superset import db
+    from superset.models.core import Database
+    from trino.auth import JWTAuthentication
+
+    database = db.session.query(Database).filter_by(database_name=READS_DATABASE).one_or_none()
+    if database is None:
+        return 0
+    url = make_url(database.sqlalchemy_uri_decrypted)
+    token = _trino_token(g.qd_login_subject)
+    user = jwt.decode(token, options={"verify_signature": False})["sub"]
+    http = requests.Session()
+    http.verify = E("QD_TRINO_CA_FILE") or required("QD_DB_CA_FILE")
+    if E("QD_MACHINE_CERT_FILE"):
+        http.cert = (E("QD_MACHINE_CERT_FILE"), required("QD_MACHINE_KEY_FILE"))
+    conn = trino.dbapi.connect(host=url.host, port=url.port or 443, user=user, http_scheme="https",
+                               auth=JWTAuthentication(token), http_session=http,
+                               catalog=(url.database or "").split("/")[0] or None, schema="quality_gold")
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT count(DISTINCT advisor) FROM v_advisor_office")
+        return int(cursor.fetchall()[0][0] or 0)
+    finally:
+        conn.close()
+
+
+def _cached_codes(account):
+    """_advisor_codes, remembered per account for READS_CACHE_SECONDS in
+    Valkey; 0 when Trino cannot be asked."""
+    key = f"qd_codes:{account}"
+    try:
+        hit = SESSION_REDIS.get(key)
+    except Exception:  # noqa: BLE001
+        hit = None
+    if hit is not None:
+        return int(hit)
+    try:
+        n = _advisor_codes()
+    except Exception as e:  # noqa: BLE001
+        logging.getLogger(__name__).warning("advisor codes not checked: %s", e)
+        return 0
+    try:
+        SESSION_REDIS.setex(key, READS_CACHE_SECONDS, str(n))
+    except Exception:  # noqa: BLE001
+        pass
+    return n
+
+
+# An advisor who reads several advisors' codes (delegated to them): the
+# dashboard shows them the Asesor filter (head_custom_extra.html).
+DELEGATE_ROLE = "QD Advisor Delegate"
 
 # The Trino connection superset-init makes (init/superset_init.py's DATABASE).
 READS_DATABASE = "Quality results"
