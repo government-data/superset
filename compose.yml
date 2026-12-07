@@ -69,6 +69,13 @@ x-superset: &superset
   tmpfs: [/tmp, /app/superset_home]
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
+  # Docker's local driver, rotated; Superset's lines are text
+  # (`<date>:INFO:<logger>:…`): the level is the first level word (sdk
+  # decision 0027).
+  logging:
+    driver: local
+  labels:
+    qd.logs: text
   secrets: [secret-key, valkey-password, database-password, oidc-people-secret, oidc-machine-secret, db-ca]
   environment:
     SUPERSET_APP_ROOT: /bi
@@ -143,6 +150,11 @@ services:
 
   valkey:
     image: ${IMAGE_VALKEY:?set IMAGE_VALKEY to the Valkey image by digest}
+    # Text lines (`… # Server initialized`, `* Ready`): rotated by Docker.
+    logging:
+      driver: local
+    labels:
+      qd.logs: text
     user: "1000:1000"
     read_only: true
     cap_drop: [ALL]
