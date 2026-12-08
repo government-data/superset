@@ -99,11 +99,21 @@
         var tables = holder.querySelectorAll("table"), todo = [], tops = [];
         for (var t = 0; t < tables.length; t++) {
           var rows = tables[t].rows, pivot = /\bpvtTable\b/.test(tables[t].className);
+          var stickyCells = false;
           for (var r = 0; r < rows.length; r++) {
             var cells = rows[r].cells, head = rows[r].parentElement.tagName === "THEAD";
-            // A pivot's header rows stay on top as its body scrolls down (a
-            // table chart's header is a table of its own already).
-            if (head && pivot) for (var p = 0; p < cells.length; p++) tops.push([cells[p], rows[r].offsetTop + "px"]);
+            // A pivot's header rows stay on top as its body scrolls down:
+            // Superset's pivot makes its header sticky (a stacking context
+            // of its own, raised over the body's frozen cells); without it,
+            // each header cell is (a table chart's header is a table of its
+            // own already).
+            if (head && pivot && r === 0) {
+              if (getComputedStyle(tables[t].tHead).position === "sticky") tables[t].tHead.style.zIndex = "5";
+              else stickyCells = true;
+            }
+            if (head && pivot && stickyCells) {
+              for (var p = 0; p < cells.length; p++) tops.push([cells[p], rows[r].offsetTop + "px"]);
+            }
             for (var c = 0; c < cells.length; c++) {
               var l = cells[c].offsetLeft, w = cells[c].offsetWidth;
               if (l >= right) break;
