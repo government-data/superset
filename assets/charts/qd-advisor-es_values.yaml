@@ -3,7 +3,7 @@
   "certification_details": null,
   "certified_by": null,
   "dataset_uuid": "1102972e-d65b-53c0-8b1a-012639745f0a",
-  "description": "Los campos del registro de cada cliente. Elija en «Campos» los que necesita; sin elegir, se muestran los campos de las reglas que falla, o todos si elige clientes en «Documento».",
+  "description": "Todos los campos del registro de cada cliente, con su última actualización y los campos con error. Elija en «Campos» los que necesita. Muestra hasta 200 clientes, los de mayor prioridad: elija «Asesor», «Oficina» o «Documento» para ver otros.",
   "params": {
     "adhoc_filters": [],
     "aggregateFunction": "List Unique Values",
@@ -18,13 +18,38 @@
     "date_format": "%Y-%m-%d",
     "extra_form_data": {},
     "groupbyColumns": [
-      "record_field"
+      {
+        "expressionType": "SQL",
+        "label": "Campo del registro",
+        "sqlExpression": "record_field"
+      }
     ],
     "groupbyRows": [
-      "document_type",
-      "document_number",
-      "display_name",
-      "last_update"
+      {
+        "expressionType": "SQL",
+        "label": "Tipo de documento",
+        "sqlExpression": "document_type"
+      },
+      {
+        "expressionType": "SQL",
+        "label": "Documento",
+        "sqlExpression": "document_number"
+      },
+      {
+        "expressionType": "SQL",
+        "label": "Nombre",
+        "sqlExpression": "display_name"
+      },
+      {
+        "expressionType": "SQL",
+        "label": "Última actualización",
+        "sqlExpression": "last_update"
+      },
+      {
+        "expressionType": "SQL",
+        "label": "Campos con error",
+        "sqlExpression": "failing_fields"
+      }
     ],
     "metrics": [
       {
@@ -40,10 +65,10 @@
     "rowOrder": "key_a_to_z",
     "rowSubTotals": false,
     "rowTotals": false,
-    "row_limit": 10000,
+    "row_limit": 50000,
     "series_limit": 0,
     "temporal_columns_lookup": {
-      "last_update": true
+      "Última actualización": true
     },
     "time_grain_sqla": "P1D",
     "time_range": "No filter",
