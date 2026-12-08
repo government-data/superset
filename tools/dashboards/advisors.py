@@ -212,6 +212,7 @@ def dashboards():
                       ("records", rec.TEXTS["records"]), ("corrections", "Correcciones"), ("advisors", "Asesores"),
                       ("campaigns", "Campañas")],
              "label_colors": SERIES_COLOURS,
+             "css": rec.CSS,
              # (key, name, column, dataset, required, parent)
              "filters": [("cut", TEXTS["filter_cut"], "cut", cuts, True, None),
                          ("office", TEXTS["filter_office"], "office", ds, False, None),

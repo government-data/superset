@@ -65,3 +65,84 @@
 </style>
   {% endif %}
 {% endif %}
+{#
+  Tables whose first column is the client's document type ("Calidad por
+  asesor" → "Registros por corregir": its table and "Datos del cliente")
+  keep their first four columns (document type, document, name, last
+  update) in place while the table scrolls sideways, and a pivot keeps its
+  header rows while its body scrolls down (the user: "fija las primeras 4
+  columnas"). Superset has no setting for it: each cell of those columns
+  gets `position: sticky` at the left its column starts at, measured once
+  the table is drawn and again when the page changes (a filter, a page of
+  the table, a resize). The frozen header cells also cover the pivot's
+  header rows above them, where the scrolled columns' titles would show.
+  The columns are as wide as their text: the dashboard's CSS
+  (tools/dashboards/advisor_records.py). Only on dashboards.
+#}
+<script nonce="{{ csp_nonce() }}">
+  (function () {
+    if (!/\/superset\/dashboard\//.test(window.location.pathname)) return;
+    var FIRST = ["Tipo de documento", "Document type"], FROZEN = 4, MARK = "data-qd-frozen";
+    function label(th) { return (th.textContent || "").replace(/\s+/g, " ").trim(); }
+    function freeze() {
+      var holders = document.querySelectorAll(".dashboard-component-chart-holder");
+      for (var h = 0; h < holders.length; h++) {
+        var holder = holders[h], ths = holder.querySelectorAll("thead th"), first = null;
+        for (var i = 0; i < ths.length && !first; i++) {
+          if (FIRST.indexOf(label(ths[i])) >= 0 && ths[i].offsetWidth) first = ths[i];
+        }
+        if (!first) continue;
+        var row = first.parentElement.children, at = Array.prototype.indexOf.call(row, first);
+        var last = row[at + FROZEN - 1];
+        if (!last) continue;
+        var left0 = first.offsetLeft, right = last.offsetLeft + last.offsetWidth;
+        var tables = holder.querySelectorAll("table"), todo = [], tops = [];
+        for (var t = 0; t < tables.length; t++) {
+          var rows = tables[t].rows, pivot = /\bpvtTable\b/.test(tables[t].className);
+          for (var r = 0; r < rows.length; r++) {
+            var cells = rows[r].cells, head = rows[r].parentElement.tagName === "THEAD";
+            // A pivot's header rows stay on top as its body scrolls down (a
+            // table chart's header is a table of its own already).
+            if (head && pivot) for (var p = 0; p < cells.length; p++) tops.push([cells[p], rows[r].offsetTop + "px"]);
+            for (var c = 0; c < cells.length; c++) {
+              var l = cells[c].offsetLeft, w = cells[c].offsetWidth;
+              if (l >= right) break;
+              if (w && l >= left0 && l + w <= right + 1) {
+                todo.push([cells[c], (l - left0) + "px", head, l + w >= right - 1,
+                           pivot && head ? rows[r].offsetTop : 0, cells[c].offsetHeight]);
+              }
+            }
+          }
+        }
+        for (var u = 0; u < tops.length; u++) {
+          var ts = tops[u][0].style;
+          if (ts.top === tops[u][1]) continue;
+          ts.position = "sticky"; ts.top = tops[u][1]; ts.zIndex = ts.zIndex || "3"; ts.background = "#fff";
+        }
+        for (var k = 0; k < todo.length; k++) {
+          var cell = todo[k][0], s = cell.style;
+          if (cell.getAttribute(MARK) === todo[k][1]) continue;
+          cell.setAttribute(MARK, todo[k][1]);
+          s.position = "sticky"; s.left = todo[k][1]; s.zIndex = todo[k][2] ? "4" : "2";
+          s.background = "#fff";
+          // The frozen header cells cover the pivot's header rows above them
+          // too (white copies of themselves stacked up), where the scrolled
+          // columns' titles would show.
+          var shadows = todo[k][3] ? ["inset -1px 0 0 #d9d9d9"] : [];
+          for (var up = todo[k][5]; todo[k][5] && up - todo[k][5] < todo[k][4]; up += todo[k][5]) {
+            shadows.push("0 -" + up + "px 0 #fff");
+          }
+          s.boxShadow = shadows.join(", ");
+        }
+      }
+    }
+    var pending = null;
+    function later() { if (!pending) pending = setTimeout(function () { pending = null; freeze(); }, 400); }
+    function start() {
+      new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+      window.addEventListener("resize", later);
+      later();
+    }
+    if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+  })();
+</script>
