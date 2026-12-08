@@ -135,13 +135,19 @@ def filters(lang):
              f"advisor_records_{lang}", False, None, True)]
 
 
+def titled(column):
+    """A pivot's row or column header under its title (the pivot shows a
+    plain column's name, not the dataset's title)."""
+    return {"expressionType": "SQL", "sqlExpression": column, "label": COLUMNS[column]}
+
+
 def pivot():
     """Clients as rows, their fields as columns; a value is text, so the
     aggregate lists it as it is."""
     return {"viz_type": "pivot_table_v2",
-            "groupbyRows": ["document_type", "document_number", "display_name", "last_update",
-                            "failing_fields"],
-            "groupbyColumns": ["record_field"],
+            "groupbyRows": [titled(c) for c in ("document_type", "document_number", "display_name",
+                                                "last_update", "failing_fields")],
+            "groupbyColumns": [titled("record_field")],
             "metrics": [{"expressionType": "SQL", "sqlExpression": "MAX(record_value)",
                          "label": COLUMNS["record_value"], "hasCustomLabel": True,
                          "optionName": "metric_record_value"}],
@@ -151,7 +157,7 @@ def pivot():
             "rowTotals": False, "colTotals": False, "rowSubTotals": False,
             "colSubTotals": False, "transposePivot": False, "combineMetric": False,
             "valueFormat": "SMART_NUMBER", "date_format": "%Y-%m-%d",
-            "time_grain_sqla": "P1D", "temporal_columns_lookup": {"last_update": True},
+            "time_grain_sqla": "P1D", "temporal_columns_lookup": {COLUMNS["last_update"]: True},
             "currency_format": {}}
 
 
