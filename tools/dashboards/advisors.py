@@ -194,7 +194,7 @@ def datasets():
     labels = {**COLUMNS, **rec.COLUMNS}
     records = [{"key": f"advisor_{k}_{LANG}", "name": f"qd_advisor_{k}_{LANG}", "sql": sql,
                 "dttm": None, "columns": [(c, ty, labels[c]) for c, ty in KEYS + cols]}
-               for k, sql, cols in rec.tables(ADVISOR, OFFICE)]
+               for k, sql, cols in rec.tables(ADVISOR, OFFICE, NO_ADVISOR, NO_OFFICE)]
     cuts = {"key": f"advisor_cuts_{LANG}", "name": f"qd_advisor_cuts_{LANG}", "sql": cuts_sql(),
             "dttm": None, "columns": [("cut", D, COLUMNS["cut"])]}
     return [{"key": f"advisor_{k}_{LANG}", "name": f"qd_advisor_{k}_{LANG}", "sql": sql,

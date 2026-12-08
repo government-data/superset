@@ -11,11 +11,14 @@ tab empty. Two charts:
 
 - Registros por corregir: one row per client and failing rule, with the
   rule's field and its value now, the rule's text and severity;
-- Datos del cliente: the clients as rows and their fields as columns.
-  The fields shown are the ones its "Campos" filter names; with none
-  named, the fields of the rules each client fails, or every field when
-  the "Documento" filter names clients (the dataset's Jinja reads both
-  filters, ENABLE_TEMPLATE_PROCESSING).
+- Datos del cliente: the clients as rows (who, last update, the fields
+  they fail) and every field of their record as columns; its "Campos"
+  filter narrows the columns. At most CLIENTS clients, the highest
+  priority first: one advisor's 22 000, or everyone's 400 000 by 122
+  fields, would not fit a query nor a page. The dashboard's Asesor,
+  Oficina and Documento filters are read inside the dataset's SQL, before
+  that limit (Jinja, ENABLE_TEMPLATE_PROCESSING), so they choose which
+  clients come.
 
 Generic: no organisation's field names (they come from gold's map of the
 record's values). Read by advisors.py; the texts people read are the only
@@ -30,7 +33,12 @@ COLUMNS = {
     "rule": "Regla", "field": "Campo", "current_value": "Valor actual",
     "rule_text": "Descripción", "severity": "Severidad", "failures": "Reglas que falla",
     "record_field": "Campo del registro", "record_value": "Valor",
+    "failing_fields": "Campos con error",
 }
+
+# The most clients "Datos del cliente" shows at once (× their fields: a
+# page's cells, a query's rows).
+CLIENTS = 200
 
 TEXTS = {
     "records": "Registros por corregir",
@@ -38,9 +46,10 @@ TEXTS = {
                      "valor actual. Solo el último corte. Ve los clientes que tiene a cargo; "
                      "quien no lee datos personales los ve vacíos."),
     "values": "Datos del cliente",
-    "values_note": ("Los campos del registro de cada cliente. Elija en «Campos» los que necesita; "
-                    "sin elegir, se muestran los campos de las reglas que falla, o todos si "
-                    "elige clientes en «Documento»."),
+    "values_note": ("Todos los campos del registro de cada cliente, con su última actualización y "
+                    "los campos con error. Elija en «Campos» los que necesita. Muestra hasta "
+                    f"{CLIENTS} clientes, los de mayor prioridad: elija «Asesor», «Oficina» o "
+                    "«Documento» para ver otros."),
     "filter_fields": "Campos", "filter_document": "Documento",
 }
 
@@ -48,7 +57,7 @@ RECORD_COLS = [("document_type", V), ("document_number", V), ("display_name", V)
                ("last_update", D), ("rule", V), ("field", V), ("current_value", V),
                ("rule_text", V), ("severity", V), ("failures", B)]
 VALUE_COLS = [("document_type", V), ("document_number", V), ("display_name", V),
-              ("last_update", D), ("record_field", V), ("record_value", V)]
+              ("last_update", D), ("failing_fields", V), ("record_field", V), ("record_value", V)]
 
 
 def records_sql(advisor, office):
@@ -71,18 +80,33 @@ def records_sql(advisor, office):
             "LEFT JOIN quality_gold.v_advisor_office o ON o.advisor = t.advisor")
 
 
-def values_sql(advisor, office):
-    """One row per client and field. Without a field or a client chosen,
-    only the fields of the rules the client fails. Valid SQL with the
-    Jinja tags taken out (the sign-in's dataset check parses it so)."""
+def chosen(column, expr):
+    """Jinja: ` AND expr IN (…)` with the values the dashboard's filter on
+    `column` holds, nothing without. All of it inside `{{ }}`: with the
+    tags taken out the SQL stays valid."""
+    return ("{{ (\" AND " + expr + " IN \" ~ (filter_values('" + column + "')|where_in)) "
+            "if filter_values('" + column + "') else \"\" }}")
+
+
+def values_sql(advisor, office, no_advisor="", no_office=""):
+    """One row per client and field: every field of the record. The
+    clients first, at most CLIENTS, the highest priority first, chosen by
+    the Asesor, Oficina and Documento filters before the limit; then
+    their fields, so a query reads CLIENTS records' maps at most."""
+    who = f"CASE WHEN r.advisor = '' THEN '{no_advisor}' ELSE r.advisor END"
+    where = (chosen("advisor", who) + chosen("office", f"coalesce(ro.office, '{no_office}')")
+             + chosen("document_number", "r.document_number"))
     return ("SELECT t.dataset, t.cut, " + advisor + ", " + office + ",\n"
             "  t.document_type, t.document_number, t.display_name, t.last_update,\n"
-            "  v.record_field, v.record_value\n"
-            "FROM quality_gold.v_chart_advisor_records t\n"
+            "  array_join(t.fields, ', ') AS failing_fields, v.record_field, v.record_value\n"
+            "FROM (SELECT r.dataset, r.cut, r.advisor, r.document_type, r.document_number,\n"
+            "    r.display_name, r.last_update, r.fields, r.field_values\n"
+            "  FROM quality_gold.v_chart_advisor_records r\n"
+            "  LEFT JOIN quality_gold.v_advisor_office ro ON ro.advisor = r.advisor\n"
+            "  WHERE TRUE" + where + "\n"
+            f"  ORDER BY r.priority DESC, r.document_number LIMIT {CLIENTS}) t\n"
             "CROSS JOIN UNNEST(t.field_values) AS v (record_field, record_value)\n"
-            "LEFT JOIN quality_gold.v_advisor_office o ON o.advisor = t.advisor\n"
-            "WHERE ({% if filter_values('record_field') or filter_values('document_number') %}"
-            "TRUE OR {% endif %}contains(t.fields, v.record_field))")
+            "LEFT JOIN quality_gold.v_advisor_office o ON o.advisor = t.advisor")
 
 
 def fields_sql(advisor, office):
@@ -95,10 +119,11 @@ def fields_sql(advisor, office):
             "LEFT JOIN quality_gold.v_advisor_office o ON o.advisor = t.advisor")
 
 
-def tables(advisor, office):
-    """(key, sql, columns) of the tab's datasets."""
+def tables(advisor, office, no_advisor="", no_office=""):
+    """(key, sql, columns) of the tab's datasets; `no_advisor` and
+    `no_office` are the names advisors.py gives a blank advisor and office."""
     return [("records", records_sql(advisor, office), RECORD_COLS),
-            ("values", values_sql(advisor, office), VALUE_COLS),
+            ("values", values_sql(advisor, office, no_advisor, no_office), VALUE_COLS),
             ("record_fields", fields_sql(advisor, office), [("record_field", V)])]
 
 
@@ -114,13 +139,14 @@ def pivot():
     """Clients as rows, their fields as columns; a value is text, so the
     aggregate lists it as it is."""
     return {"viz_type": "pivot_table_v2",
-            "groupbyRows": ["document_type", "document_number", "display_name", "last_update"],
+            "groupbyRows": ["document_type", "document_number", "display_name", "last_update",
+                            "failing_fields"],
             "groupbyColumns": ["record_field"],
             "metrics": [{"expressionType": "SQL", "sqlExpression": "MAX(record_value)",
                          "label": COLUMNS["record_value"], "hasCustomLabel": True,
                          "optionName": "metric_record_value"}],
             "metricsLayout": "COLUMNS", "aggregateFunction": "List Unique Values",
-            "adhoc_filters": [], "row_limit": 10000, "series_limit": 0,
+            "adhoc_filters": [], "row_limit": 50000, "series_limit": 0,
             "order_desc": True, "rowOrder": "key_a_to_z", "colOrder": "key_a_to_z",
             "rowTotals": False, "colTotals": False, "rowSubTotals": False,
             "colSubTotals": False, "transposePivot": False, "combineMetric": False,
