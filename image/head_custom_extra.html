@@ -141,7 +141,7 @@
           // A white edge on the left covers the gap between two cells, where
           // a scrolled cell's text would show through.
           var shadows = (todo[k][3] ? ["inset -1px 0 0 #d9d9d9"] : []).concat(["-2px 0 0 #fff"]);
-          for (var up = todo[k][5]; todo[k][5] && up - todo[k][5] <= todo[k][4]; up += todo[k][5]) {
+          for (var up = todo[k][5]; todo[k][4] && todo[k][5] && up - todo[k][5] <= todo[k][4]; up += todo[k][5]) {
             shadows.push("0 -" + up + "px 0 #fff");
           }
           s.boxShadow = shadows.join(", ");
