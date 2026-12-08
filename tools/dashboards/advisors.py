@@ -11,6 +11,8 @@ decision 0098, point 6), in Spanish only, over gold's per-advisor charts
 - Qué corregir: the rules to fix first, by the summed priority of their
   open findings (core decision 0059), each rule's text on hover; the
   fields with the most open findings; the detail beneath;
+- Registros por corregir: each client record failing a rule, with who
+  the client is and its fields (tools/dashboards/advisor_records.py);
 - Correcciones: findings opened, closed and still open per cut, and the
   closure rate (closed over the previous cut's open);
 - Asesores: the supervisors' ranking, the advisors with the most
@@ -39,6 +41,8 @@ only Spanish here.
 """
 
 import uuid
+
+import advisor_records as rec
 
 LANG = "es"
 DASHBOARD_UUID = "0b7d2f64-6c1e-4f0a-9a43-5e2d8b1c7a98"
@@ -187,11 +191,15 @@ TABLES = {
 
 
 def datasets():
+    labels = {**COLUMNS, **rec.COLUMNS}
+    records = [{"key": f"advisor_{k}_{LANG}", "name": f"qd_advisor_{k}_{LANG}", "sql": sql,
+                "dttm": None, "columns": [(c, ty, labels[c]) for c, ty in KEYS + cols]}
+               for k, sql, cols in rec.tables(ADVISOR, OFFICE, NO_ADVISOR, NO_OFFICE)]
     cuts = {"key": f"advisor_cuts_{LANG}", "name": f"qd_advisor_cuts_{LANG}", "sql": cuts_sql(),
             "dttm": None, "columns": [("cut", D, COLUMNS["cut"])]}
     return [{"key": f"advisor_{k}_{LANG}", "name": f"qd_advisor_{k}_{LANG}", "sql": sql,
              "dttm": dttm, "columns": [(c, ty, COLUMNS[c]) for c, ty in KEYS + cols]}
-            for k, (sql, dttm, cols) in TABLES.items()] + [cuts]
+            for k, (sql, dttm, cols) in TABLES.items()] + [cuts] + records
 
 
 def dashboards():
@@ -201,15 +209,16 @@ def dashboards():
     cuts = f"advisor_cuts_{LANG}"
     return [{"lang": LANG, "slug": SLUG, "uuid": DASHBOARD_UUID, "texts": TEXTS,
              "tabs": [("mine", "Mi calidad"), ("fix", "Qué corregir"),
-                      ("corrections", "Correcciones"), ("advisors", "Asesores"),
+                      ("records", rec.TEXTS["records"]), ("corrections", "Correcciones"), ("advisors", "Asesores"),
                       ("campaigns", "Campañas")],
              "label_colors": SERIES_COLOURS,
+             "css": rec.CSS,
              # (key, name, column, dataset, required, parent)
              "filters": [("cut", TEXTS["filter_cut"], "cut", cuts, True, None),
                          ("office", TEXTS["filter_office"], "office", ds, False, None),
                          ("advisor", TEXTS["filter_advisor"], "advisor", ds, False, "office"),
                          ("campaign", TEXTS["filter_campaign"], "campaign_name",
-                          f"advisor_campaign_{LANG}", False, None)]}]
+                          f"advisor_campaign_{LANG}", False, None)] + rec.filters(LANG)}]
 
 
 def metric(expr, label):
@@ -320,8 +329,8 @@ def sums(groupby, metrics, formats):
 def charts(lang=LANG):
     """The dashboard's charts in order, each with its tab, row and size (a
     row is 12 wide; a height unit is 8 px)."""
-    t, c = TEXTS, COLUMNS
-    ds = {k: f"advisor_{k}_{lang}" for k in TABLES}
+    t, c = {**TEXTS, **rec.TEXTS}, COLUMNS
+    ds = {k: f"advisor_{k}_{lang}" for k in list(TABLES) + [k for k, _, _ in rec.tables("", "")]}
     closure = "SUM(closed) / NULLIF(CAST(SUM(open_before) AS DOUBLE), 0)"
     closed_share = "100 * SUM(closed) / NULLIF(CAST(SUM(open_at_start) AS DOUBLE), 0)"
     # Toward the goal: the closed share for a closing goal, else the score.
@@ -334,6 +343,12 @@ def charts(lang=LANG):
                 "dataset": ds[dataset], "row": row, "width": width, "height": height,
                 "params": params}
 
+    # The records' tab's last: the other charts keep their places.
+    return own_charts(ch, t, c, closure, closed_share, progress, met) + rec.charts(ch, table)
+
+
+def own_charts(ch, t, c, closure, closed_share, progress, met):
+    """The charts of every tab but the records'."""
     return [
         ch("score", "mine", "score", "tiles", 4, 26,
            tile(SCORE, c["score"], ".1f", t["bands"], banded=True), t["score_note"]),

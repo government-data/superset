@@ -10,14 +10,16 @@ token or a secret.
 """
 
 import hashlib
+import logging
 import os
 import re
+import secrets
 import threading
 import time
 from urllib.parse import quote
 
 import requests
-from flask import g, has_request_context, redirect, request, session, url_for
+from flask import g, has_request_context, jsonify, redirect, request, session, url_for
 from flask_appbuilder import expose
 from flask_appbuilder.const import FLAMSG_ERR_SEC_ACCESS_DENIED
 from flask_appbuilder.security.manager import AUTH_OAUTH
@@ -94,6 +96,30 @@ LANGUAGES = {
     "es": {"flag": "es", "name": "Spanish"},
 }
 
+# --- Page assets under /bi -------------------------------------------------------
+# Superset 6.1 prefixes an APP_ICON that starts with /static/ with the app
+# root, and its menu prefixes it again (/bi/bi/static/..., a 404 on every
+# page). Without the leading slash only the menu prefixes it. The logo stays
+# hidden (image/head_custom_extra.html); its name keeps "superset-logo-horiz",
+# which Superset reads to leave out its watermark.
+APP_ICON = "static/assets/images/superset-logo-horiz.png"
+
+# The first paint's spinner: with no theme spinner Superset reads its default
+# SVG from the frontend's sources, absent from the image, and warns on every
+# page. An SVG of its own, drawn inline (no script: the CSP allows it).
+_SPINNER = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" width="48" height="48">'
+    '<circle cx="25" cy="25" r="20" fill="none" stroke="#2893B3" stroke-width="4" '
+    'stroke-linecap="round" stroke-dasharray="90 150">'
+    '<animateTransform attributeName="transform" type="rotate" from="0 25 25" '
+    'to="360 25 25" dur="1s" repeatCount="indefinite"/></circle></svg>'
+)
+from superset.config import THEME_DARK, THEME_DEFAULT  # noqa: E402  Superset's own, loading us
+
+THEME_DEFAULT = {**THEME_DEFAULT, "token": {**THEME_DEFAULT["token"], "brandSpinnerSvg": _SPINNER}}
+if THEME_DARK:
+    THEME_DARK = {**THEME_DARK, "token": {**THEME_DARK["token"], "brandSpinnerSvg": _SPINNER}}
+
 # --- Sign-in: the core's provider, the only one; roles from bi_roles -----------
 ISSUER = required("QD_OIDC_ISSUER").rstrip("/")
 AUTH_TYPE = AUTH_OAUTH
@@ -101,10 +127,12 @@ AUTH_USER_REGISTRATION = True
 AUTH_USER_REGISTRATION_ROLE = None
 AUTH_ROLES_SYNC_AT_LOGIN = True
 # The advisors' roles (core decision 0098) read the advisors' dashboard only;
-# Trino's row filter keeps each to the advisors they may read.
+# Trino's row filter keeps each to the advisors they may read. One Superset
+# role each, the same permissions (superset_init.py, ADVISOR_ROLES): the
+# page hides the filters a role has one value in (head_custom_extra.html).
 AUTH_ROLES_MAPPING = {"viewer": ["QD Viewer"], "author": ["QD Author"], "admin": ["Admin"],
-                      "advisor": ["QD Advisor"], "office_supervisor": ["QD Advisor"],
-                      "supervisor": ["QD Advisor"]}
+                      "advisor": ["QD Advisor"], "office_supervisor": ["QD Office Supervisor"],
+                      "supervisor": ["QD Supervisor"]}
 ROLE_CLAIM = "bi_roles"
 OAUTH_PROVIDERS = [{
     "name": "qd", "icon": "fa-key", "token_key": "access_token",
@@ -146,6 +174,61 @@ class QdAuthOAuthView(AuthOAuthView):
             return redirect(url_for(".login", provider=providers[0]["name"], **request.args.to_dict()))
         return super().login(provider)
 
+    # --- Renewal: Superset's session follows the core's ----------------------
+    # The core gives a module a 15-minute access token and no refresh token:
+    # an application asks again with prompt=none, answered without a screen
+    # while the person's core session lives (the core's provider). The page
+    # (head_custom_extra.html) calls /oauth-renew/ with fetch before the
+    # token expires, when the person was active, and when a call of the page
+    # is answered 401; fetch follows the redirects (all on the installation's
+    # origin) and reads this view's JSON at the end. A renewal signs the
+    # person in again as a sign-in does (roles from the claim, the datasets
+    # Trino lets them read), so a person who lost access is refused here.
+
+    @expose("/oauth-renew/")
+    def renew(self):
+        providers = self.appbuilder.sm.oauth_providers
+        if len(providers) != 1:
+            return jsonify(renewed=False, reason="no_provider"), 400
+        state = secrets.token_urlsafe(24)
+        session["qd_renew"] = state
+        return self.appbuilder.sm.oauth_remotes[providers[0]["name"]].authorize_redirect(
+            redirect_uri=url_for(".oauth_authorized", provider=providers[0]["name"], _external=True),
+            state=state, prompt="none")
+
+    @expose("/oauth-authorized/<provider>")
+    def oauth_authorized(self, provider):
+        expected = session.get("qd_renew")
+        if expected and request.args.get("state") == expected:
+            session.pop("qd_renew", None)
+            return self._renewed(provider)
+        return super().oauth_authorized(provider)
+
+    def _renewed(self, provider):
+        """The end of a renewal: the person signed in again, or Superset's
+        session ended (the core's session gone, access refused, or the
+        person no longer mapped to a role), answered as JSON."""
+        from flask_login import login_user
+
+        sm = self.appbuilder.sm
+        reason, user = request.args.get("error"), None
+        if not reason:
+            try:
+                resp = sm.oauth_remotes[provider].authorize_access_token()
+                sm.set_oauth_session(provider, resp)
+                user = sm.auth_user_oauth(sm.oauth_user_info(provider, resp))
+            except Exception as e:  # noqa: BLE001
+                logging.getLogger(__name__).warning("session renewal failed: %s", type(e).__name__)
+                reason = "token"
+            else:
+                reason = None if user is not None else "no_access"
+        if user is None:
+            logging.getLogger(__name__).info("session renewal refused: %s", reason)
+            _end_session()
+            return jsonify(renewed=False, reason=reason)
+        login_user(user)
+        return jsonify(renewed=True, account=user.username, left=_token_left())
+
 
 # The core's account ids, the username of every person's Superset user.
 _ACCOUNT_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
@@ -160,6 +243,9 @@ class QdSecurityManager(SupersetSecurityManager):
 
     def oauth_user_info(self, provider, response=None):
         claims = (response or {}).get("userinfo") or {}
+        # The person's access token, for the Trino check of what they may
+        # read (auth_user_oauth), before the session holds it.
+        g.qd_login_subject = (response or {}).get("access_token")
         roles = claims.get(ROLE_CLAIM) or []
         # Flask-AppBuilder would register a person with no mapped role as a
         # user with no role: no username refuses the sign-in instead.
@@ -169,8 +255,80 @@ class QdSecurityManager(SupersetSecurityManager):
                 "first_name": claims.get("name", ""), "last_name": "", "role_keys": roles}
 
     def auth_user_oauth(self, userinfo):
+        """One sign-in (or renewal) of a person at a time, across Superset's
+        processes (a Valkey lock per account): two at once both wrote the
+        person's roles and one failed on ab_user_role's unique key (a 500 on
+        the sign-in's return). A sign-in that still meets a conflict is made
+        again once on a clean transaction."""
+        from sqlalchemy.exc import IntegrityError
+
+        # The other sign-in may be waiting on Trino (the readable datasets):
+        # past the wait this one goes on unlocked, the retry still covering it.
+        lock = SESSION_REDIS.lock(f"qd:sign-in:{userinfo.get('username') or '-'}", timeout=120)
+        held = lock.acquire(blocking_timeout=60)
+        try:
+            try:
+                return self._auth_user_oauth(userinfo)
+            except IntegrityError:
+                self.session.rollback()
+                return self._auth_user_oauth(userinfo)
+        finally:
+            if held:
+                try:
+                    lock.release()
+                except Exception:  # noqa: BLE001 (expired: another took it)
+                    pass
+
+    def _auth_user_oauth(self, userinfo):
         self._release_stale_email(userinfo.get("username"), userinfo.get("email"))
-        return super().auth_user_oauth(userinfo)
+        user = super().auth_user_oauth(userinfo)
+        if user is not None:
+            self._grant_readable_datasets(user)
+            self._mark_delegate(user)
+        return user
+
+    def _mark_delegate(self, user):
+        """An advisor someone delegated codes to (quality's delegations: they
+        read those codes' rows) holds DELEGATE_ROLE, no permission of its
+        own: head_custom_extra.html then shows them the Asesor filter, as
+        they read several advisors. Asked of Trino as the person at sign-in
+        (the codes they read), kept READS_CACHE_SECONDS; when Trino cannot
+        be asked, one code is assumed (the filter stays hidden)."""
+        names = {r.name for r in user.roles}
+        if "QD Advisor" not in names:
+            return
+        role = self.find_role(DELEGATE_ROLE) or self.add_role(DELEGATE_ROLE)
+        several = _cached_codes(user.username) > 1
+        if several and role not in user.roles:
+            user.roles.append(role)
+        elif not several and role in user.roles:
+            user.roles.remove(role)
+        self.session.commit()
+
+    def _grant_readable_datasets(self, user):
+        """A viewer reads the datasets Trino lets them read, and only those:
+        each dataset's query is validated as the person (EXPLAIN (TYPE
+        VALIDATE) checks access without running it), and their own role
+        `QD Reads <account id>` gets `datasource_access` on those that pass.
+        So the dashboards, charts and datasets they are shown are the ones
+        whose data they may see (Trino goes on filtering rows and refusing
+        columns). Admins and authors keep every dataset; advisors keep
+        theirs. Checked at sign-in and kept READS_CACHE_SECONDS per person
+        (a module token lasts 15 minutes and each new one is a sign-in: a
+        permission withdrawn hides its dashboards within that time; Trino
+        refuses its data at once). If Trino cannot be asked, the role is
+        left empty: nothing shown is better than everything."""
+        names = {r.name for r in user.roles}
+        if "Admin" in names or "QD Author" in names or "QD Viewer" not in names:
+            return
+        role_name = f"QD Reads {user.username}"
+        role = self.find_role(role_name) or self.add_role(role_name)
+        readable = _cached_readable(user.username)
+        perms = [self.add_permission_view_menu("datasource_access", t.get_perm()) for t in readable]
+        role.permissions = [p for p in perms if p is not None]
+        if role not in user.roles:
+            user.roles.append(role)
+        self.session.commit()
 
     def _release_stale_email(self, account, email):
         """Frees an e-mail a new account needs from the Superset user of
@@ -215,29 +373,65 @@ def _token_exp(token):
         return None
 
 
+def _token_left():
+    """Seconds the session's access token has left, or None without one."""
+    token = _session_token()
+    exp = _token_exp(token) if token else None
+    return None if exp is None else max(0, int(exp - time.time()))
+
+
+def _end_session():
+    """Signs the person out of Superset. The language survives (the shell
+    set it, core decision 0094, and does not set it again after a sign-in
+    that follows an expiry) and so does the CSRF secret, which the page's
+    calls carry: a silent renewal then goes on with the same page. A
+    renewal under way (its state, Authlib's `_state_*`) is kept too: the
+    token may expire between its start and its end."""
+    from flask_login import logout_user
+
+    kept = {k: session[k] for k in list(session.keys())
+            if k in ("locale", "csrf_token", "qd_renew", "qd_person") or k.startswith("_state_")}
+    logout_user()
+    session.clear()
+    session.update(kept)
+
+
+_SIGN_IN_STEPS = ("/oauth-renew/", "/oauth-authorized/", "/login", "/logout")
+
+
 def _before_request():
     """Ends Superset's session once the provider's token has expired (Flask
-    refreshes the session on every request, so its lifetime alone does not),
-    and remembers a signed-in person's token by account id for SQL Lab, which
-    runs in a request context of its own with no session."""
+    refreshes the session on every request, so its lifetime alone does not;
+    the page renews it before, head_custom_extra.html), and remembers a
+    signed-in person's token by account id for SQL Lab, which runs in a
+    request context of its own with no session.
+
+    Only a page (a navigation) or a sign-in step changes the session here. A
+    call of a page (fetch, a beacon such as /superset/log/) of a browser
+    that had a person signed in, made with the token expired or with no
+    token, is answered 401 and the session left as it is: the page renews
+    (head_custom_extra.html) and calls again. Otherwise such calls, sent
+    while a renewal was under way, were sent to the sign-in themselves (a
+    second sign-in at once) or wrote over the renewal's steps."""
+    if request.path.startswith(_SIGN_IN_STEPS):
+        return None
+    call = request.headers.get("Sec-Fetch-Mode", "navigate") != "navigate"
     token = _session_token()
     if token is None:
+        if call and session.get("qd_person") and not request.headers.get("X-GuestToken"):
+            return jsonify(message="Not signed in"), 401
         return None
     exp = _token_exp(token)
     if exp is not None and exp <= time.time():
-        from flask_login import logout_user
-
-        # The language survives: the shell set it (core decision 0094) and
-        # does not set it again after a sign-in that follows an expiry.
-        locale = session.get("locale")
-        logout_user()
-        session.clear()
-        if locale:
-            session["locale"] = locale
+        if call:
+            return jsonify(message="The session's token has expired"), 401
+        _end_session()
         return None
     from flask_login import current_user
 
     if getattr(current_user, "is_authenticated", False) and not getattr(current_user, "is_guest_user", False):
+        if not session.get("qd_person"):
+            session["qd_person"] = True
         with _LOCK:
             _BY_USER[current_user.username] = token
     return None
@@ -245,6 +439,8 @@ def _before_request():
 
 def FLASK_APP_MUTATOR(app):  # noqa: N802
     app.before_request(_before_request)
+    # The page's renewal (head_custom_extra.html) starts from the time left.
+    app.context_processor(lambda: {"qd_token_left": _token_left})
 
 
 # --- Caches: Valkey, per person; no async queries, no Celery -------------------
@@ -262,6 +458,12 @@ RATELIMIT_STORAGE_URI = _VALKEY + "/2"
 # cookie holds a session id; the person's access token never travels in it.
 SESSION_SERVER_SIDE = True
 SESSION_TYPE = "redis"
+# Stored only when a request changes it. Flask's default writes the whole
+# session back at the end of every request, so a call that read it before
+# a sign-in step (the provider's state, a renewed token) and ended after
+# put the old one back: a dashboard's calls in flight undid a sign-in
+# ("mismatching_state", "The request to sign in was denied").
+SESSION_REFRESH_EACH_REQUEST = False
 
 
 def _session_store():
@@ -277,7 +479,10 @@ FEATURE_FLAGS = {
     "CACHE_QUERY_BY_USER": True,
     "GLOBAL_ASYNC_QUERIES": False,
     "ALERT_REPORTS": False,
-    "ENABLE_TEMPLATE_PROCESSING": False,
+    # The advisors' "Datos del cliente" reads its filters in its dataset's
+    # SQL (tools/dashboards/advisor_records.py): Jinja, rendered as the
+    # person, whose query Trino still filters.
+    "ENABLE_TEMPLATE_PROCESSING": True,
 }
 
 # The shipped dashboards' colour ramps (tools/dashboards): a value where
@@ -343,11 +548,179 @@ def _trino_token(subject):
     return tok[0]
 
 
+def _readable_datasets():
+    """The datasets of the Trino connection that the person signing in may
+    read, as Trino decides it for their token (g.qd_login_subject): every
+    table the datasets read is validated once as them (`SELECT *`, so a
+    table with a column they may not read counts as refused), several at
+    once on connections of their own, and a dataset is theirs when Trino
+    lets them read all of its tables."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    import jwt
+    import trino
+    from sqlalchemy.engine.url import make_url
+    from superset import db
+    from superset.connectors.sqla.models import SqlaTable
+    from superset.models.core import Database
+    from trino.auth import JWTAuthentication
+
+    database = db.session.query(Database).filter_by(database_name=READS_DATABASE).one_or_none()
+    if database is None:
+        return []
+    tables = db.session.query(SqlaTable).filter_by(database_id=database.id).all()
+    url = make_url(database.sqlalchemy_uri_decrypted)
+    token = _trino_token(g.qd_login_subject)
+    user = jwt.decode(token, options={"verify_signature": False})["sub"]
+
+    def connect(schema):
+        http = requests.Session()
+        http.verify = E("QD_TRINO_CA_FILE") or required("QD_DB_CA_FILE")
+        if E("QD_MACHINE_CERT_FILE"):
+            http.cert = (E("QD_MACHINE_CERT_FILE"), required("QD_MACHINE_KEY_FILE"))
+        return trino.dbapi.connect(host=url.host, port=url.port or 443, user=user, http_scheme="https",
+                                   auth=JWTAuthentication(token), http_session=http,
+                                   catalog=(url.database or "").split("/")[0] or None, schema=schema)
+
+    def read_tables(table):
+        """The tables a dataset reads, as (schema, table); None when its
+        query does not parse (then it is not granted)."""
+        import sqlglot
+        from sqlglot import exp
+
+        if not (table.sql or "").strip():
+            return {(table.schema, table.table_name)}
+        # A dataset's Jinja tags out: what is left reads the same tables.
+        sql = re.sub(r"\{%.*?%\}|\{\{.*?\}\}|\{#.*?#\}", " ", table.sql, flags=re.S)
+        try:
+            tree = sqlglot.parse_one(sql, read="trino")
+        except Exception:  # noqa: BLE001
+            return None
+        ctes = {c.alias_or_name for c in tree.find_all(exp.CTE)}
+        return {(t.db or table.schema, t.name) for t in tree.find_all(exp.Table)
+                if not (not t.db and t.name in ctes)}
+
+    def selectable(pair):
+        schema, name = pair
+        conn = connect(schema)
+        try:
+            cursor = conn.cursor()
+            cursor.execute(f'EXPLAIN (TYPE VALIDATE) SELECT * FROM "{schema}"."{name}"')
+            cursor.fetchall()
+            return True
+        except Exception:  # noqa: BLE001  Trino refused it (access denied), or no such table
+            return False
+        finally:
+            conn.close()
+
+    started = time.time()
+    reads = {t.id: read_tables(t) for t in tables}
+    distinct = sorted({pair for r in reads.values() if r for pair in r}, key=str)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        allowed = {pair for pair, ok in zip(distinct, pool.map(selectable, distinct)) if ok}
+    logging.getLogger(__name__).info(
+        "readable datasets: %d of %d tables in %.1fs", len(allowed), len(distinct), time.time() - started)
+    return [t for t in tables if reads[t.id] and reads[t.id] <= allowed]
+
+
+def _advisor_codes():
+    """How many advisor codes the person signing in reads, as Trino's row
+    filter on gold's advisors' rows decides it for their token."""
+    import jwt
+    import trino
+    from sqlalchemy.engine.url import make_url
+    from superset import db
+    from superset.models.core import Database
+    from trino.auth import JWTAuthentication
+
+    database = db.session.query(Database).filter_by(database_name=READS_DATABASE).one_or_none()
+    if database is None:
+        return 0
+    url = make_url(database.sqlalchemy_uri_decrypted)
+    token = _trino_token(g.qd_login_subject)
+    user = jwt.decode(token, options={"verify_signature": False})["sub"]
+    http = requests.Session()
+    http.verify = E("QD_TRINO_CA_FILE") or required("QD_DB_CA_FILE")
+    if E("QD_MACHINE_CERT_FILE"):
+        http.cert = (E("QD_MACHINE_CERT_FILE"), required("QD_MACHINE_KEY_FILE"))
+    conn = trino.dbapi.connect(host=url.host, port=url.port or 443, user=user, http_scheme="https",
+                               auth=JWTAuthentication(token), http_session=http,
+                               catalog=(url.database or "").split("/")[0] or None, schema="quality_gold")
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT count(DISTINCT advisor) FROM v_advisor_office")
+        return int(cursor.fetchall()[0][0] or 0)
+    finally:
+        conn.close()
+
+
+def _cached_codes(account):
+    """_advisor_codes, remembered per account for READS_CACHE_SECONDS in
+    Valkey; 0 when Trino cannot be asked."""
+    key = f"qd_codes:{account}"
+    try:
+        hit = SESSION_REDIS.get(key)
+    except Exception:  # noqa: BLE001
+        hit = None
+    if hit is not None:
+        return int(hit)
+    try:
+        n = _advisor_codes()
+    except Exception as e:  # noqa: BLE001
+        logging.getLogger(__name__).warning("advisor codes not checked: %s", e)
+        return 0
+    try:
+        SESSION_REDIS.setex(key, READS_CACHE_SECONDS, str(n))
+    except Exception:  # noqa: BLE001
+        pass
+    return n
+
+
+# An advisor who reads several advisors' codes (delegated to them): the
+# dashboard shows them the Asesor filter (head_custom_extra.html).
+DELEGATE_ROLE = "QD Advisor Delegate"
+
+# The Trino connection superset-init makes (init/superset_init.py's DATABASE).
+READS_DATABASE = "Quality results"
+READS_CACHE_SECONDS = 600
+
+
+def _cached_readable(account):
+    """_readable_datasets, remembered per account for READS_CACHE_SECONDS in
+    Valkey (dataset ids only)."""
+    import json
+
+    from superset import db
+    from superset.connectors.sqla.models import SqlaTable
+
+    key = f"qd_reads:{account}"
+    try:
+        hit = SESSION_REDIS.get(key)
+    except Exception:  # noqa: BLE001
+        hit = None
+    if hit is not None:
+        ids = json.loads(hit)
+        return db.session.query(SqlaTable).filter(SqlaTable.id.in_(ids)).all() if ids else []
+    try:
+        readable = _readable_datasets()
+    except Exception as e:  # noqa: BLE001
+        logging.getLogger(__name__).warning("readable datasets not checked: %s", e)
+        return []
+    try:
+        SESSION_REDIS.setex(key, READS_CACHE_SECONDS, json.dumps([t.id for t in readable]))
+    except Exception:  # noqa: BLE001
+        pass
+    return readable
+
+
 def _subject():
     """The subject token of this connection: the guest token, the session's,
     or the person's remembered by account id; None for no person."""
     if not has_request_context():
         return None
+    login = getattr(g, "qd_login_subject", None)
+    if login:
+        return login
     user = getattr(g, "user", None)
     if getattr(user, "is_guest_user", False):
         return request.headers.get("X-GuestToken") or request.form.get("guest_token")

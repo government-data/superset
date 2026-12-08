@@ -69,6 +69,15 @@ x-superset: &superset
   tmpfs: [/tmp, /app/superset_home]
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
+  # Docker's local driver, 2 files of 10 MB (a buffer until Alloy ships
+  # the lines to Loki); Superset's lines are text
+  # (`<date>:INFO:<logger>:…`): the level is the first level word (sdk
+  # decision 0027).
+  logging:
+    driver: local
+    options: { max-size: "10m", max-file: "2" }
+  labels:
+    qd.logs: text
   secrets: [secret-key, valkey-password, database-password, oidc-people-secret, oidc-machine-secret, db-ca]
   environment:
     SUPERSET_APP_ROOT: /bi
@@ -105,8 +114,12 @@ services:
 
   superset:
     <<: *superset
+    # Keep-alive past the core's Traefik idle connections (90 s): with
+    # gunicorn's 2 s, Traefik sent on a connection gunicorn had just closed
+    # and answered 502 at once.
     entrypoint: ["/app/.venv/bin/gunicorn", "--workers", "2", "--threads", "8", "--worker-class", "gthread",
-                 "--bind", "0.0.0.0:8088", "--timeout", "120", "superset.app:create_app()"]
+                 "--bind", "0.0.0.0:8088", "--timeout", "120", "--keep-alive", "120",
+                 "superset.app:create_app()"]
     restart: unless-stopped
     networks:
       edge:
@@ -139,6 +152,12 @@ services:
 
   valkey:
     image: ${IMAGE_VALKEY:?set IMAGE_VALKEY to the Valkey image by digest}
+    # Text lines (`… # Server initialized`, `* Ready`): rotated by Docker.
+    logging:
+      driver: local
+      options: { max-size: "10m", max-file: "2" }
+    labels:
+      qd.logs: text
     user: "1000:1000"
     read_only: true
     cap_drop: [ALL]

@@ -18,3 +18,290 @@
     display: none !important;
   }
 </style>
+{#
+  Superset lives in the core's frame (/apps/bi-superset/…), whose top bar
+  carries the apps' menu and the sign-out. Opened on its own (a campaign
+  e-mail's link, a bookmark, an old tab), it had neither: so a page shown
+  outside a frame goes there, at the same place, as quality's does. Not
+  the sign-in's own steps (login, oauth-authorized, logout), which run at
+  the top before the frame, nor the API. The script carries Talisman's
+  nonce (script-src, superset_config.py).
+#}
+<script nonce="{{ csp_nonce() }}">
+  (function () {
+    var root = "/bi/", frame = "/apps/bi-superset/";
+    var path = window.location.pathname;
+    if (window.top !== window.self || path.indexOf(root) !== 0) return;
+    if (/^\/bi\/(login|logout|oauth-authorized|api|static)(\/|$)/.test(path)) return;
+    window.location.replace(frame + path.slice(root.length) + window.location.search + window.location.hash);
+  })();
+</script>
+{#
+  Superset's session follows the core's, as Grafana and the orchestrator
+  do: the core gives Superset a 15-minute access token and no refresh
+  token, and answers a new sign-in without a screen (prompt=none) while
+  the person's core session lives. superset_config.py ends Superset's
+  session when the token expires; this page asks for a new one first, with
+  fetch at /bi/oauth-renew/ (QdAuthOAuthView.renew: the core's redirects,
+  all on this origin, end in its JSON):
+  - shortly before the token expires, if the person was active since the
+    last renewal (an idle page does not keep the core's session alive);
+  - on activity once the token is near or past its end (a tab left open);
+  - when one of the page's calls under /bi/ is answered 401: renewed, the
+    call is made again, once, and the page never sees the 401.
+  A renewal refused (no core session, access withdrawn) has ended
+  Superset's session: the 401 goes to Superset's own handler, which opens
+  the sign-in (the core's page, or its refusal) as before. Another person
+  signed in to the core meanwhile: the page is loaded again as them.
+#}
+{% set qd_left = qd_token_left() if qd_token_left is defined else none %}
+{% if qd_left is not none and current_user and current_user.is_authenticated %}
+<script nonce="{{ csp_nonce() }}">
+  (function () {
+    var RENEW = "/bi/oauth-renew/", EARLY = 120000, account = {{ current_user.username | tojson }};
+    var native = window.fetch.bind(window);
+    var expires = Date.now() + {{ qd_left | int }} * 1000, renewedAt = Date.now(), activeAt = 0;
+    var pending = null, timer = null, ended = false;
+    function renew() {
+      if (pending) return pending;
+      pending = native(RENEW, { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } })
+        .then(function (r) {
+          var json = (r.headers.get("Content-Type") || "").indexOf("application/json") === 0;
+          return json ? r.json() : { renewed: false };
+        }, function () { return { renewed: false, network: true }; })
+        .then(function (b) {
+          pending = null;
+          if (b.renewed) {
+            renewedAt = Date.now(); expires = renewedAt + (b.left || 0) * 1000;
+            if (b.account !== account) { window.location.reload(); return true; }
+            schedule();
+          } else if (!b.network) { ended = true; clearTimeout(timer); }
+          return !!b.renewed;
+        });
+      return pending;
+    }
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (activeAt > renewedAt) renew(); }, Math.max(0, expires - EARLY - Date.now()));
+    }
+    function active() {
+      activeAt = Date.now();
+      if (!ended && !pending && activeAt > expires - EARLY) renew();
+    }
+    ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (e) {
+      window.addEventListener(e, active, { capture: true, passive: true });
+    });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) active(); });
+    function ours(input) {
+      try {
+        var u = new URL(typeof input === "string" ? input : (input && input.url) || String(input), window.location.href);
+        return u.origin === window.location.origin && u.pathname.indexOf("/bi/") === 0 && u.pathname !== RENEW;
+      } catch (e) { return false; }
+    }
+    window.fetch = function (input, init) {
+      var again = typeof Request !== "undefined" && input instanceof Request ? input.clone() : input;
+      return native(input, init).then(function (res) {
+        if (res.status !== 401 || ended || !ours(input)) return res;
+        return renew().then(function (ok) { return ok ? native(again, init) : res; });
+      });
+    };
+    schedule();
+  })();
+</script>
+{% endif %}
+{#
+  The advisors' dashboard's filters a role has a single value in are not
+  shown: an advisor reads one office and one advisor (Trino's row filter),
+  an office's supervisor one office. An advisor others delegated codes to
+  (role QD Advisor Delegate, given at sign-in) reads several advisors: the
+  Asesor filter stays. Whoever has a wider role (admin,
+  author, viewer, supervisor) sees them all. Each filter is its own form in
+  the filter bar, named by its control's NATIVE_FILTER-<key>.
+#}
+{% if current_user and current_user.is_authenticated %}
+  {% set names = current_user.roles | map(attribute="name") | list %}
+  {% set wide = names | select("in", ["Admin", "QD Author", "QD Viewer", "QD Supervisor"]) | list %}
+  {% set hidden = [] %}
+  {% if not wide and ("QD Advisor" in names or "QD Office Supervisor" in names) %}
+    {% set hidden = hidden + ["office"] %}
+  {% endif %}
+  {% if not wide and "QD Advisor" in names and "QD Office Supervisor" not in names
+        and "QD Advisor Delegate" not in names %}
+    {% set hidden = hidden + ["advisor"] %}
+  {% endif %}
+  {% if hidden %}
+<style>
+  {% for key in hidden %}
+  [data-test="filter-bar"] div:has(> form [data-test="NATIVE_FILTER-{{ key }}"]){{ "," if not loop.last }}
+  {% endfor %}
+  { display: none !important; }
+</style>
+  {% endif %}
+{% endif %}
+{#
+  Tables whose first column is the client's document type ("Calidad por
+  asesor" → "Registros por corregir": its table and "Datos del cliente")
+  keep their first four columns (document type, document, name, last
+  update) in place while the table scrolls sideways, and a pivot keeps its
+  header rows while its body scrolls down (the user: "fija las primeras 4
+  columnas"). Superset has no setting for it: each cell of those columns
+  gets `position: sticky` at the left its column starts at, measured once
+  the table is drawn and again when the page changes (a filter, a page of
+  the table, a resize). The frozen header cells also cover the pivot's
+  header rows above them, where the scrolled columns' titles would show.
+  Their colours are the theme's, light or dark (the shell's theme reaches
+  Superset through its theme mode): the first opaque background above the
+  table, with the cell's and its row's own colours laid over it.
+  Their lefts are the layout's own fractions of a pixel, and the table
+  chart's borders are separate (the dashboard's CSS): otherwise a scrolled
+  column's text showed in the sliver between two frozen cells. The two charts are marked
+  (class qd-wide, by their titles) as soon as they are on the page, before
+  their tables are drawn: the dashboard's CSS keeps their cells on one line
+  (tools/dashboards/advisor_records.py). In the pivot, "Campos con error"
+  gets its text copied into data-qd-short and its tooltip: the dashboard's
+  CSS shows it in two lines at most, the whole list on hover. Only on
+  dashboards.
+#}
+<script nonce="{{ csp_nonce() }}">
+  (function () {
+    if (!/\/superset\/dashboard\//.test(window.location.pathname)) return;
+    var FIRST = ["Tipo de documento", "Document type"], FROZEN = 4, MARK = "data-qd-frozen";
+    // The charts whose tables keep every cell on one line (the dashboard's
+    // CSS reads the class): marked as soon as the chart is there, before its
+    // table is drawn and measured.
+    var WIDE = ["Registros por corregir", "Datos del cliente"], WIDE_CLASS = "qd-wide";
+    function mark() {
+      var holders = document.querySelectorAll(".dashboard-component-chart-holder:not(." + WIDE_CLASS + ")");
+      for (var i = 0; i < holders.length; i++) {
+        var title = holders[i].querySelector('.header-title, [data-test="editable-title"]');
+        if (title && WIDE.indexOf(label(title)) >= 0) holders[i].classList.add(WIDE_CLASS);
+      }
+    }
+    // A pivot row header column that would be one very long line (the fields
+    // a client fails, often twenty): shown in at most two lines of a capped
+    // width ending in "…" (the dashboard's CSS draws the cell's
+    // data-qd-short), the whole list in its tooltip. The cell's own text is
+    // left as the pivot wrote it.
+    var CLAMP = ["Campos con error", "Fields in error"], SHORT = "data-qd-short";
+    // The theme's colours, not white: the first opaque background above the
+    // table (the chart's card, light or dark), a cell's own (a header's, a
+    // striped row's, often translucent) laid over it, and the text's colour
+    // faded for the frozen edge's line.
+    function transparent(c) { return !c || c === "transparent" || /rgba\(.*, 0\)$/.test(c); }
+    function baseOf(el) {
+      for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
+        var c = getComputedStyle(e).backgroundColor;
+        if (!transparent(c)) return c;
+      }
+      return getComputedStyle(document.body).backgroundColor || "#fff";
+    }
+    function faded(c) {
+      var m = /rgba?\((\d+), (\d+), (\d+)/.exec(c || "");
+      return m ? "rgba(" + m[1] + ", " + m[2] + ", " + m[3] + ", 0.2)" : "rgba(128, 128, 128, 0.3)";
+    }
+    function layered(colours, base) {
+      var own = colours.filter(function (c) { return !transparent(c); });
+      return own.map(function (c) { return "linear-gradient(" + c + ", " + c + ")"; }).concat([base]).join(", ");
+    }
+    function label(th) { return (th.textContent || "").replace(/\s+/g, " ").trim(); }
+    function freeze() {
+      var holders = document.querySelectorAll(".dashboard-component-chart-holder");
+      for (var h = 0; h < holders.length; h++) {
+        var holder = holders[h], ths = holder.querySelectorAll("thead th"), first = null;
+        for (var i = 0; i < ths.length && !first; i++) {
+          if (FIRST.indexOf(label(ths[i])) >= 0 && ths[i].offsetWidth) first = ths[i];
+        }
+        if (!first) continue;
+        var row = first.parentElement.children, at = Array.prototype.indexOf.call(row, first);
+        var last = row[at + FROZEN - 1];
+        if (!last) continue;
+        // Positions from the layout's own fractions: whole pixels (offsetLeft)
+        // left a sliver between two frozen cells for a scrolled column's
+        // text to show through.
+        var x0 = first.getBoundingClientRect().left;
+        var left0 = first.offsetLeft, right = last.offsetLeft + last.offsetWidth;
+        var clampLeft = -1;
+        for (var x = 0; x < row.length; x++) if (CLAMP.indexOf(label(row[x])) >= 0) clampLeft = row[x].offsetLeft;
+        var stop = Math.max(right, clampLeft);
+        var tables = holder.querySelectorAll("table"), todo = [], tops = [], clamp = [];
+        var base = tables.length ? baseOf(tables[0]) : "#fff", line = faded(getComputedStyle(first).color);
+        for (var t = 0; t < tables.length; t++) {
+          var rows = tables[t].rows, pivot = /\bpvtTable\b/.test(tables[t].className);
+          var stickyCells = false;
+          for (var r = 0; r < rows.length; r++) {
+            var cells = rows[r].cells, head = rows[r].parentElement.tagName === "THEAD";
+            // A pivot's header rows stay on top as its body scrolls down:
+            // Superset's pivot makes its header sticky (a stacking context
+            // of its own, raised over the body's frozen cells); without it,
+            // each header cell is (a table chart's header is a table of its
+            // own already).
+            if (head && pivot && r === 0) {
+              if (getComputedStyle(tables[t].tHead).position === "sticky") tables[t].tHead.style.zIndex = "5";
+              else stickyCells = true;
+            }
+            if (head && pivot && stickyCells) {
+              for (var p = 0; p < cells.length; p++) tops.push([cells[p], rows[r].offsetTop + "px"]);
+            }
+            for (var c = 0; c < cells.length; c++) {
+              var l = cells[c].offsetLeft, w = cells[c].offsetWidth;
+              if (l > stop) break;
+              if (!head && pivot && l === clampLeft && cells[c].tagName === "TH") {
+                clamp.push([cells[c], getComputedStyle(cells[0]).fontSize]);
+              }
+              if (l >= right) continue;
+              if (w && l >= left0 && l + w <= right + 1) {
+                // The cell's and its row's own colours, read before this
+                // script painted it (kept on the cell).
+                var own = cells[c].getAttribute("data-qd-bg");
+                if (own === null) {
+                  own = [getComputedStyle(cells[c]).backgroundColor, getComputedStyle(rows[r]).backgroundColor].join("|");
+                }
+                todo.push([cells[c], (cells[c].getBoundingClientRect().left - x0).toFixed(2) + "px", head, l + w >= right - 1,
+                           pivot && head ? rows[r].offsetTop : 0, cells[c].offsetHeight, own]);
+              }
+            }
+          }
+        }
+        for (var q = 0; q < clamp.length; q++) {
+          var el = clamp[q][0], text = el.textContent;
+          if (el.getAttribute(SHORT) === text) continue;
+          el.setAttribute(SHORT, text); el.title = text;
+          el.style.setProperty("--qd-fs", clamp[q][1]);
+        }
+        for (var u = 0; u < tops.length; u++) {
+          var ts = tops[u][0].style;
+          if (ts.top === tops[u][1]) continue;
+          ts.position = "sticky"; ts.top = tops[u][1]; ts.zIndex = ts.zIndex || "3"; ts.background = base;
+        }
+        for (var k = 0; k < todo.length; k++) {
+          var cell = todo[k][0], s = cell.style;
+          var key = todo[k][1] + " " + base;
+          if (cell.getAttribute(MARK) === key) continue;
+          cell.setAttribute(MARK, key);
+          cell.setAttribute("data-qd-bg", todo[k][6]);
+          s.position = "sticky"; s.left = todo[k][1]; s.zIndex = todo[k][2] ? "4" : "2";
+          s.background = layered(todo[k][6].split("|"), base);
+          // The frozen header cells cover the pivot's header rows above them
+          // too (white copies of themselves stacked up), where the scrolled
+          // columns' titles would show.
+          var shadows = todo[k][3] ? ["inset -1px 0 0 " + line] : [];
+          // Copies a pixel apart overlap, so no sliver of a title shows
+          // between them (rows are fractions of a pixel high).
+          for (var up = todo[k][5] - 1; todo[k][4] && todo[k][5] > 1 && up - todo[k][5] < todo[k][4] + 1; up += todo[k][5] - 1) {
+            shadows.push("0 -" + up + "px 0 " + base);
+          }
+          s.boxShadow = shadows.join(", ");
+        }
+      }
+    }
+    var pending = null;
+    function later() { if (!pending) pending = setTimeout(function () { pending = null; freeze(); }, 400); }
+    function start() {
+      new MutationObserver(function () { mark(); later(); }).observe(document.body, { childList: true, characterData: true, subtree: true });
+      mark();
+      window.addEventListener("resize", later);
+      later();
+    }
+    if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+  })();
+</script>

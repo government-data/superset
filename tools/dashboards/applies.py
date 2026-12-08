@@ -32,6 +32,7 @@ V, D, B = q.V, q.D, q.B
 LANGS = q.LANGS
 
 COLUMNS = {"es": {"dataset": "Conjunto de datos", "cut": "Corte", "chart": "Gráfico (clave)",
+                  "opens_first": "Gráficos que aplican (orden del filtro)",
                   "met": "Aplica (sí o no)", "chart_label": "Gráfico", "state": "Estado",
                   "position": "Orden"}}
 
@@ -101,13 +102,29 @@ def applies_select(lang):
         "FROM quality_gold.v_dataset_charts")
 
 
+# The filters' source, each dataset and cut with how many of the
+# dashboard's charts apply to it (`opens_first`), and a tie broken by name
+# (the first in the alphabet a little higher): the dataset filter lists the
+# datasets by it, the most first, and the dashboard opens on that one, not
+# on the first in the alphabet (a reference without key fields, whose tabs
+# would mostly say "No aplica").
+RUNS = (
+    "SELECT r.dataset, r.cut,\n"
+    "  coalesce(a.met, 0) + dense_rank() OVER (ORDER BY r.dataset DESC) / 10000.0 AS opens_first\n"
+    "FROM (SELECT DISTINCT dataset, cut FROM quality_gold.v_rule_results) r\n"
+    "LEFT JOIN (SELECT dataset, cut, count_if(met) AS met FROM quality_gold.v_dataset_charts\n"
+    "  GROUP BY dataset, cut) a ON a.dataset = r.dataset AND a.cut = r.cut")
+# The dataset filter's order: a dataset's newest count across its cuts.
+OPENS_FIRST = {"metric_name": "opens_first", "expression": "MAX(opens_first)"}
+
+
 def datasets():
     out = []
     for lang in LANGS:
         c = COLUMNS[lang]
-        out.append({"key": f"runs_{lang}", "name": f"qd_quality_runs_{lang}",
-                    "sql": "SELECT DISTINCT dataset, cut\nFROM quality_gold.v_rule_results",
-                    "dttm": None, "columns": [(k, ty, c[k]) for k, ty in q.KEYS]})
+        out.append({"key": f"runs_{lang}", "name": f"qd_quality_runs_{lang}", "sql": RUNS,
+                    "dttm": None, "metrics": [{**OPENS_FIRST, "verbose_name": c["opens_first"]}],
+                    "columns": [(k, ty, c[k]) for k, ty in q.KEYS + [("opens_first", "DOUBLE")]]})
         cols = q.KEYS + [("chart", V), ("met", "BOOLEAN"), ("chart_label", V), ("state", V),
                          ("position", B)]
         out.append({"key": f"applies_{lang}", "name": f"qd_quality_applies_{lang}",
