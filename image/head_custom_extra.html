@@ -76,8 +76,9 @@
   the table is drawn and again when the page changes (a filter, a page of
   the table, a resize). The frozen header cells also cover the pivot's
   header rows above them, where the scrolled columns' titles would show.
-  The frozen cells' borders are made opaque (Superset's are translucent:
-  a scrolled column's text showed through). The two charts are marked
+  Their lefts are the layout's own fractions of a pixel (whole pixels left a
+  sliver between two frozen cells where a scrolled column's text showed
+  through). The two charts are marked
   (class qd-wide, by their titles) as soon as they are on the page, before
   their tables are drawn: the dashboard's CSS keeps their cells on one line
   (tools/dashboards/advisor_records.py). Only on dashboards.
@@ -97,14 +98,6 @@
         if (title && WIDE.indexOf(label(title)) >= 0) holders[i].classList.add(WIDE_CLASS);
       }
     }
-    // A frozen cell's border opaque: Superset's are translucent, so the
-    // text of a column scrolled under it showed through.
-    function opaque(color) {
-      var m = /rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/.exec(color || "");
-      if (!m) return color;
-      var a = parseFloat(m[4]);
-      return "rgb(" + [1, 2, 3].map(function (n) { return Math.round(255 - (255 - m[n]) * a); }).join(", ") + ")";
-    }
     function label(th) { return (th.textContent || "").replace(/\s+/g, " ").trim(); }
     function freeze() {
       var holders = document.querySelectorAll(".dashboard-component-chart-holder");
@@ -117,6 +110,10 @@
         var row = first.parentElement.children, at = Array.prototype.indexOf.call(row, first);
         var last = row[at + FROZEN - 1];
         if (!last) continue;
+        // Positions from the layout's own fractions: whole pixels (offsetLeft)
+        // left a sliver between two frozen cells for a scrolled column's
+        // text to show through.
+        var x0 = first.getBoundingClientRect().left;
         var left0 = first.offsetLeft, right = last.offsetLeft + last.offsetWidth;
         var tables = holder.querySelectorAll("table"), todo = [], tops = [];
         for (var t = 0; t < tables.length; t++) {
@@ -140,9 +137,8 @@
               var l = cells[c].offsetLeft, w = cells[c].offsetWidth;
               if (l >= right) break;
               if (w && l >= left0 && l + w <= right + 1) {
-                todo.push([cells[c], (l - left0) + "px", head, l + w >= right - 1,
-                           pivot && head ? rows[r].offsetTop : 0, cells[c].offsetHeight,
-                           opaque(getComputedStyle(cells[c]).borderRightColor)]);
+                todo.push([cells[c], (cells[c].getBoundingClientRect().left - x0).toFixed(2) + "px", head, l + w >= right - 1,
+                           pivot && head ? rows[r].offsetTop : 0, cells[c].offsetHeight]);
               }
             }
           }
@@ -157,7 +153,7 @@
           if (cell.getAttribute(MARK) === todo[k][1]) continue;
           cell.setAttribute(MARK, todo[k][1]);
           s.position = "sticky"; s.left = todo[k][1]; s.zIndex = todo[k][2] ? "4" : "2";
-          s.background = "#fff"; s.borderColor = todo[k][6];
+          s.background = "#fff";
           // The frozen header cells cover the pivot's header rows above them
           // too (white copies of themselves stacked up), where the scrolled
           // columns' titles would show.
