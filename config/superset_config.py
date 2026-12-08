@@ -255,6 +255,22 @@ class QdSecurityManager(SupersetSecurityManager):
                 "first_name": claims.get("name", ""), "last_name": "", "role_keys": roles}
 
     def auth_user_oauth(self, userinfo):
+        """One sign-in (or renewal) of a person at a time, across Superset's
+        processes (a Valkey lock per account): two at once both wrote the
+        person's roles and one failed on ab_user_role's unique key (a 500 on
+        the sign-in's return). A sign-in that still meets a conflict is made
+        again once on a clean transaction."""
+        from sqlalchemy.exc import IntegrityError
+
+        account = userinfo.get("username") or "-"
+        with SESSION_REDIS.lock(f"qd:sign-in:{account}", timeout=60, blocking_timeout=30):
+            try:
+                return self._auth_user_oauth(userinfo)
+            except IntegrityError:
+                self.session.rollback()
+                return self._auth_user_oauth(userinfo)
+
+    def _auth_user_oauth(self, userinfo):
         self._release_stale_email(userinfo.get("username"), userinfo.get("email"))
         user = super().auth_user_oauth(userinfo)
         if user is not None:
@@ -365,10 +381,13 @@ def _end_session():
     from flask_login import logout_user
 
     kept = {k: session[k] for k in list(session.keys())
-            if k in ("locale", "csrf_token", "qd_renew") or k.startswith("_state_")}
+            if k in ("locale", "csrf_token", "qd_renew", "qd_person") or k.startswith("_state_")}
     logout_user()
     session.clear()
     session.update(kept)
+
+
+_SIGN_IN_STEPS = ("/oauth-renew/", "/oauth-authorized/", "/login", "/logout")
 
 
 def _before_request():
@@ -376,24 +395,34 @@ def _before_request():
     refreshes the session on every request, so its lifetime alone does not;
     the page renews it before, head_custom_extra.html), and remembers a
     signed-in person's token by account id for SQL Lab, which runs in a
-    request context of its own with no session."""
+    request context of its own with no session.
+
+    Only a page (a navigation) or a sign-in step changes the session here. A
+    call of a page (fetch, a beacon such as /superset/log/) of a browser
+    that had a person signed in, made with the token expired or with no
+    token, is answered 401 and the session left as it is: the page renews
+    (head_custom_extra.html) and calls again. Otherwise such calls, sent
+    while a renewal was under way, were sent to the sign-in themselves (a
+    second sign-in at once) or wrote over the renewal's steps."""
+    if request.path.startswith(_SIGN_IN_STEPS):
+        return None
+    call = request.headers.get("Sec-Fetch-Mode", "navigate") != "navigate"
     token = _session_token()
     if token is None:
+        if call and session.get("qd_person") and not request.headers.get("X-GuestToken"):
+            return jsonify(message="Not signed in"), 401
         return None
     exp = _token_exp(token)
     if exp is not None and exp <= time.time():
-        # A page signs in again (the sign-in's redirects). A call of a page
-        # is refused with the session left as it is: the page renews it
-        # (head_custom_extra.html) and calls again, and many calls ending
-        # one session at once would write over the renewal's steps.
-        if request.headers.get("Sec-Fetch-Mode", "navigate") != "navigate" and not request.path.startswith(
-                ("/oauth-renew/", "/oauth-authorized/", "/login", "/logout")):
+        if call:
             return jsonify(message="The session's token has expired"), 401
         _end_session()
         return None
     from flask_login import current_user
 
     if getattr(current_user, "is_authenticated", False) and not getattr(current_user, "is_guest_user", False):
+        if not session.get("qd_person"):
+            session["qd_person"] = True
         with _LOCK:
             _BY_USER[current_user.username] = token
     return None
