@@ -13,12 +13,13 @@ import hashlib
 import logging
 import os
 import re
+import secrets
 import threading
 import time
 from urllib.parse import quote
 
 import requests
-from flask import g, has_request_context, redirect, request, session, url_for
+from flask import g, has_request_context, jsonify, redirect, request, session, url_for
 from flask_appbuilder import expose
 from flask_appbuilder.const import FLAMSG_ERR_SEC_ACCESS_DENIED
 from flask_appbuilder.security.manager import AUTH_OAUTH
@@ -173,6 +174,61 @@ class QdAuthOAuthView(AuthOAuthView):
             return redirect(url_for(".login", provider=providers[0]["name"], **request.args.to_dict()))
         return super().login(provider)
 
+    # --- Renewal: Superset's session follows the core's ----------------------
+    # The core gives a module a 15-minute access token and no refresh token:
+    # an application asks again with prompt=none, answered without a screen
+    # while the person's core session lives (the core's provider). The page
+    # (head_custom_extra.html) calls /oauth-renew/ with fetch before the
+    # token expires, when the person was active, and when a call of the page
+    # is answered 401; fetch follows the redirects (all on the installation's
+    # origin) and reads this view's JSON at the end. A renewal signs the
+    # person in again as a sign-in does (roles from the claim, the datasets
+    # Trino lets them read), so a person who lost access is refused here.
+
+    @expose("/oauth-renew/")
+    def renew(self):
+        providers = self.appbuilder.sm.oauth_providers
+        if len(providers) != 1:
+            return jsonify(renewed=False, reason="no_provider"), 400
+        state = secrets.token_urlsafe(24)
+        session["qd_renew"] = state
+        return self.appbuilder.sm.oauth_remotes[providers[0]["name"]].authorize_redirect(
+            redirect_uri=url_for(".oauth_authorized", provider=providers[0]["name"], _external=True),
+            state=state, prompt="none")
+
+    @expose("/oauth-authorized/<provider>")
+    def oauth_authorized(self, provider):
+        expected = session.get("qd_renew")
+        if expected and request.args.get("state") == expected:
+            session.pop("qd_renew", None)
+            return self._renewed(provider)
+        return super().oauth_authorized(provider)
+
+    def _renewed(self, provider):
+        """The end of a renewal: the person signed in again, or Superset's
+        session ended (the core's session gone, access refused, or the
+        person no longer mapped to a role), answered as JSON."""
+        from flask_login import login_user
+
+        sm = self.appbuilder.sm
+        reason, user = request.args.get("error"), None
+        if not reason:
+            try:
+                resp = sm.oauth_remotes[provider].authorize_access_token()
+                sm.set_oauth_session(provider, resp)
+                user = sm.auth_user_oauth(sm.oauth_user_info(provider, resp))
+            except Exception as e:  # noqa: BLE001
+                logging.getLogger(__name__).warning("session renewal failed: %s", type(e).__name__)
+                reason = "token"
+            else:
+                reason = None if user is not None else "no_access"
+        if user is None:
+            logging.getLogger(__name__).info("session renewal refused: %s", reason)
+            _end_session()
+            return jsonify(renewed=False, reason=reason)
+        login_user(user)
+        return jsonify(renewed=True, account=user.username, left=_token_left())
+
 
 # The core's account ids, the username of every person's Superset user.
 _ACCOUNT_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
@@ -199,6 +255,31 @@ class QdSecurityManager(SupersetSecurityManager):
                 "first_name": claims.get("name", ""), "last_name": "", "role_keys": roles}
 
     def auth_user_oauth(self, userinfo):
+        """One sign-in (or renewal) of a person at a time, across Superset's
+        processes (a Valkey lock per account): two at once both wrote the
+        person's roles and one failed on ab_user_role's unique key (a 500 on
+        the sign-in's return). A sign-in that still meets a conflict is made
+        again once on a clean transaction."""
+        from sqlalchemy.exc import IntegrityError
+
+        # The other sign-in may be waiting on Trino (the readable datasets):
+        # past the wait this one goes on unlocked, the retry still covering it.
+        lock = SESSION_REDIS.lock(f"qd:sign-in:{userinfo.get('username') or '-'}", timeout=120)
+        held = lock.acquire(blocking_timeout=60)
+        try:
+            try:
+                return self._auth_user_oauth(userinfo)
+            except IntegrityError:
+                self.session.rollback()
+                return self._auth_user_oauth(userinfo)
+        finally:
+            if held:
+                try:
+                    lock.release()
+                except Exception:  # noqa: BLE001 (expired: another took it)
+                    pass
+
+    def _auth_user_oauth(self, userinfo):
         self._release_stale_email(userinfo.get("username"), userinfo.get("email"))
         user = super().auth_user_oauth(userinfo)
         if user is not None:
@@ -292,29 +373,65 @@ def _token_exp(token):
         return None
 
 
+def _token_left():
+    """Seconds the session's access token has left, or None without one."""
+    token = _session_token()
+    exp = _token_exp(token) if token else None
+    return None if exp is None else max(0, int(exp - time.time()))
+
+
+def _end_session():
+    """Signs the person out of Superset. The language survives (the shell
+    set it, core decision 0094, and does not set it again after a sign-in
+    that follows an expiry) and so does the CSRF secret, which the page's
+    calls carry: a silent renewal then goes on with the same page. A
+    renewal under way (its state, Authlib's `_state_*`) is kept too: the
+    token may expire between its start and its end."""
+    from flask_login import logout_user
+
+    kept = {k: session[k] for k in list(session.keys())
+            if k in ("locale", "csrf_token", "qd_renew", "qd_person") or k.startswith("_state_")}
+    logout_user()
+    session.clear()
+    session.update(kept)
+
+
+_SIGN_IN_STEPS = ("/oauth-renew/", "/oauth-authorized/", "/login", "/logout")
+
+
 def _before_request():
     """Ends Superset's session once the provider's token has expired (Flask
-    refreshes the session on every request, so its lifetime alone does not),
-    and remembers a signed-in person's token by account id for SQL Lab, which
-    runs in a request context of its own with no session."""
+    refreshes the session on every request, so its lifetime alone does not;
+    the page renews it before, head_custom_extra.html), and remembers a
+    signed-in person's token by account id for SQL Lab, which runs in a
+    request context of its own with no session.
+
+    Only a page (a navigation) or a sign-in step changes the session here. A
+    call of a page (fetch, a beacon such as /superset/log/) of a browser
+    that had a person signed in, made with the token expired or with no
+    token, is answered 401 and the session left as it is: the page renews
+    (head_custom_extra.html) and calls again. Otherwise such calls, sent
+    while a renewal was under way, were sent to the sign-in themselves (a
+    second sign-in at once) or wrote over the renewal's steps."""
+    if request.path.startswith(_SIGN_IN_STEPS):
+        return None
+    call = request.headers.get("Sec-Fetch-Mode", "navigate") != "navigate"
     token = _session_token()
     if token is None:
+        if call and session.get("qd_person") and not request.headers.get("X-GuestToken"):
+            return jsonify(message="Not signed in"), 401
         return None
     exp = _token_exp(token)
     if exp is not None and exp <= time.time():
-        from flask_login import logout_user
-
-        # The language survives: the shell set it (core decision 0094) and
-        # does not set it again after a sign-in that follows an expiry.
-        locale = session.get("locale")
-        logout_user()
-        session.clear()
-        if locale:
-            session["locale"] = locale
+        if call:
+            return jsonify(message="The session's token has expired"), 401
+        _end_session()
         return None
     from flask_login import current_user
 
     if getattr(current_user, "is_authenticated", False) and not getattr(current_user, "is_guest_user", False):
+        if not session.get("qd_person"):
+            session["qd_person"] = True
         with _LOCK:
             _BY_USER[current_user.username] = token
     return None
@@ -322,6 +439,8 @@ def _before_request():
 
 def FLASK_APP_MUTATOR(app):  # noqa: N802
     app.before_request(_before_request)
+    # The page's renewal (head_custom_extra.html) starts from the time left.
+    app.context_processor(lambda: {"qd_token_left": _token_left})
 
 
 # --- Caches: Valkey, per person; no async queries, no Celery -------------------
@@ -339,6 +458,12 @@ RATELIMIT_STORAGE_URI = _VALKEY + "/2"
 # cookie holds a session id; the person's access token never travels in it.
 SESSION_SERVER_SIDE = True
 SESSION_TYPE = "redis"
+# Stored only when a request changes it. Flask's default writes the whole
+# session back at the end of every request, so a call that read it before
+# a sign-in step (the provider's state, a renewed token) and ended after
+# put the old one back: a dashboard's calls in flight undid a sign-in
+# ("mismatching_state", "The request to sign in was denied").
+SESSION_REFRESH_EACH_REQUEST = False
 
 
 def _session_store():

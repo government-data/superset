@@ -37,6 +37,79 @@
   })();
 </script>
 {#
+  Superset's session follows the core's, as Grafana and the orchestrator
+  do: the core gives Superset a 15-minute access token and no refresh
+  token, and answers a new sign-in without a screen (prompt=none) while
+  the person's core session lives. superset_config.py ends Superset's
+  session when the token expires; this page asks for a new one first, with
+  fetch at /bi/oauth-renew/ (QdAuthOAuthView.renew: the core's redirects,
+  all on this origin, end in its JSON):
+  - shortly before the token expires, if the person was active since the
+    last renewal (an idle page does not keep the core's session alive);
+  - on activity once the token is near or past its end (a tab left open);
+  - when one of the page's calls under /bi/ is answered 401: renewed, the
+    call is made again, once, and the page never sees the 401.
+  A renewal refused (no core session, access withdrawn) has ended
+  Superset's session: the 401 goes to Superset's own handler, which opens
+  the sign-in (the core's page, or its refusal) as before. Another person
+  signed in to the core meanwhile: the page is loaded again as them.
+#}
+{% set qd_left = qd_token_left() if qd_token_left is defined else none %}
+{% if qd_left is not none and current_user and current_user.is_authenticated %}
+<script nonce="{{ csp_nonce() }}">
+  (function () {
+    var RENEW = "/bi/oauth-renew/", EARLY = 120000, account = {{ current_user.username | tojson }};
+    var native = window.fetch.bind(window);
+    var expires = Date.now() + {{ qd_left | int }} * 1000, renewedAt = Date.now(), activeAt = 0;
+    var pending = null, timer = null, ended = false;
+    function renew() {
+      if (pending) return pending;
+      pending = native(RENEW, { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } })
+        .then(function (r) {
+          var json = (r.headers.get("Content-Type") || "").indexOf("application/json") === 0;
+          return json ? r.json() : { renewed: false };
+        }, function () { return { renewed: false, network: true }; })
+        .then(function (b) {
+          pending = null;
+          if (b.renewed) {
+            renewedAt = Date.now(); expires = renewedAt + (b.left || 0) * 1000;
+            if (b.account !== account) { window.location.reload(); return true; }
+            schedule();
+          } else if (!b.network) { ended = true; clearTimeout(timer); }
+          return !!b.renewed;
+        });
+      return pending;
+    }
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (activeAt > renewedAt) renew(); }, Math.max(0, expires - EARLY - Date.now()));
+    }
+    function active() {
+      activeAt = Date.now();
+      if (!ended && !pending && activeAt > expires - EARLY) renew();
+    }
+    ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (e) {
+      window.addEventListener(e, active, { capture: true, passive: true });
+    });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) active(); });
+    function ours(input) {
+      try {
+        var u = new URL(typeof input === "string" ? input : (input && input.url) || String(input), window.location.href);
+        return u.origin === window.location.origin && u.pathname.indexOf("/bi/") === 0 && u.pathname !== RENEW;
+      } catch (e) { return false; }
+    }
+    window.fetch = function (input, init) {
+      var again = typeof Request !== "undefined" && input instanceof Request ? input.clone() : input;
+      return native(input, init).then(function (res) {
+        if (res.status !== 401 || ended || !ours(input)) return res;
+        return renew().then(function (ok) { return ok ? native(again, init) : res; });
+      });
+    };
+    schedule();
+  })();
+</script>
+{% endif %}
+{#
   The advisors' dashboard's filters a role has a single value in are not
   shown: an advisor reads one office and one advisor (Trino's row filter),
   an office's supervisor one office. An advisor others delegated codes to
