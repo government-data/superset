@@ -382,6 +382,13 @@ def _before_request():
         return None
     exp = _token_exp(token)
     if exp is not None and exp <= time.time():
+        # A page signs in again (the sign-in's redirects). A call of a page
+        # is refused with the session left as it is: the page renews it
+        # (head_custom_extra.html) and calls again, and many calls ending
+        # one session at once would write over the renewal's steps.
+        if request.headers.get("Sec-Fetch-Mode", "navigate") != "navigate" and not request.path.startswith(
+                ("/oauth-renew/", "/oauth-authorized/", "/login", "/logout")):
+            return jsonify(message="The session's token has expired"), 401
         _end_session()
         return None
     from flask_login import current_user
@@ -413,6 +420,12 @@ RATELIMIT_STORAGE_URI = _VALKEY + "/2"
 # cookie holds a session id; the person's access token never travels in it.
 SESSION_SERVER_SIDE = True
 SESSION_TYPE = "redis"
+# Stored only when a request changes it. Flask's default writes the whole
+# session back at the end of every request, so a call that read it before
+# a sign-in step (the provider's state, a renewed token) and ended after
+# put the old one back: a dashboard's calls in flight undid a sign-in
+# ("mismatching_state", "The request to sign in was denied").
+SESSION_REFRESH_EACH_REQUEST = False
 
 
 def _session_store():
