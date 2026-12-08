@@ -162,6 +162,78 @@
           }
         ],
         "type": "NATIVE_FILTER"
+      },
+      {
+        "cascadeParentIds": [],
+        "controlValues": {
+          "defaultToFirstItem": false,
+          "enableEmptyFilter": false,
+          "inverseSelection": false,
+          "multiSelect": true,
+          "searchAllOptions": false,
+          "sortAscending": true
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-record_field",
+        "name": "Campos",
+        "requiredFirst": false,
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "record_field"
+            },
+            "datasetUuid": "60035449-10b7-53de-813c-36b3b310a61d"
+          }
+        ],
+        "type": "NATIVE_FILTER"
+      },
+      {
+        "cascadeParentIds": [],
+        "controlValues": {
+          "defaultToFirstItem": false,
+          "enableEmptyFilter": false,
+          "inverseSelection": false,
+          "multiSelect": true,
+          "searchAllOptions": false,
+          "sortAscending": true
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-document",
+        "name": "Documento",
+        "requiredFirst": false,
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "document_number"
+            },
+            "datasetUuid": "f7e748e7-e1a8-575f-a767-fdb72dda6fd2"
+          }
+        ],
+        "type": "NATIVE_FILTER"
       }
     ],
     "refresh_frequency": 0,
@@ -565,6 +637,24 @@
       ],
       "type": "CHART"
     },
+    "CHART-records": {
+      "children": [],
+      "id": "CHART-records",
+      "meta": {
+        "chartId": 27,
+        "height": 70,
+        "sliceName": "Registros por corregir",
+        "uuid": "0515dc19-128a-5c9e-9956-80752eb2ed92",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-records",
+        "ROW-records-records"
+      ],
+      "type": "CHART"
+    },
     "CHART-score": {
       "children": [],
       "id": "CHART-score",
@@ -634,6 +724,24 @@
         "TABS-main",
         "TAB-mine",
         "ROW-mine-trend"
+      ],
+      "type": "CHART"
+    },
+    "CHART-values": {
+      "children": [],
+      "id": "CHART-values",
+      "meta": {
+        "chartId": 28,
+        "height": 70,
+        "sliceName": "Datos del cliente",
+        "uuid": "a143c963-7db6-5e8c-8e1b-06fea375e15b",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-records",
+        "ROW-records-values"
       ],
       "type": "CHART"
     },
@@ -882,6 +990,36 @@
       ],
       "type": "ROW"
     },
+    "ROW-records-records": {
+      "children": [
+        "CHART-records"
+      ],
+      "id": "ROW-records-records",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-records"
+      ],
+      "type": "ROW"
+    },
+    "ROW-records-values": {
+      "children": [
+        "CHART-values"
+      ],
+      "id": "ROW-records-values",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-records"
+      ],
+      "type": "ROW"
+    },
     "TAB-advisors": {
       "children": [
         "ROW-advisors-rank",
@@ -961,10 +1099,26 @@
       ],
       "type": "TAB"
     },
+    "TAB-records": {
+      "children": [
+        "ROW-records-records",
+        "ROW-records-values"
+      ],
+      "id": "TAB-records",
+      "meta": {
+        "text": "Registros por corregir"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
     "TABS-main": {
       "children": [
         "TAB-mine",
         "TAB-fix",
+        "TAB-records",
         "TAB-corrections",
         "TAB-advisors",
         "TAB-campaigns"

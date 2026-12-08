@@ -122,7 +122,8 @@ def position(title, charts, tabs=None):
     return pos
 
 
-def native_filter(key, name, column, dataset_uuid, parent=None, required=True, sort_metric=None):
+def native_filter(key, name, column, dataset_uuid, parent=None, required=True, sort_metric=None,
+                  multi=False):
     """A required single choice that starts on its first value (the newest
     cut: values sorted descending), over the whole dashboard; not
     `required`, an optional single choice that starts empty. `requiredFirst`
@@ -132,11 +133,12 @@ def native_filter(key, name, column, dataset_uuid, parent=None, required=True, s
     `chartsInScope`: it holds chart ids, which the importer does not
     remap; superset-init writes it after the import (init/shipped_assets.py).
     `sort_metric`: the values listed by that metric of the dataset, the
-    highest first, so the first value is the highest's."""
+    highest first, so the first value is the highest's. `multi`: several
+    values at once (optional filters only)."""
     return {"id": f"NATIVE_FILTER-{key}", "name": name, "filterType": "filter_select",
             "type": "NATIVE_FILTER", "targets": [{"datasetUuid": dataset_uuid, "column": {"name": column}}],
             "controlValues": {"enableEmptyFilter": required, "defaultToFirstItem": required,
-                              "multiSelect": False, "searchAllOptions": False,
+                              "multiSelect": multi, "searchAllOptions": False,
                               "inverseSelection": False,
                               "sortAscending": column != "cut" and not sort_metric,
                               **({"sortMetric": sort_metric} if sort_metric else {})},
@@ -150,9 +152,10 @@ def native_filter(key, name, column, dataset_uuid, parent=None, required=True, s
 def dashboard_file(board, charts, datasets):
     t = board["texts"]
     if "filters" in board:
-        # (key, name, column, dataset key, required, parent)
-        filters = [native_filter(k, name, col, datasets[ds]["uuid"], parent, required)
-                   for k, name, col, ds, required, parent in board["filters"]]
+        # (key, name, column, dataset key, required, parent[, multi])
+        filters = [native_filter(k, name, col, datasets[ds]["uuid"], parent, required,
+                                 multi=bool(rest and rest[0]))
+                   for k, name, col, ds, required, parent, *rest in board["filters"]]
     else:
         by_field = datasets[board["filter_dataset"]]["uuid"]
         filters = [native_filter("dataset", t["filter_dataset"], "dataset", by_field,

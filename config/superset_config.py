@@ -354,7 +354,10 @@ FEATURE_FLAGS = {
     "CACHE_QUERY_BY_USER": True,
     "GLOBAL_ASYNC_QUERIES": False,
     "ALERT_REPORTS": False,
-    "ENABLE_TEMPLATE_PROCESSING": False,
+    # The advisors' "Datos del cliente" reads its filters in its dataset's
+    # SQL (tools/dashboards/advisor_records.py): Jinja, rendered as the
+    # person, whose query Trino still filters.
+    "ENABLE_TEMPLATE_PROCESSING": True,
 }
 
 # The shipped dashboards' colour ramps (tools/dashboards): a value where
@@ -462,8 +465,10 @@ def _readable_datasets():
 
         if not (table.sql or "").strip():
             return {(table.schema, table.table_name)}
+        # A dataset's Jinja tags out: what is left reads the same tables.
+        sql = re.sub(r"\{%.*?%\}|\{\{.*?\}\}|\{#.*?#\}", " ", table.sql, flags=re.S)
         try:
-            tree = sqlglot.parse_one(table.sql, read="trino")
+            tree = sqlglot.parse_one(sql, read="trino")
         except Exception:  # noqa: BLE001
             return None
         ctes = {c.alias_or_name for c in tree.find_all(exp.CTE)}
