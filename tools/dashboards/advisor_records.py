@@ -56,7 +56,7 @@ CSS = (".qd-wide table th,\n"
        # data-qd-short (and title); the cell's own text, which the pivot
        # owns, is hidden, and the copy drawn and clamped after it.
        ".qd-wide th[data-qd-short] { font-size: 0 !important;"
-       " white-space: normal !important; vertical-align: top; }\n"
+       " white-space: normal !important; vertical-align: top !important; }\n"
        ".qd-wide th[data-qd-short]::after { content: attr(data-qd-short);"
        " font-size: var(--qd-fs, 12px); display: -webkit-box;"
        " -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;"
