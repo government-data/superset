@@ -69,11 +69,13 @@ x-superset: &superset
   tmpfs: [/tmp, /app/superset_home]
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
-  # Docker's local driver, rotated; Superset's lines are text
+  # Docker's local driver, 2 files of 10 MB (a buffer until Alloy ships
+  # the lines to Loki); Superset's lines are text
   # (`<date>:INFO:<logger>:…`): the level is the first level word (sdk
   # decision 0027).
   logging:
     driver: local
+    options: { max-size: "10m", max-file: "2" }
   labels:
     qd.logs: text
   secrets: [secret-key, valkey-password, database-password, oidc-people-secret, oidc-machine-secret, db-ca]
@@ -153,6 +155,7 @@ services:
     # Text lines (`… # Server initialized`, `* Ready`): rotated by Docker.
     logging:
       driver: local
+      options: { max-size: "10m", max-file: "2" }
     labels:
       qd.logs: text
     user: "1000:1000"
