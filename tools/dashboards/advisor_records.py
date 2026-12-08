@@ -53,12 +53,18 @@ VALUE_COLS = [("document_type", V), ("document_number", V), ("display_name", V),
 
 def records_sql(advisor, office):
     """One row per client and failing rule; the rule's field, text and
-    severity from the advisor's rules (`v_chart_advisor_fields`)."""
+    severity from the advisor's rules (`v_chart_advisor_fields`). Only the
+    failing fields' values go through the join: with every field's (about
+    a hundred per record) a reader of every advisor's records went over
+    Trino's 512 MB per query."""
     return ("SELECT t.dataset, t.cut, " + advisor + ", " + office + ",\n"
             "  t.document_type, t.document_number, t.display_name, t.last_update, u.rule,\n"
             "  f.field, element_at(t.field_values, f.field) AS current_value, f.rule_text,\n"
             "  f.severity, t.failures\n"
-            "FROM quality_gold.v_chart_advisor_records t\n"
+            "FROM (SELECT dataset, cut, advisor, document_type, document_number, display_name,\n"
+            "    last_update, rules, failures,\n"
+            "    map_filter(field_values, (k, v) -> contains(fields, k)) AS field_values\n"
+            "  FROM quality_gold.v_chart_advisor_records) t\n"
             "CROSS JOIN UNNEST(t.rules) AS u (rule)\n"
             "LEFT JOIN quality_gold.v_chart_advisor_fields f ON f.dataset = t.dataset\n"
             "  AND f.cut = t.cut AND f.advisor = t.advisor AND f.rule = u.rule\n"
