@@ -161,7 +161,7 @@ def dashboard_file(board, charts, datasets):
         filters = [native_filter("dataset", t["filter_dataset"], "dataset", by_field,
                                  sort_metric=board.get("filter_sort_metric")),
                    native_filter("cut", t["filter_cut"], "cut", by_field, parent="dataset")]
-    return {"dashboard_title": t["title"], "description": None, "css": "", "slug": board["slug"],
+    return {"dashboard_title": t["title"], "description": None, "css": board.get("css", ""), "slug": board["slug"],
             "certified_by": None, "certification_details": None, "published": True,
             "uuid": board["uuid"], "position": position(t["title"], charts, board.get("tabs")),
             "metadata": {"color_scheme": "supersetColors",
