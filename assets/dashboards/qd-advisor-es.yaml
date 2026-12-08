@@ -1,7 +1,7 @@
 {
   "certification_details": null,
   "certified_by": null,
-  "css": ".dashboard-component-chart-holder table th,\n.dashboard-component-chart-holder table td { white-space: nowrap !important; }\n",
+  "css": ".qd-wide table th,\n.qd-wide table td { white-space: nowrap !important; }\n.qd-wide table:not(.pvtTable) { border-collapse: separate !important; border-spacing: 0 !important; }\n",
   "dashboard_title": "Calidad por asesor",
   "description": null,
   "metadata": {

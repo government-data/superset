@@ -149,13 +149,28 @@
   the table is drawn and again when the page changes (a filter, a page of
   the table, a resize). The frozen header cells also cover the pivot's
   header rows above them, where the scrolled columns' titles would show.
-  The columns are as wide as their text: the dashboard's CSS
+  Their lefts are the layout's own fractions of a pixel, and the table
+  chart's borders are separate (the dashboard's CSS): otherwise a scrolled
+  column's text showed in the sliver between two frozen cells. The two charts are marked
+  (class qd-wide, by their titles) as soon as they are on the page, before
+  their tables are drawn: the dashboard's CSS keeps their cells on one line
   (tools/dashboards/advisor_records.py). Only on dashboards.
 #}
 <script nonce="{{ csp_nonce() }}">
   (function () {
     if (!/\/superset\/dashboard\//.test(window.location.pathname)) return;
     var FIRST = ["Tipo de documento", "Document type"], FROZEN = 4, MARK = "data-qd-frozen";
+    // The charts whose tables keep every cell on one line (the dashboard's
+    // CSS reads the class): marked as soon as the chart is there, before its
+    // table is drawn and measured.
+    var WIDE = ["Registros por corregir", "Datos del cliente"], WIDE_CLASS = "qd-wide";
+    function mark() {
+      var holders = document.querySelectorAll(".dashboard-component-chart-holder:not(." + WIDE_CLASS + ")");
+      for (var i = 0; i < holders.length; i++) {
+        var title = holders[i].querySelector('.header-title, [data-test="editable-title"]');
+        if (title && WIDE.indexOf(label(title)) >= 0) holders[i].classList.add(WIDE_CLASS);
+      }
+    }
     function label(th) { return (th.textContent || "").replace(/\s+/g, " ").trim(); }
     function freeze() {
       var holders = document.querySelectorAll(".dashboard-component-chart-holder");
@@ -168,6 +183,10 @@
         var row = first.parentElement.children, at = Array.prototype.indexOf.call(row, first);
         var last = row[at + FROZEN - 1];
         if (!last) continue;
+        // Positions from the layout's own fractions: whole pixels (offsetLeft)
+        // left a sliver between two frozen cells for a scrolled column's
+        // text to show through.
+        var x0 = first.getBoundingClientRect().left;
         var left0 = first.offsetLeft, right = last.offsetLeft + last.offsetWidth;
         var tables = holder.querySelectorAll("table"), todo = [], tops = [];
         for (var t = 0; t < tables.length; t++) {
@@ -191,7 +210,7 @@
               var l = cells[c].offsetLeft, w = cells[c].offsetWidth;
               if (l >= right) break;
               if (w && l >= left0 && l + w <= right + 1) {
-                todo.push([cells[c], (l - left0) + "px", head, l + w >= right - 1,
+                todo.push([cells[c], (cells[c].getBoundingClientRect().left - x0).toFixed(2) + "px", head, l + w >= right - 1,
                            pivot && head ? rows[r].offsetTop : 0, cells[c].offsetHeight]);
               }
             }
@@ -211,10 +230,10 @@
           // The frozen header cells cover the pivot's header rows above them
           // too (white copies of themselves stacked up), where the scrolled
           // columns' titles would show.
-          // A white edge on the left covers the gap between two cells, where
-          // a scrolled cell's text would show through.
-          var shadows = (todo[k][3] ? ["inset -1px 0 0 #d9d9d9"] : []).concat(["-2px 0 0 #fff"]);
-          for (var up = todo[k][5]; todo[k][4] && todo[k][5] && up - todo[k][5] <= todo[k][4]; up += todo[k][5]) {
+          var shadows = todo[k][3] ? ["inset -1px 0 0 #d9d9d9"] : [];
+          // Copies a pixel apart overlap, so no sliver of a title shows
+          // between them (rows are fractions of a pixel high).
+          for (var up = todo[k][5] - 1; todo[k][4] && todo[k][5] > 1 && up - todo[k][5] < todo[k][4] + 1; up += todo[k][5] - 1) {
             shadows.push("0 -" + up + "px 0 #fff");
           }
           s.boxShadow = shadows.join(", ");
@@ -224,7 +243,8 @@
     var pending = null;
     function later() { if (!pending) pending = setTimeout(function () { pending = null; freeze(); }, 400); }
     function start() {
-      new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+      new MutationObserver(function () { mark(); later(); }).observe(document.body, { childList: true, subtree: true });
+      mark();
       window.addEventListener("resize", later);
       later();
     }
