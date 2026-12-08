@@ -49,7 +49,19 @@ COLUMNS = {
 CSS = (".qd-wide table th,\n"
        ".qd-wide table td { white-space: nowrap !important; }\n"
        ".qd-wide table:not(.pvtTable) { border-collapse: separate !important;"
-       " border-spacing: 0 !important; }\n")
+       " border-spacing: 0 !important; }\n"
+       # "Campos con error" (the user: "hay que corregir la columna larga"):
+       # at most two lines 300 px wide ending in "…", the whole list in the
+       # cell's tooltip. The script copies the cell's text into
+       # data-qd-short (and title); the cell's own text, which the pivot
+       # owns, is hidden, and the copy drawn and clamped after it.
+       ".qd-wide th[data-qd-short] { font-size: 0 !important;"
+       " white-space: normal !important; vertical-align: top; }\n"
+       ".qd-wide th[data-qd-short]::after { content: attr(data-qd-short);"
+       " font-size: var(--qd-fs, 12px); display: -webkit-box;"
+       " -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;"
+       " width: 300px; white-space: normal !important; overflow-wrap: anywhere;"
+       " text-align: left; }\n")
 
 # The most clients "Datos del cliente" shows at once (× their fields: a
 # page's cells, a query's rows).
