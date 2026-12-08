@@ -81,7 +81,10 @@
   column's text showed in the sliver between two frozen cells. The two charts are marked
   (class qd-wide, by their titles) as soon as they are on the page, before
   their tables are drawn: the dashboard's CSS keeps their cells on one line
-  (tools/dashboards/advisor_records.py). Only on dashboards.
+  (tools/dashboards/advisor_records.py). In the pivot, "Campos con error"
+  gets its text copied into data-qd-short and its tooltip: the dashboard's
+  CSS shows it in two lines at most, the whole list on hover. Only on
+  dashboards.
 #}
 <script nonce="{{ csp_nonce() }}">
   (function () {
@@ -98,6 +101,12 @@
         if (title && WIDE.indexOf(label(title)) >= 0) holders[i].classList.add(WIDE_CLASS);
       }
     }
+    // A pivot row header column that would be one very long line (the fields
+    // a client fails, often twenty): shown in at most two lines of a capped
+    // width ending in "…" (the dashboard's CSS draws the cell's
+    // data-qd-short), the whole list in its tooltip. The cell's own text is
+    // left as the pivot wrote it.
+    var CLAMP = ["Campos con error", "Fields in error"], SHORT = "data-qd-short";
     function label(th) { return (th.textContent || "").replace(/\s+/g, " ").trim(); }
     function freeze() {
       var holders = document.querySelectorAll(".dashboard-component-chart-holder");
@@ -115,7 +124,10 @@
         // text to show through.
         var x0 = first.getBoundingClientRect().left;
         var left0 = first.offsetLeft, right = last.offsetLeft + last.offsetWidth;
-        var tables = holder.querySelectorAll("table"), todo = [], tops = [];
+        var clampLeft = -1;
+        for (var x = 0; x < row.length; x++) if (CLAMP.indexOf(label(row[x])) >= 0) clampLeft = row[x].offsetLeft;
+        var stop = Math.max(right, clampLeft);
+        var tables = holder.querySelectorAll("table"), todo = [], tops = [], clamp = [];
         for (var t = 0; t < tables.length; t++) {
           var rows = tables[t].rows, pivot = /\bpvtTable\b/.test(tables[t].className);
           var stickyCells = false;
@@ -135,13 +147,23 @@
             }
             for (var c = 0; c < cells.length; c++) {
               var l = cells[c].offsetLeft, w = cells[c].offsetWidth;
-              if (l >= right) break;
+              if (l > stop) break;
+              if (!head && pivot && l === clampLeft && cells[c].tagName === "TH") {
+                clamp.push([cells[c], getComputedStyle(cells[0]).fontSize]);
+              }
+              if (l >= right) continue;
               if (w && l >= left0 && l + w <= right + 1) {
                 todo.push([cells[c], (cells[c].getBoundingClientRect().left - x0).toFixed(2) + "px", head, l + w >= right - 1,
                            pivot && head ? rows[r].offsetTop : 0, cells[c].offsetHeight]);
               }
             }
           }
+        }
+        for (var q = 0; q < clamp.length; q++) {
+          var el = clamp[q][0], text = el.textContent;
+          if (el.getAttribute(SHORT) === text) continue;
+          el.setAttribute(SHORT, text); el.title = text;
+          el.style.setProperty("--qd-fs", clamp[q][1]);
         }
         for (var u = 0; u < tops.length; u++) {
           var ts = tops[u][0].style;
@@ -170,7 +192,7 @@
     var pending = null;
     function later() { if (!pending) pending = setTimeout(function () { pending = null; freeze(); }, 400); }
     function start() {
-      new MutationObserver(function () { mark(); later(); }).observe(document.body, { childList: true, subtree: true });
+      new MutationObserver(function () { mark(); later(); }).observe(document.body, { childList: true, characterData: true, subtree: true });
       mark();
       window.addEventListener("resize", later);
       later();
