@@ -262,13 +262,22 @@ class QdSecurityManager(SupersetSecurityManager):
         again once on a clean transaction."""
         from sqlalchemy.exc import IntegrityError
 
-        account = userinfo.get("username") or "-"
-        with SESSION_REDIS.lock(f"qd:sign-in:{account}", timeout=60, blocking_timeout=30):
+        # The other sign-in may be waiting on Trino (the readable datasets):
+        # past the wait this one goes on unlocked, the retry still covering it.
+        lock = SESSION_REDIS.lock(f"qd:sign-in:{userinfo.get('username') or '-'}", timeout=120)
+        held = lock.acquire(blocking_timeout=60)
+        try:
             try:
                 return self._auth_user_oauth(userinfo)
             except IntegrityError:
                 self.session.rollback()
                 return self._auth_user_oauth(userinfo)
+        finally:
+            if held:
+                try:
+                    lock.release()
+                except Exception:  # noqa: BLE001 (expired: another took it)
+                    pass
 
     def _auth_user_oauth(self, userinfo):
         self._release_stale_email(userinfo.get("username"), userinfo.get("email"))
