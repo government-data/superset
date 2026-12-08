@@ -43,8 +43,13 @@ COLUMNS = {
 # before. image/head_custom_extra.html marks those two charts (class
 # qd-wide, by their titles, TEXTS) and keeps their first four columns (who
 # the client is, the last update) and the header in place as they scroll.
+# The table chart's borders separate, not collapsed: with collapsed borders
+# Chrome painted a scrolled column's text in the sliver between two frozen
+# cells.
 CSS = (".qd-wide table th,\n"
-       ".qd-wide table td { white-space: nowrap !important; }\n")
+       ".qd-wide table td { white-space: nowrap !important; }\n"
+       ".qd-wide table:not(.pvtTable) { border-collapse: separate !important;"
+       " border-spacing: 0 !important; }\n")
 
 # The most clients "Datos del cliente" shows at once (× their fields: a
 # page's cells, a query's rows).
