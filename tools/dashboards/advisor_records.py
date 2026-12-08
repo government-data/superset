@@ -36,13 +36,15 @@ COLUMNS = {
     "failing_fields": "Campos con error",
 }
 
-# The dashboard's own CSS: a table's columns as wide as their text, on
-# one line (the user: "amplíe las columnas completas a su tamaño, se ven
-# las columnas amontonadas"); a table wider than its chart scrolls
-# sideways. The first four columns (who the client is, the last update)
-# and the header stay in place while it scrolls: image/head_custom_extra.html.
-CSS = (".dashboard-component-chart-holder table th,\n"
-       ".dashboard-component-chart-holder table td { white-space: nowrap !important; }\n")
+# The dashboard's own CSS: the tab's two tables keep every cell on one
+# line, so a column is as wide as its text (the user: "amplíe las columnas
+# completas a su tamaño, se ven las columnas amontonadas") and a table
+# wider than its chart scrolls sideways; the other tabs' tables wrap as
+# before. image/head_custom_extra.html marks those two charts (class
+# qd-wide, by their titles, TEXTS) and keeps their first four columns (who
+# the client is, the last update) and the header in place as they scroll.
+CSS = (".qd-wide table th,\n"
+       ".qd-wide table td { white-space: nowrap !important; }\n")
 
 # The most clients "Datos del cliente" shows at once (× their fields: a
 # page's cells, a query's rows).
