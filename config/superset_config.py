@@ -554,7 +554,13 @@ def _readable_datasets():
     table the datasets read is validated once as them (`SELECT *`, so a
     table with a column they may not read counts as refused), several at
     once on connections of their own, and a dataset is theirs when Trino
-    lets them read all of its tables."""
+    lets them read all of its tables.
+
+    Only Trino's answer about the table counts: a refusal or no such table
+    (a user error) is a no; a busy or failing Trino (queue full, time out,
+    the rules endpoint down, a dropped connection) is asked again, and a
+    table still unanswered is left out of this sign-in only: the second
+    value is False then, and the caller does not remember the result."""
     from concurrent.futures import ThreadPoolExecutor
 
     import jwt
@@ -601,26 +607,45 @@ def _readable_datasets():
                 if not (not t.db and t.name in ctes)}
 
     def selectable(pair):
+        """True (readable), False (Trino refused it, or no such table) or
+        None (no answer: Trino busy or failing)."""
+        from trino.exceptions import TrinoUserError
+
         schema, name = pair
-        conn = connect(schema)
+        try:
+            conn = connect(schema)
+        except Exception:  # noqa: BLE001
+            return None
         try:
             cursor = conn.cursor()
             cursor.execute(f'EXPLAIN (TYPE VALIDATE) SELECT * FROM "{schema}"."{name}"')
             cursor.fetchall()
             return True
-        except Exception:  # noqa: BLE001  Trino refused it (access denied), or no such table
+        except TrinoUserError:  # access denied, no such table or schema
             return False
+        except Exception:  # noqa: BLE001  no answer about the table
+            return None
         finally:
             conn.close()
 
     started = time.time()
     reads = {t.id: read_tables(t) for t in tables}
     distinct = sorted({pair for r in reads.values() if r for pair in r}, key=str)
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        allowed = {pair for pair, ok in zip(distinct, pool.map(selectable, distinct)) if ok}
-    logging.getLogger(__name__).info(
-        "readable datasets: %d of %d tables in %.1fs", len(allowed), len(distinct), time.time() - started)
-    return [t for t in tables if reads[t.id] and reads[t.id] <= allowed]
+    allowed, unknown = set(), distinct
+    for attempt, pause in enumerate(READS_RETRY_PAUSES + (None,)):
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            answers = list(zip(unknown, pool.map(selectable, unknown)))
+        allowed |= {pair for pair, ok in answers if ok}
+        unknown = [pair for pair, ok in answers if ok is None]
+        if not unknown or pause is None:
+            break
+        time.sleep(pause)
+    log = logging.getLogger(__name__)
+    log.info("readable datasets: %d of %d tables in %.1fs", len(allowed), len(distinct), time.time() - started)
+    if unknown:
+        log.warning("readable datasets: %d of %d tables unanswered by Trino after %d tries, left out of this "
+                    "sign-in and not remembered", len(unknown), len(distinct), attempt + 1)
+    return [t for t in tables if reads[t.id] and reads[t.id] <= allowed], not unknown
 
 
 def _advisor_codes():
@@ -683,6 +708,8 @@ DELEGATE_ROLE = "QD Advisor Delegate"
 # The Trino connection superset-init makes (init/superset_init.py's DATABASE).
 READS_DATABASE = "Quality results"
 READS_CACHE_SECONDS = 600
+# The pauses before asking Trino again about tables it did not answer.
+READS_RETRY_PAUSES = (1.0, 3.0)
 
 
 def _cached_readable(account):
@@ -702,10 +729,12 @@ def _cached_readable(account):
         ids = json.loads(hit)
         return db.session.query(SqlaTable).filter(SqlaTable.id.in_(ids)).all() if ids else []
     try:
-        readable = _readable_datasets()
+        readable, complete = _readable_datasets()
     except Exception as e:  # noqa: BLE001
         logging.getLogger(__name__).warning("readable datasets not checked: %s", e)
         return []
+    if not complete:
+        return readable
     try:
         SESSION_REDIS.setex(key, READS_CACHE_SECONDS, json.dumps([t.id for t in readable]))
     except Exception:  # noqa: BLE001
