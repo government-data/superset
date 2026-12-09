@@ -19,12 +19,14 @@ import time
 from urllib.parse import quote
 
 import requests
-from flask import g, has_request_context, jsonify, redirect, request, session, url_for
+from flask import current_app, g, has_request_context, jsonify, redirect, request, session, url_for
 from flask_appbuilder import expose
 from flask_appbuilder.const import FLAMSG_ERR_SEC_ACCESS_DENIED
 from flask_appbuilder.security.manager import AUTH_OAUTH
 from flask_appbuilder.security.views import AuthOAuthView
 from superset.security import SupersetSecurityManager
+
+from qd_limits import RATE_LIMIT_SIGN_IN, client_address, rate_limit, rate_limit_key
 
 E = os.environ.get
 SECRETS = E("QD_SECRETS_PATH", "/run/secrets")
@@ -241,6 +243,14 @@ class QdSecurityManager(SupersetSecurityManager):
     register_superset_auth_view = False
     authoauthview = QdAuthOAuthView
 
+    def register_views(self):
+        """The sign-in's routes (/login/, /oauth-authorized/, /oauth-renew/,
+        every method) limited per client address: Flask-AppBuilder limits
+        only their POST, which the provider's sign-in never makes."""
+        super().register_views()
+        if current_app.config.get("RATELIMIT_ENABLED"):
+            self.limiter.limit(RATE_LIMIT_SIGN_IN, key_func=client_address)(self.auth_view.blueprint)
+
     def oauth_user_info(self, provider, response=None):
         claims = (response or {}).get("userinfo") or {}
         # The person's access token, for the Trino check of what they may
@@ -453,6 +463,10 @@ DATA_CACHE_CONFIG = {"CACHE_TYPE": "RedisCache", "CACHE_DEFAULT_TIMEOUT": DATA_C
 FILTER_STATE_CACHE_CONFIG = dict(CACHE_CONFIG, CACHE_KEY_PREFIX="filter_")
 EXPLORE_FORM_DATA_CACHE_CONFIG = dict(CACHE_CONFIG, CACHE_KEY_PREFIX="explore_")
 RATELIMIT_STORAGE_URI = _VALKEY + "/2"
+
+# --- Rate limits: per person, the sign-in per client address (qd_limits) --------
+RATELIMIT_KEY_FUNC = rate_limit_key
+RATELIMIT_APPLICATION = rate_limit
 
 # Sessions server-side in Valkey (decision 0089, point 5 as ruled): the
 # cookie holds a session id; the person's access token never travels in it.

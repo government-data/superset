@@ -1,5 +1,6 @@
 *
 !config/superset_config.py
+!config/qd_limits.py
 !init/superset_init.py
 !init/superset_config_import.py
 !init/shipped_assets.py

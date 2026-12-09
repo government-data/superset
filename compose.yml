@@ -96,6 +96,12 @@ x-superset: &superset
     QD_TRINO_CA_FILE: /run/qd-node/ca.crt
     # Gunicorn's processes (image/gunicorn_conf.py): empty, half the CPUs.
     SUPERSET_WORKERS: ${SUPERSET_WORKERS:-}
+    # Rate limits (config/superset_config.py), as flask-limiter writes them:
+    # empty, the module's (a person 100 per second, a client address without
+    # a person 200, the sign-in's routes 50 per client address).
+    QD_RATE_LIMIT_PERSON: ${QD_RATE_LIMIT_PERSON:-}
+    QD_RATE_LIMIT_CLIENT: ${QD_RATE_LIMIT_CLIENT:-}
+    QD_RATE_LIMIT_SIGN_IN: ${QD_RATE_LIMIT_SIGN_IN:-}
   extra_hosts:
     - "${QD_CAP_SQL_QUERY_HOST:?}:host-gateway"
   volumes:
