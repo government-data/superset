@@ -43,7 +43,7 @@
     "time_range": "No filter",
     "viz_type": "table"
   },
-  "query_context": null,
+  "query_context": "{\"datasource\": {\"id\": 0, \"type\": \"table\"}, \"force\": false, \"form_data\": {\"adhoc_filters\": [], \"all_columns\": [\"group_label\", \"before_share\", \"now_share\", \"change\"], \"annotation_layers\": [], \"column_config\": {\"before_share\": {\"d3NumberFormat\": \".1%\"}, \"change\": {\"d3NumberFormat\": \"+.1%\"}, \"now_share\": {\"d3NumberFormat\": \".1%\"}}, \"dashboards\": [], \"datasource\": \"0__table\", \"extra_form_data\": {}, \"force\": false, \"groupby\": [], \"include_search\": true, \"metrics\": [], \"order_by_cols\": [\"[\\\"change_rank\\\", true]\"], \"percent_metrics\": [], \"query_mode\": \"raw\", \"result_format\": \"json\", \"result_type\": \"full\", \"row_limit\": 10000, \"server_page_length\": 20, \"server_pagination\": false, \"show_cell_bars\": true, \"table_timestamp_format\": \"%Y-%m-%d\", \"time_range\": \"No filter\", \"viz_type\": \"table\"}, \"queries\": [{\"annotation_layers\": [], \"applied_time_extras\": {}, \"columns\": [\"group_label\", \"before_share\", \"now_share\", \"change\"], \"custom_form_data\": {}, \"custom_params\": {}, \"extras\": {\"having\": \"\", \"where\": \"\"}, \"filters\": [], \"group_others_when_limit_reached\": false, \"order_desc\": true, \"orderby\": [[\"change_rank\", true]], \"post_processing\": [], \"row_limit\": 10000, \"series_limit\": 0, \"time_offsets\": [], \"time_range\": \"No filter\", \"url_params\": {}}], \"result_format\": \"json\", \"result_type\": \"full\"}",
   "slice_name": "Grupos que más cambiaron (tabla)",
   "uuid": "bac208b9-db49-5984-849e-5cc8a4436093",
   "version": "1.0.0",

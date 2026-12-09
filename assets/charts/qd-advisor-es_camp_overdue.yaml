@@ -28,7 +28,7 @@
     "viz_type": "big_number_total",
     "y_axis_format": ",d"
   },
-  "query_context": null,
+  "query_context": "{\"datasource\": {\"id\": 0, \"type\": \"table\"}, \"force\": false, \"form_data\": {\"adhoc_filters\": [], \"annotation_layers\": [], \"currency_format\": {}, \"dashboards\": [], \"datasource\": \"0__table\", \"extra_form_data\": {}, \"force\": false, \"force_timestamp_formatting\": false, \"header_font_size\": 0.4, \"metric\": {\"expressionType\": \"SQL\", \"hasCustomLabel\": true, \"label\": \"Hallazgos vencidos\", \"optionName\": \"metric_90d65fb7\", \"sqlExpression\": \"SUM(overdue)\"}, \"result_format\": \"json\", \"result_type\": \"full\", \"show_metric_name\": false, \"subtitle\": \"\", \"subtitle_font_size\": 0.15, \"time_format\": \"smart_date\", \"time_range\": \"No filter\", \"viz_type\": \"big_number_total\", \"y_axis_format\": \",d\"}, \"queries\": [{\"annotation_layers\": [], \"applied_time_extras\": {}, \"columns\": [], \"custom_form_data\": {}, \"custom_params\": {}, \"extras\": {\"having\": \"\", \"where\": \"\"}, \"filters\": [], \"group_others_when_limit_reached\": false, \"metrics\": [{\"expressionType\": \"SQL\", \"hasCustomLabel\": true, \"label\": \"Hallazgos vencidos\", \"optionName\": \"metric_90d65fb7\", \"sqlExpression\": \"SUM(overdue)\"}], \"order_desc\": true, \"series_limit\": 0, \"time_range\": \"No filter\", \"url_params\": {}}], \"result_format\": \"json\", \"result_type\": \"full\"}",
   "slice_name": "Vencidos ahora",
   "uuid": "0083dca9-9553-5242-9593-410e240ccb38",
   "version": "1.0.0",

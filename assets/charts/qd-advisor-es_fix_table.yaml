@@ -43,7 +43,7 @@
     "time_range": "No filter",
     "viz_type": "table"
   },
-  "query_context": null,
+  "query_context": "{\"datasource\": {\"id\": 0, \"type\": \"table\"}, \"force\": false, \"form_data\": {\"adhoc_filters\": [], \"all_columns\": [\"field\", \"rule\", \"rule_text\", \"dimension\", \"severity\", \"open\", \"new\", \"failures\", \"priority\"], \"annotation_layers\": [], \"column_config\": {\"priority\": {\"d3NumberFormat\": \",.2f\"}}, \"dashboards\": [], \"datasource\": \"0__table\", \"extra_form_data\": {}, \"force\": false, \"groupby\": [], \"include_search\": true, \"metrics\": [], \"order_by_cols\": [\"[\\\"priority\\\", false]\", \"[\\\"open\\\", false]\"], \"percent_metrics\": [], \"query_mode\": \"raw\", \"result_format\": \"json\", \"result_type\": \"full\", \"row_limit\": 10000, \"server_page_length\": 20, \"server_pagination\": false, \"show_cell_bars\": true, \"table_timestamp_format\": \"%Y-%m-%d\", \"time_range\": \"No filter\", \"viz_type\": \"table\"}, \"queries\": [{\"annotation_layers\": [], \"applied_time_extras\": {}, \"columns\": [\"field\", \"rule\", \"rule_text\", \"dimension\", \"severity\", \"open\", \"new\", \"failures\", \"priority\"], \"custom_form_data\": {}, \"custom_params\": {}, \"extras\": {\"having\": \"\", \"where\": \"\"}, \"filters\": [], \"group_others_when_limit_reached\": false, \"order_desc\": true, \"orderby\": [[\"priority\", false], [\"open\", false]], \"post_processing\": [], \"row_limit\": 10000, \"series_limit\": 0, \"time_offsets\": [], \"time_range\": \"No filter\", \"url_params\": {}}], \"result_format\": \"json\", \"result_type\": \"full\"}",
   "slice_name": "Qué corregir (detalle)",
   "uuid": "a8cab50c-e115-5528-9337-84317589530c",
   "version": "1.0.0",
