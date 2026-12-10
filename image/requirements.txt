@@ -1,0 +1,6 @@
+# What image/Dockerfile adds to Apache Superset's own environment, each pinned:
+# the Trino driver, the OIDC client library and the PostgreSQL driver. Read
+# by the Dockerfile (uv pip install -r), pip-audit in CI and Renovate.
+trino==0.340.0
+authlib==1.9.4
+psycopg2-binary==2.9.9
