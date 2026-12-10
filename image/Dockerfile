@@ -7,9 +7,26 @@
 FROM apache/superset:6.1.0@sha256:16b50bbef6648912a79e3293d418fefa743ce555d36c5af6b85d859119ed7f88
 
 USER root
+# Debian's security fixes the base has not taken (perl-base, libbrotli1, …:
+# Trivy, sdk decision 0031), within the base's Debian release; the C
+# development headers (libc6-dev, linux-libc-dev, libsasl2-dev) out: nothing
+# compiles at run time, and linux-libc-dev carried kernel CVEs (the kernel is
+# the host's) some of which Debian has no fix for.
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get -y --no-install-recommends upgrade \
+ && apt-get -y purge libc6-dev linux-libc-dev libsasl2-dev \
+ && apt-get clean && rm -rf /var/lib/apt/lists/*
+# The base's uv (the installer, /usr/local) trusts a compromised CA in its
+# bundled store before 0.13.4: a fixed one first, then it installs the rest.
+RUN --mount=type=bind,source=image/requirements.txt,target=/tmp/requirements.txt \
+    /usr/local/bin/python -m pip install --no-cache-dir --disable-pip-version-check \
+      "$(grep -E '^uv==' /tmp/requirements.txt)"
 # The pins live in image/requirements.txt (pip-audit and Renovate read it).
 RUN --mount=type=bind,source=image/requirements.txt,target=/tmp/requirements.txt \
-    uv pip install --python /app/.venv/bin/python --no-cache -r /tmp/requirements.txt
+    grep -vE '^uv==' /tmp/requirements.txt >/tmp/venv-requirements.txt \
+ && uv pip install --python /app/.venv/bin/python --no-cache -r /tmp/venv-requirements.txt \
+ && rm /tmp/venv-requirements.txt \
+ && uv pip check --python /app/.venv/bin/python
 # The Spanish catalogue (core decision 0094): the upstream image ships the
 # .po only. The backend's .mo with pybabel; it reports a few malformed
 # entries (it skips them and exits non-zero), so the check is that the .mo
