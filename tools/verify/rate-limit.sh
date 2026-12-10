@@ -8,7 +8,7 @@
 # a limit of its own on the sign-in's routes per client address.
 #
 # Runs the module's image, built from this checkout, with its real
-# configuration behind a Traefik v3.6 stand-in of the core's route
+# configuration behind a Traefik v3.7 stand-in of the core's route
 # (`PathPrefix(/bi/)`, TLS, no forwarded header trusted, as the core's
 # public entry point), PostgreSQL 16 and Valkey; a discovery-only provider.
 # People's sessions are written with Superset's own session store (no
@@ -26,8 +26,8 @@ P=qs-verify-bi-ratelimit
 APP=qd.verify.example
 IMAGE=$P:image
 POSTGRES=postgres:16-alpine
-VALKEY=valkey/valkey:9.0.8-alpine
-TRAEFIK=traefik:v3.6
+VALKEY=valkey/valkey:9.2.2-alpine
+TRAEFIK=traefik:v3.7
 D=$(mktemp -d)
 PASSED=0
 FAILED=0

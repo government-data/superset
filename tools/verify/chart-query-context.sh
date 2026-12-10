@@ -22,7 +22,7 @@ cd "$(dirname "$0")/../.." || exit 1
 P=qs-verify-bi-qc
 IMAGE=$P:image
 POSTGRES=postgres:16-alpine
-VALKEY=valkey/valkey:9.0.8-alpine
+VALKEY=valkey/valkey:9.2.2-alpine
 D=$(mktemp -d)
 
 cleanup() {
