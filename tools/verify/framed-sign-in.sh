@@ -6,7 +6,7 @@
 #
 # Runs the module's image, built from this checkout, with its real
 # configuration (`superset db upgrade` and `superset init`, no Trino) behind
-# a Traefik v3.6 stand-in of the core's route (`PathPrefix(/bi/)`, TLS, the
+# a Traefik v3.7 stand-in of the core's route (`PathPrefix(/bi/)`, TLS, the
 # core's `module-headers` middleware: X-Frame-Options SAMEORIGIN), with
 # PostgreSQL 16 and Valkey. A Node stand-in of the core (framed-standin.mjs)
 # is its OIDC provider (RS256 id tokens; a session cookie SameSite=Strict,
@@ -29,8 +29,8 @@ ISSUER_PORT=${ISSUER_PORT:-18480}
 ORIGIN=https://$APP:$HTTPS_PORT
 IMAGE=$P:image
 POSTGRES=postgres:16-alpine
-VALKEY=valkey/valkey:9.0.8-alpine
-TRAEFIK=traefik:v3.6
+VALKEY=valkey/valkey:9.2.2-alpine
+TRAEFIK=traefik:v3.7
 D=$(mktemp -d)
 FAILED=0
 
