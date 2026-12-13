@@ -31,16 +31,20 @@ RUN --mount=type=bind,source=image/requirements.txt,target=/tmp/requirements.txt
 # .po only. The backend's .mo with pybabel; it reports a few malformed
 # entries (it skips them and exits non-zero), so the check is that the .mo
 # is written. The frontend's pack (messages.json) with image/po2json.py.
-# Upstream's fuzzy "Filters and controls" reads "Controles adicionales": the
-# dashboards' filter bar says "Filtros y controles".
+# Upstream's "Filters and controls" is fuzzy and reads "Controles
+# adicionales": the dashboards' filter bar says "Filtros y controles", the
+# fuzzy flag dropped (both the .mo and the pack leave fuzzy entries out, so
+# the bar stayed in English), and the pack is checked to carry it.
 RUN --mount=type=bind,source=image/po2json.py,target=/tmp/po2json.py \
     cd /app/superset/translations \
- && sed -i '/^msgid "Filters and controls"$/{n;s/^msgstr .*/msgstr "Filtros y controles"/}' \
+ && sed -i -e '/^#, fuzzy$/{N;s/^#, fuzzy\n\(msgid "Filters and controls"\)$/\1/}' \
+      -e '/^msgid "Filters and controls"$/{n;s/^msgstr .*/msgstr "Filtros y controles"/}' \
       es/LC_MESSAGES/messages.po \
  && grep -q '^msgstr "Filtros y controles"$' es/LC_MESSAGES/messages.po \
  && { /app/.venv/bin/pybabel compile -d . -l es || true; } \
  && test -s es/LC_MESSAGES/messages.mo \
- && /app/.venv/bin/python /tmp/po2json.py es/LC_MESSAGES/messages.po es/LC_MESSAGES/messages.json es
+ && /app/.venv/bin/python /tmp/po2json.py es/LC_MESSAGES/messages.po es/LC_MESSAGES/messages.json es \
+ && grep -qF '"Filters and controls": ["Filtros y controles"]' es/LC_MESSAGES/messages.json
 # No brand logo in Superset's top bar (image/head_custom_extra.html):
 # Superset's hook for a deployment's markup in every page's head.
 COPY --chown=root:root --chmod=0444 image/head_custom_extra.html /app/superset/templates/head_custom_extra.html
