@@ -19,6 +19,20 @@
     },
     {
       "advanced_data_type": null,
+      "column_name": "cut_first",
+      "description": null,
+      "expression": null,
+      "extra": {},
+      "filterable": true,
+      "groupby": true,
+      "is_active": true,
+      "is_dttm": false,
+      "python_date_format": null,
+      "type": "BIGINT",
+      "verbose_name": "Orden del filtro de cortes"
+    },
+    {
+      "advanced_data_type": null,
       "column_name": "dataset",
       "description": null,
       "expression": null,
@@ -79,13 +93,26 @@
       "metric_type": null,
       "verbose_name": "Gráficos que aplican (orden del filtro)",
       "warning_text": null
+    },
+    {
+      "currency": null,
+      "d3format": null,
+      "description": null,
+      "expression": "MAX(cut_first)",
+      "extra": {
+        "warning_markdown": null
+      },
+      "metric_name": "cut_first",
+      "metric_type": null,
+      "verbose_name": "Orden del filtro de cortes",
+      "warning_text": null
     }
   ],
   "normalize_columns": false,
   "offset": 0,
   "params": null,
   "schema": "quality_gold",
-  "sql": "SELECT r.dataset, r.cut,\n  coalesce(a.met, 0) + dense_rank() OVER (ORDER BY r.dataset DESC) / 10000.0 AS opens_first\nFROM (SELECT DISTINCT dataset, cut FROM quality_gold.v_rule_results) r\nLEFT JOIN (SELECT dataset, cut, count_if(met) AS met FROM quality_gold.v_dataset_charts\n  GROUP BY dataset, cut) a ON a.dataset = r.dataset AND a.cut = r.cut",
+  "sql": "SELECT dataset, cut, opens_first,\n  CAST(round(max(opens_first) OVER (PARTITION BY dataset) * 10000) AS bigint) * 100000\n    + date_diff('day', DATE '1970-01-01', cut) AS cut_first\nFROM (SELECT r.dataset, r.cut,\n  coalesce(a.met, 0) + dense_rank() OVER (ORDER BY r.dataset DESC) / 10000.0 AS opens_first\nFROM (SELECT DISTINCT dataset, cut FROM quality_gold.v_rule_results) r\nLEFT JOIN (SELECT dataset, cut, count_if(met) AS met FROM quality_gold.v_dataset_charts\n  GROUP BY dataset, cut) a ON a.dataset = r.dataset AND a.cut = r.cut) runs",
   "table_name": "qd_quality_runs_es",
   "template_params": null,
   "uuid": "d529ee16-cad3-52d9-a676-dafbcf2413a8",
