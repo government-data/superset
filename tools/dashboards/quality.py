@@ -180,6 +180,7 @@ TABS = {"es": [("summary", "Resumen"), ("dimensions", "Dimensiones"),
 def dashboards():
     return [{"lang": lang, "slug": f"qd-quality-{lang}", "uuid": DASHBOARD_UUIDS[lang],
              "filter_dataset": f"runs_{lang}", "filter_sort_metric": "opens_first",
+             "filter_cut_sort_metric": "cut_first",
              "texts": TEXTS[lang], "tabs": TABS[lang],
              "label_colors": {**label_colours(lang), **entity_module().label_colours(lang),
                               **groups_module().label_colours(lang),

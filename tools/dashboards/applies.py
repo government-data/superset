@@ -33,6 +33,7 @@ LANGS = q.LANGS
 
 COLUMNS = {"es": {"dataset": "Conjunto de datos", "cut": "Corte", "chart": "Gráfico (clave)",
                   "opens_first": "Gráficos que aplican (orden del filtro)",
+                  "cut_first": "Orden del filtro de cortes",
                   "met": "Aplica (sí o no)", "chart_label": "Gráfico", "state": "Estado",
                   "position": "Orden"}}
 
@@ -108,14 +109,29 @@ def applies_select(lang):
 # datasets by it, the most first, and the dashboard opens on that one, not
 # on the first in the alphabet (a reference without key fields, whose tabs
 # would mostly say "No aplica").
+# `cut_first` orders the cut filter: the dataset's place in the dataset
+# filter first (its highest `opens_first`, in 1/10000 steps), then the cut's
+# day. Superset picks the cut filter's first value from its own query
+# before the dataset filter's value reaches it (the cascade comes later and
+# is only shown, never applied, until someone presses Apply): sorted by
+# date alone that first value is the newest cut of any dataset, and when
+# the dataset the dashboard opens on has no cut that day every chart said
+# "No data". Sorted by `cut_first` the unfiltered first value is the newest
+# cut of the dataset the dashboard opens on, the one the cascade then
+# shows; within one dataset it is still the newest cut first.
 RUNS = (
-    "SELECT r.dataset, r.cut,\n"
+    "SELECT dataset, cut, opens_first,\n"
+    "  CAST(round(max(opens_first) OVER (PARTITION BY dataset) * 10000) AS bigint) * 100000\n"
+    "    + date_diff('day', DATE '1970-01-01', cut) AS cut_first\n"
+    "FROM (SELECT r.dataset, r.cut,\n"
     "  coalesce(a.met, 0) + dense_rank() OVER (ORDER BY r.dataset DESC) / 10000.0 AS opens_first\n"
     "FROM (SELECT DISTINCT dataset, cut FROM quality_gold.v_rule_results) r\n"
     "LEFT JOIN (SELECT dataset, cut, count_if(met) AS met FROM quality_gold.v_dataset_charts\n"
-    "  GROUP BY dataset, cut) a ON a.dataset = r.dataset AND a.cut = r.cut")
+    "  GROUP BY dataset, cut) a ON a.dataset = r.dataset AND a.cut = r.cut) runs")
 # The dataset filter's order: a dataset's newest count across its cuts.
 OPENS_FIRST = {"metric_name": "opens_first", "expression": "MAX(opens_first)"}
+# The cut filter's order (above).
+CUT_FIRST = {"metric_name": "cut_first", "expression": "MAX(cut_first)"}
 
 
 def datasets():
@@ -123,8 +139,10 @@ def datasets():
     for lang in LANGS:
         c = COLUMNS[lang]
         out.append({"key": f"runs_{lang}", "name": f"qd_quality_runs_{lang}", "sql": RUNS,
-                    "dttm": None, "metrics": [{**OPENS_FIRST, "verbose_name": c["opens_first"]}],
-                    "columns": [(k, ty, c[k]) for k, ty in q.KEYS + [("opens_first", "DOUBLE")]]})
+                    "dttm": None, "metrics": [{**OPENS_FIRST, "verbose_name": c["opens_first"]},
+                                                {**CUT_FIRST, "verbose_name": c["cut_first"]}],
+                    "columns": [(k, ty, c[k]) for k, ty in
+                                q.KEYS + [("opens_first", "DOUBLE"), ("cut_first", "BIGINT")]]})
         cols = q.KEYS + [("chart", V), ("met", "BOOLEAN"), ("chart_label", V), ("state", V),
                          ("position", B)]
         out.append({"key": f"applies_{lang}", "name": f"qd_quality_applies_{lang}",
