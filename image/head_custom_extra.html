@@ -19,6 +19,45 @@
   }
 </style>
 {#
+  The application root once. Superset 6.1.0's router runs under the root
+  (basename /bi), yet some of its own calls hand it a path that already
+  carries the root (ensureAppRoot): the "Query" button of Saved queries and
+  the home page's "SQL query" push /bi/sqllab?new=true, which the router
+  makes /bi/bi/sqllab?new=true, and a saved query's link does the same. The
+  page drew Superset's "Page not found", and the shell's address mirrored
+  it (/apps/bi-superset/bi/sqllab…), so a reload or a bookmark failed too.
+  No page of Superset lives under /bi/bi/: the server sends such an
+  address to the root's (superset_config.py, _root_once); in the page a
+  push or replace there is written at the root's and told to the router as
+  a move of the browser (popstate), which reads the address again, and an
+  address there at load (none should come) is mended before the router
+  reads it. Runs first, so the frame check below sees the address mended.
+#}
+<script nonce="{{ csp_nonce() }}">
+  (function () {
+    var twice = /^\/bi\/bi(\/|$)/;
+    var mend = function (url) {
+      var u;
+      try { u = new URL(String(url), window.location.href); } catch (e) { return null; }
+      if (u.origin !== window.location.origin || !twice.test(u.pathname)) return null;
+      return u.pathname.replace(twice, "/bi$1") + u.search + u.hash;
+    };
+    var here = mend(window.location.href);
+    if (here !== null) window.history.replaceState(window.history.state, "", here);
+    ["pushState", "replaceState"].forEach(function (name) {
+      var original = window.history[name];
+      window.history[name] = function (state, title, url) {
+        var mended = url == null ? null : mend(url);
+        if (mended === null) return original.apply(this, arguments);
+        original.call(this, state, title, mended);
+        setTimeout(function () {
+          window.dispatchEvent(new PopStateEvent("popstate", { state: state }));
+        }, 0);
+      };
+    });
+  })();
+</script>
+{#
   Superset lives in the core's frame (/apps/bi-superset/…), whose top bar
   carries the apps' menu and the sign-out. Opened on its own (a campaign
   e-mail's link, a bookmark, an old tab), it had neither: so a page shown
