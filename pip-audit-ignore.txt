@@ -1,0 +1,51 @@
+# Exceptions to the pip-audit job (.github/pip-audit.sh, sdk decision 0031,
+# the user's ruling of 2026-12-10: upgrade where fixed, else a dated
+# exception). One advisory per line: ID, expiry (YYYY-MM-DD), package and
+# why. A line without an expiry or a reason, or past its expiry, fails the
+# job; an advisory not listed here fails it too.
+PYSEC-2026-4327 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4328 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4326 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4339 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4340 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4343 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4334 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4337 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4341 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4330 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4338 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4335 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4336 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4331 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4332 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4329 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4333 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4342 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4363 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-p4wg-p73j-c528 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-65qm-jvmh-6pqg 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-q45j-58j2-45rg 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-462x-pgg6-55fp 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-c6hw-5grf-ff96 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-vx6w-vv9f-6gvg 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-w889-685w-c8fh 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-j4m9-6w36-pw47 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-fc9g-5qg7-mf45 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-22hg-r758-rrw9 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-74r2-7ff9-mjj2 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-254f-3936-288h 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-jg86-v3jv-hrpm 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-f2g6-542v-9j58 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-5xm2-6676-qcp9 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-gg2r-wvfm-q9rx 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-332p-7hrc-92wf 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-24rc-8hj2-v98c 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-mrfp-p49p-3hf2 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-g7cr-3p24-7wf7 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-78g4-xqwv-q3g8 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-xcvg-w56q-r89m 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+GHSA-wqgw-9xfh-qf2g 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
+PYSEC-2026-4404 2027-03-10 orjson 3.13.0: no fixed version published; pulled by trino==0.340.0
+PYSEC-2026-4405 2027-03-10 orjson 3.13.0: no fixed version published; pulled by trino==0.340.0
+PYSEC-2026-4403 2027-03-10 orjson 3.13.0: no fixed version published; pulled by trino==0.340.0
+PYSEC-2026-4406 2027-03-10 orjson 3.13.0: no fixed version published; pulled by trino==0.340.0
