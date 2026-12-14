@@ -19,7 +19,7 @@
 # e-mail is released, never its row handed over.
 #
 # Runs the module's image, built from this checkout, with its real
-# configuration behind a Traefik v3.6 stand-in of the core's route
+# configuration behind a Traefik v3.7 stand-in of the core's route
 # (`PathPrefix(/bi/)`, TLS), with PostgreSQL 16 and Valkey, and a stand-in
 # provider that serves only its discovery document. Checks the redirects,
 # the authorize request's redirect_uri and the error page's link, and the
@@ -37,8 +37,8 @@ P=qs-verify-bi-approot
 APP=qd.verify.example
 IMAGE=$P:image
 POSTGRES=postgres:16-alpine
-VALKEY=valkey/valkey:9.0.8-alpine
-TRAEFIK=traefik:v3.6
+VALKEY=valkey/valkey:9.2.2-alpine
+TRAEFIK=traefik:v3.7
 D=$(mktemp -d)
 PASSED=0
 FAILED=0

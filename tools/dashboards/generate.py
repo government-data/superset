@@ -33,6 +33,7 @@ import emails  # noqa: E402
 import entity  # noqa: E402
 import groups  # noqa: E402
 import quality  # noqa: E402
+from query_context import query_context  # noqa: E402
 import sfc  # noqa: E402
 
 DEFINITIONS = (dimensions, quality, entity, sfc, groups, emails, applies, advisors)
@@ -160,7 +161,8 @@ def dashboard_file(board, charts, datasets):
         by_field = datasets[board["filter_dataset"]]["uuid"]
         filters = [native_filter("dataset", t["filter_dataset"], "dataset", by_field,
                                  sort_metric=board.get("filter_sort_metric")),
-                   native_filter("cut", t["filter_cut"], "cut", by_field, parent="dataset")]
+                   native_filter("cut", t["filter_cut"], "cut", by_field, parent="dataset",
+                                 sort_metric=board.get("filter_cut_sort_metric"))]
     return {"dashboard_title": t["title"], "description": None, "css": board.get("css", ""), "slug": board["slug"],
             "certified_by": None, "certification_details": None, "published": True,
             "uuid": board["uuid"], "position": position(t["title"], charts, board.get("tabs")),
@@ -194,7 +196,8 @@ def files():
             out[f"charts/{board['slug']}_{ch['key']}.yaml"] = {
                 "slice_name": ch["title"], "description": ch.get("description"),
                 "certified_by": None, "certification_details": None,
-                "viz_type": params["viz_type"], "params": params, "query_context": None,
+                "viz_type": params["viz_type"], "params": params,
+                "query_context": query_context(params),
                 "cache_timeout": None, "uuid": ch["uuid"], "version": "1.0.0",
                 "dataset_uuid": datasets[ch["dataset"]]["uuid"]}
         out[f"dashboards/{board['slug']}.yaml"] = dashboard_file(board, charts, datasets)

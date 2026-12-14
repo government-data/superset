@@ -6,11 +6,9 @@ name: bi-superset
 version: 0.2.0
 
 # Superset reads the lake's gold layer only through Trino, as the person
-# (core decision 0089, point 3). The gold tables as a contract
-# (`quality-results`, its Open 7) come with the shipped dashboards. The
-# provider's endpoint reaches the .env as QD_CAP_SQL_QUERY_* (quality-sdk
-# agent 0.21.3; engine-trino 0.1.4 declares it), and superset-init makes
-# the Trino connection from it.
+# (core decision 0089, point 3). The provider's endpoint reaches the .env
+# as QD_CAP_SQL_QUERY_* (quality-sdk agent 0.21.3; engine-trino 0.1.4
+# declares it), and superset-init makes the Trino connection from it.
 requires:
   # The core it runs against (sdk decision 0026: every module requires
   # it; its /v1 API as of 1.4.0).
@@ -19,6 +17,17 @@ requires:
     - name: sql-query
       version: 1
       protocols: [trino-client-protocol, mtls-internal]
+    # The quality module's results (core decision 0089, Open 7 (a)): the
+    # shipped dashboards read the `quality_gold` tables and views
+    # (`quality-gold/1`), and the menu, the roles and the per-person
+    # datasets follow `quality:*` actions (`quality-actions/1`). Required,
+    # not optional: without quality there is nothing to draw and no
+    # person holds the actions. The agent installs quality first, refuses
+    # `qd module add bi-superset` without it and `qd module remove quality`
+    # while this module is installed.
+    - name: quality-results
+      version: 1
+      protocols: [quality-gold/1, quality-actions/1]
 
 # Served at /bi on the installation's web entry point: the agent writes
 # Traefik's route to the `superset` service, reached on data-quality-edge

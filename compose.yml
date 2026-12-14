@@ -94,6 +94,14 @@ x-superset: &superset
     QD_TRINO_URL: ${QD_CAP_SQL_QUERY_URL:?the agent writes it (0.21.3) from the sql-query provider's endpoint}
     QD_TRINO_AUDIENCE: ${QD_CAP_SQL_QUERY_AUDIENCE:-trino}
     QD_TRINO_CA_FILE: /run/qd-node/ca.crt
+    # Gunicorn's processes (image/gunicorn_conf.py): empty, half the CPUs.
+    SUPERSET_WORKERS: ${SUPERSET_WORKERS:-}
+    # Rate limits (config/superset_config.py), as flask-limiter writes them:
+    # empty, the module's (a person 100 per second, a client address without
+    # a person 200, the sign-in's routes 50 per client address).
+    QD_RATE_LIMIT_PERSON: ${QD_RATE_LIMIT_PERSON:-}
+    QD_RATE_LIMIT_CLIENT: ${QD_RATE_LIMIT_CLIENT:-}
+    QD_RATE_LIMIT_SIGN_IN: ${QD_RATE_LIMIT_SIGN_IN:-}
   extra_hosts:
     - "${QD_CAP_SQL_QUERY_HOST:?}:host-gateway"
   volumes:
@@ -114,10 +122,11 @@ services:
 
   superset:
     <<: *superset
-    # Keep-alive past the core's Traefik idle connections (90 s): with
-    # gunicorn's 2 s, Traefik sent on a connection gunicorn had just closed
-    # and answered 502 at once.
-    entrypoint: ["/app/.venv/bin/gunicorn", "--workers", "2", "--threads", "8", "--worker-class", "gthread",
+    # Processes and threads: image/gunicorn_conf.py (half the CPUs, 2 to 8;
+    # SUPERSET_WORKERS). Keep-alive past the core's Traefik idle connections
+    # (90 s): with gunicorn's 2 s, Traefik sent on a connection gunicorn had
+    # just closed and answered 502 at once.
+    entrypoint: ["/app/.venv/bin/gunicorn", "--config", "/app/qd/gunicorn_conf.py",
                  "--bind", "0.0.0.0:8088", "--timeout", "120", "--keep-alive", "120",
                  "superset.app:create_app()"]
     restart: unless-stopped

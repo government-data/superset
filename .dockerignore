@@ -1,9 +1,13 @@
 *
 !config/superset_config.py
+!config/qd_limits.py
+!config/qd_reads.py
 !init/superset_init.py
 !init/superset_config_import.py
 !init/shipped_assets.py
 !assets
+!image/requirements.txt
 !image/po2json.py
 !image/head_custom_extra.html
 !image/service-worker.js
+!image/gunicorn_conf.py

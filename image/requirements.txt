@@ -1,0 +1,23 @@
+# What image/Dockerfile adds to Apache Superset's own environment, each pinned:
+# the Trino driver, the OIDC client library and the PostgreSQL driver. Read
+# by the Dockerfile (uv pip install -r), pip-audit in CI and Renovate.
+trino==0.340.0
+authlib==1.9.4
+psycopg2-binary==2.9.9
+# Superset 6.1.0's own dependencies raised past their CRITICAL and HIGH
+# fixes (Trivy, sdk decision 0031), each within what Superset and the rest
+# of its environment declare (the Dockerfile's `uv pip check`). Pillow's
+# CRITICAL fixes are in 13, which needs Python 3.11 while Superset 6.1.0 caps
+# it <13: 12.3.0 takes the HIGH ones, the rest are exceptions in
+# .trivyignore.yaml. Not raised: msgpack (Superset <1.1), dnspython 2.9
+# (Python 3.11), cryptography and pyarrow (majors).
+PyJWT==2.15.1
+certifi==2026.11.20
+brotli==1.2.1
+pillow==12.3.0
+Mako==1.3.12
+pyasn1==0.6.5
+urllib3==2.8.0
+# The installer in /usr/local (not the app's venv): the Dockerfile installs
+# it with the system pip first.
+uv==0.13.14

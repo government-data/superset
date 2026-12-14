@@ -19,12 +19,14 @@ import time
 from urllib.parse import quote
 
 import requests
-from flask import g, has_request_context, jsonify, redirect, request, session, url_for
+from flask import current_app, g, has_request_context, jsonify, redirect, request, session, url_for
 from flask_appbuilder import expose
 from flask_appbuilder.const import FLAMSG_ERR_SEC_ACCESS_DENIED
 from flask_appbuilder.security.manager import AUTH_OAUTH
 from flask_appbuilder.security.views import AuthOAuthView
 from superset.security import SupersetSecurityManager
+
+from qd_limits import RATE_LIMIT_SIGN_IN, client_address, rate_limit, rate_limit_key
 
 E = os.environ.get
 SECRETS = E("QD_SECRETS_PATH", "/run/secrets")
@@ -241,6 +243,14 @@ class QdSecurityManager(SupersetSecurityManager):
     register_superset_auth_view = False
     authoauthview = QdAuthOAuthView
 
+    def register_views(self):
+        """The sign-in's routes (/login/, /oauth-authorized/, /oauth-renew/,
+        every method) limited per client address: Flask-AppBuilder limits
+        only their POST, which the provider's sign-in never makes."""
+        super().register_views()
+        if current_app.config.get("RATELIMIT_ENABLED"):
+            self.limiter.limit(RATE_LIMIT_SIGN_IN, key_func=client_address)(self.auth_view.blueprint)
+
     def oauth_user_info(self, provider, response=None):
         claims = (response or {}).get("userinfo") or {}
         # The person's access token, for the Trino check of what they may
@@ -454,6 +464,10 @@ FILTER_STATE_CACHE_CONFIG = dict(CACHE_CONFIG, CACHE_KEY_PREFIX="filter_")
 EXPLORE_FORM_DATA_CACHE_CONFIG = dict(CACHE_CONFIG, CACHE_KEY_PREFIX="explore_")
 RATELIMIT_STORAGE_URI = _VALKEY + "/2"
 
+# --- Rate limits: per person, the sign-in per client address (qd_limits) --------
+RATELIMIT_KEY_FUNC = rate_limit_key
+RATELIMIT_APPLICATION = rate_limit
+
 # Sessions server-side in Valkey (decision 0089, point 5 as ruled): the
 # cookie holds a session id; the person's access token never travels in it.
 SESSION_SERVER_SIDE = True
@@ -551,36 +565,43 @@ def _trino_token(subject):
 def _readable_datasets():
     """The datasets of the Trino connection that the person signing in may
     read, as Trino decides it for their token (g.qd_login_subject): every
-    table the datasets read is validated once as them (`SELECT *`, so a
-    table with a column they may not read counts as refused), several at
-    once on connections of their own, and a dataset is theirs when Trino
-    lets them read all of its tables."""
-    from concurrent.futures import ThreadPoolExecutor
+    table the datasets read is validated as them (`SELECT *`, so a table
+    with a column they may not read counts as refused), all in one
+    statement first and in smaller groups only when Trino refuses it
+    (qd_reads), and a dataset is theirs when Trino lets them read all of
+    its tables.
 
+    Only Trino's answer about the table counts: a refusal or no such table
+    (a user error) is a no; a busy or failing Trino (queue full, time out,
+    the rules endpoint down, a dropped connection) is asked again, and a
+    table still unanswered is left out of this sign-in only: the second
+    value is False then, and the caller does not remember the result."""
     import jwt
+    import qd_reads
     import trino
     from sqlalchemy.engine.url import make_url
     from superset import db
     from superset.connectors.sqla.models import SqlaTable
     from superset.models.core import Database
     from trino.auth import JWTAuthentication
+    from trino.exceptions import TrinoUserError
 
     database = db.session.query(Database).filter_by(database_name=READS_DATABASE).one_or_none()
     if database is None:
-        return []
+        return [], False
     tables = db.session.query(SqlaTable).filter_by(database_id=database.id).all()
     url = make_url(database.sqlalchemy_uri_decrypted)
     token = _trino_token(g.qd_login_subject)
     user = jwt.decode(token, options={"verify_signature": False})["sub"]
 
-    def connect(schema):
+    def connect():
         http = requests.Session()
         http.verify = E("QD_TRINO_CA_FILE") or required("QD_DB_CA_FILE")
         if E("QD_MACHINE_CERT_FILE"):
             http.cert = (E("QD_MACHINE_CERT_FILE"), required("QD_MACHINE_KEY_FILE"))
         return trino.dbapi.connect(host=url.host, port=url.port or 443, user=user, http_scheme="https",
                                    auth=JWTAuthentication(token), http_session=http,
-                                   catalog=(url.database or "").split("/")[0] or None, schema=schema)
+                                   catalog=(url.database or "").split("/")[0] or None)
 
     def read_tables(table):
         """The tables a dataset reads, as (schema, table); None when its
@@ -600,27 +621,26 @@ def _readable_datasets():
         return {(t.db or table.schema, t.name) for t in tree.find_all(exp.Table)
                 if not (not t.db and t.name in ctes)}
 
-    def selectable(pair):
-        schema, name = pair
-        conn = connect(schema)
-        try:
-            cursor = conn.cursor()
-            cursor.execute(f'EXPLAIN (TYPE VALIDATE) SELECT * FROM "{schema}"."{name}"')
-            cursor.fetchall()
-            return True
-        except Exception:  # noqa: BLE001  Trino refused it (access denied), or no such table
-            return False
-        finally:
-            conn.close()
-
     started = time.time()
     reads = {t.id: read_tables(t) for t in tables}
     distinct = sorted({pair for r in reads.values() if r for pair in r}, key=str)
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        allowed = {pair for pair, ok in zip(distinct, pool.map(selectable, distinct)) if ok}
-    logging.getLogger(__name__).info(
-        "readable datasets: %d of %d tables in %.1fs", len(allowed), len(distinct), time.time() - started)
-    return [t for t in tables if reads[t.id] and reads[t.id] <= allowed]
+    ask = qd_reads.asker(connect, TrinoUserError)
+    allowed, unknown, statements = set(), distinct, 0
+    for attempt, pause in enumerate(READS_RETRY_PAUSES + (None,)):
+        answers, asked = qd_reads.readable(unknown, ask)
+        statements += asked
+        allowed |= {pair for pair, ok in answers.items() if ok}
+        unknown = [pair for pair, ok in answers.items() if ok is None]
+        if not unknown or pause is None:
+            break
+        time.sleep(pause)
+    log = logging.getLogger(__name__)
+    log.info("readable datasets: %d of %d tables in %.1fs, %d statements", len(allowed), len(distinct),
+             time.time() - started, statements)
+    if unknown:
+        log.warning("readable datasets: %d of %d tables unanswered by Trino after %d tries, left out of this "
+                    "sign-in and not remembered", len(unknown), len(distinct), attempt + 1)
+    return [t for t in tables if reads[t.id] and reads[t.id] <= allowed], not unknown
 
 
 def _advisor_codes():
@@ -683,6 +703,8 @@ DELEGATE_ROLE = "QD Advisor Delegate"
 # The Trino connection superset-init makes (init/superset_init.py's DATABASE).
 READS_DATABASE = "Quality results"
 READS_CACHE_SECONDS = 600
+# The pauses before asking Trino again about tables it did not answer.
+READS_RETRY_PAUSES = (1.0, 3.0)
 
 
 def _cached_readable(account):
@@ -702,10 +724,12 @@ def _cached_readable(account):
         ids = json.loads(hit)
         return db.session.query(SqlaTable).filter(SqlaTable.id.in_(ids)).all() if ids else []
     try:
-        readable = _readable_datasets()
+        readable, complete = _readable_datasets()
     except Exception as e:  # noqa: BLE001
         logging.getLogger(__name__).warning("readable datasets not checked: %s", e)
         return []
+    if not complete:
+        return readable
     try:
         SESSION_REDIS.setex(key, READS_CACHE_SECONDS, json.dumps([t.id for t in readable]))
     except Exception:  # noqa: BLE001

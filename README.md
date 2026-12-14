@@ -37,7 +37,7 @@ Scripts in `tools/verify/` check external behaviour against the pinned
 images; each runs alone and removes its `qs-verify-…` containers on exit.
 
 - `app-root-login.sh` (2026-11-30, Superset 6.1.0, Flask-AppBuilder 5.0.2,
-  Traefik v3.6): the sign-in under `/bi`. Superset's own login page links
+  Traefik v3.7): the sign-in under `/bi`. Superset's own login page links
   its provider button to `/login/<provider>` without `SUPERSET_APP_ROOT`
   (its React page builds the path; the server's redirects and the OAuth
   `redirect_uri` already carry `/bi`). The module replaces `/login/` with a
@@ -45,3 +45,15 @@ images; each runs alone and removes its `qs-verify-…` containers on exit.
   Flask-AppBuilder's page, whose link keeps `/bi`, when a sign-in error is
   to be shown. Found: 11 checks pass; `redirect_uri` is
   `https://<host>/bi/oauth-authorized/qd`, as `module.yaml` registers.
+- `advisor-role.sh`: the QD Advisor role sees the advisors' dashboard, its
+  charts and filters, and nothing else (Explore, SQL Lab, datasets refused).
+- `chart-query-context.sh`: every shipped chart answers Superset's chart
+  API from its saved `query_context` (load test of 2026-12-09, finding 12).
+- `framed-sign-in.sh`: Superset framed in the core's shell only by the same
+  origin, and its sign-in with the core completes inside the frame.
+- `framed-standin.mjs`: the core's stand-in for `framed-sign-in.sh` (OIDC
+  provider, shell page, headless Chromium).
+- `rate-limit.sh`: rate limits per signed-in person, the sign-in's routes
+  per client address, behind one address (load test finding 19).
+- `reads-batched.sh`: `config/qd_reads.py`'s batched readable-tables check
+  gives each table its one-table answer, in few statements (Trino 484).

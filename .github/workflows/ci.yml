@@ -1,11 +1,15 @@
 name: CI
 
-# The repository's checks (tools/check.sh) on every pull request and on a
-# manual run.
+# The repository's checks (tools/check.sh), the Python pins' audit and the
+# image (built, its configuration loaded, scanned: sdk decision 0031) on
+# every pull request, on a manual run and every week (a vulnerability
+# disclosed against an unchanged pin or base image).
 
 on:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -21,6 +25,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Checks
         run: bash tools/check.sh
+
+  # What image/Dockerfile adds to Superset (image/requirements.txt) against
+  # the Python advisories (PyPI's and OSV's), with the dated exceptions of
+  # pip-audit-ignore.txt. Superset's own packages are the image scan's.
+  pip-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: pip-audit
+        run: .github/pip-audit.sh
 
   image:
     runs-on: ubuntu-latest
@@ -42,3 +56,7 @@ jobs:
             -e QD_OIDC_PEOPLE_CLIENT_ID=bi-superset -e QD_OIDC_MACHINE_CLIENT_ID=bi-superset-machine \
             --entrypoint /app/.venv/bin/python bi-superset:ci -c \
             'import superset_config as c; assert c.FEATURE_FLAGS["CACHE_QUERY_BY_USER"]; print("configuration: OK")'
+      # Its vulnerability scan: CRITICAL fails; exceptions with a statement
+      # and an expiry in .trivyignore.yaml.
+      - name: Scan the image
+        run: .github/scan-image.sh bi-superset:ci

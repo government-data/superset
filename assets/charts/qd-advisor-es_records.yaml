@@ -39,7 +39,7 @@
     "time_range": "No filter",
     "viz_type": "table"
   },
-  "query_context": null,
+  "query_context": "{\"datasource\": {\"id\": 0, \"type\": \"table\"}, \"force\": false, \"form_data\": {\"adhoc_filters\": [], \"all_columns\": [\"document_type\", \"document_number\", \"display_name\", \"last_update\", \"rule\", \"field\", \"current_value\", \"rule_text\", \"severity\"], \"annotation_layers\": [], \"column_config\": {}, \"dashboards\": [], \"datasource\": \"0__table\", \"extra_form_data\": {}, \"force\": false, \"groupby\": [], \"include_search\": true, \"metrics\": [], \"order_by_cols\": [\"[\\\"document_number\\\", true]\", \"[\\\"rule\\\", true]\"], \"percent_metrics\": [], \"query_mode\": \"raw\", \"result_format\": \"json\", \"result_type\": \"full\", \"row_limit\": 10000, \"server_page_length\": 20, \"server_pagination\": false, \"show_cell_bars\": true, \"table_timestamp_format\": \"%Y-%m-%d\", \"time_range\": \"No filter\", \"viz_type\": \"table\"}, \"queries\": [{\"annotation_layers\": [], \"applied_time_extras\": {}, \"columns\": [\"document_type\", \"document_number\", \"display_name\", \"last_update\", \"rule\", \"field\", \"current_value\", \"rule_text\", \"severity\"], \"custom_form_data\": {}, \"custom_params\": {}, \"extras\": {\"having\": \"\", \"where\": \"\"}, \"filters\": [], \"group_others_when_limit_reached\": false, \"order_desc\": true, \"orderby\": [[\"document_number\", true], [\"rule\", true]], \"post_processing\": [], \"row_limit\": 10000, \"series_limit\": 0, \"time_offsets\": [], \"time_range\": \"No filter\", \"url_params\": {}}], \"result_format\": \"json\", \"result_type\": \"full\"}",
   "slice_name": "Registros por corregir",
   "uuid": "0515dc19-128a-5c9e-9956-80752eb2ed92",
   "version": "1.0.0",
