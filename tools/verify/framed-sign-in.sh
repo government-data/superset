@@ -13,11 +13,13 @@
 # as the core's) and its shell page, and drives a headless Chromium: signed
 # in to the core at the top level, the shell frames /bi/, and the frame must
 # end on Superset's welcome page, signed in. It also prints Superset's
-# framing headers. Needs Node 22 or later and Chromium (CHROMIUM). Prints
-# paths and statuses, never a secret (throwaway ones, in a temporary
-# folder). Containers, the image and the network qs-verify-bi-framed-…,
-# removed on exit, also on failure. Run alone (AGENTS.md), from the
-# repository's root:
+# framing headers, and checks SQL Lab under the root once: the doubled
+# address /bi/bi/sqllab/ (Superset 6.1.0's own buttons made it) opens SQL
+# Lab at /bi/sqllab/, loaded and pushed. Needs Node 22 or later and
+# Chromium (CHROMIUM). Prints paths and statuses, never a secret
+# (throwaway ones, in a temporary folder). Containers, the image and the
+# network qs-verify-bi-framed-…, removed on exit, also on failure. Run
+# alone (AGENTS.md), from the repository's root:
 #
 #   bash tools/verify/framed-sign-in.sh
 set -u
@@ -122,6 +124,27 @@ if STANDIN_CLAIMS='{"bi_roles":["admin"]}' \
 else
   echo "[FAIL] the frame did not end on Superset signed in"; FAILED=1
   docker logs "$P-superset" 2>&1 | grep -i -E 'oauth|error' | tail -5
+fi
+
+echo "== SQL Lab under the root once (/bi/bi/... came from Superset's own buttons)"
+# A reload or bookmark of the doubled address: the server sends it to /bi/.
+CHECK="w.location.pathname === '/bi/sqllab/' && !!w.document.querySelector('[data-test=SqlLabApp]')"
+if STANDIN_CLAIMS='{"bi_roles":["admin"]}' \
+  node tools/verify/framed-standin.mjs "$ISSUER_PORT" "$ORIGIN" "/bi/bi/sqllab/?new=true" "$CHECK"; then
+  echo "[OK  ] /bi/bi/sqllab/ opens SQL Lab at /bi/sqllab/"
+else
+  echo "[FAIL] /bi/bi/sqllab/ did not open SQL Lab"; FAILED=1
+fi
+# A push of the doubled path, as the "Query" button of Saved queries does:
+# head_custom_extra.html writes it at /bi/ and the router follows.
+CHECK="(w.location.pathname === '/bi/superset/welcome/' && !w.qdPushed &&
+  (w.qdPushed = 1, w.history.pushState(null, '', '/bi/bi/sqllab/?new=true'))),
+  w.location.pathname === '/bi/sqllab/' && !!w.document.querySelector('[data-test=SqlLabApp]')"
+if STANDIN_CLAIMS='{"bi_roles":["admin"]}' \
+  node tools/verify/framed-standin.mjs "$ISSUER_PORT" "$ORIGIN" /bi/ "$CHECK"; then
+  echo "[OK  ] a push of /bi/bi/sqllab/ lands on SQL Lab at /bi/sqllab/"
+else
+  echo "[FAIL] a push of /bi/bi/sqllab/ did not land on SQL Lab"; FAILED=1
 fi
 
 [ "$FAILED" = 0 ] && echo "ALL OK" || exit 1
