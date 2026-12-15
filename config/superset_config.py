@@ -447,7 +447,24 @@ def _before_request():
     return None
 
 
+def _root_once():
+    """An address with the application root twice (/bi/bi/sqllab) goes to
+    the root's once (/bi/sqllab), query kept. Superset 6.1.0's router puts
+    the root before paths some of its own buttons already carry it in (the
+    "Query" button of Saved queries, the home page's "SQL query", a saved
+    query's link); the shell's address mirrored that, so a reload or a
+    bookmark asked for a page Superset does not have and got its 404, a page
+    without head_custom_extra.html (which mends the address in the browser,
+    without a load). No page of Superset lives under /bi/bi/."""
+    root = request.script_root
+    if not root or not (request.path == root or request.path.startswith(root + "/")):
+        return None
+    query = request.query_string.decode("latin-1")
+    return redirect(root + request.path[len(root):] + ("?" + query if query else ""), 308)
+
+
 def FLASK_APP_MUTATOR(app):  # noqa: N802
+    app.before_request(_root_once)
     app.before_request(_before_request)
     # The page's renewal (head_custom_extra.html) starts from the time left.
     app.context_processor(lambda: {"qd_token_left": _token_left})
