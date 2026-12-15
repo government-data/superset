@@ -2,9 +2,9 @@
 # project `bi-superset`:
 #
 #   docker compose --project-name bi-superset \
-#     --project-directory /opt/quality-data/bi-superset/current \
-#     --file /opt/quality-data/bi-superset/current/compose.yml \
-#     --env-file /opt/quality-data/bi-superset/.env up -d --no-build --wait
+#     --project-directory /opt/government-data/bi-superset/current \
+#     --file /opt/government-data/bi-superset/current/compose.yml \
+#     --env-file /opt/government-data/bi-superset/.env up -d --no-build --wait
 #
 # Every image comes from the signed index, by digest: IMAGE_SUPERSET is the
 # image this repository releases (image/Dockerfile), IMAGE_VALKEY the Valkey
