@@ -10,12 +10,12 @@ name: Release
 # fixed by a new version.
 #
 # GitHub's OIDC token is exchanged for the module's role
-# (`quality-data-publish-bi-superset`), which may push only to this
+# (`government-data-publish-bi-superset`), which may push only to this
 # module's superset repository. A person sets the repository variables AWS_PUBLISH_ROLE and
 # AWS_REGION from quality-sdk's Terraform output.
 #
 # Valkey is not built here: a person mirrors it by digest into
-# quality-data/bi-superset/valkey with quality-sdk's tools/mirror-image.sh.
+# government-data/bi-superset/valkey with quality-sdk's tools/mirror-image.sh.
 
 on:
   push:
@@ -58,7 +58,7 @@ jobs:
       id-token: write
     env:
       VERSION: ${{ needs.version.outputs.version }}
-      REPOSITORY: quality-data/bi-superset/superset
+      REPOSITORY: government-data/bi-superset/superset
     steps:
       - name: AWS credentials from the module's role
         id: aws
