@@ -6,7 +6,7 @@ Instructions for coding agents working in this repository
 
 ## What this is
 
-`bi-superset`: the BI module of Quality Data, installed by `quality-sdk`
+`bi-superset`: the BI module of Government Data, installed by `quality-sdk`
 (`qd module add bi-superset`). Apache Superset draws the quality
 indicators, which it reads from the lake's gold layer through Trino
 (`sql-query`, provided by `query-trino`), as the person who looks at them.
