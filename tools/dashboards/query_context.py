@@ -6,7 +6,7 @@ types the dashboards use). Superset's chart API (`GET
 cannot (load test of 2026-12-09, finding 12). The importer puts the
 installation's dataset id in place of the 0 written here.
 
-Checked against the queries a browser sent for the advisors' dashboard
+Checked against the queries a browser sent for the owners' dashboard
 (every chart of its tabs, filters aside): the same queries.
 """
 

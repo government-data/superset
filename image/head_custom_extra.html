@@ -149,24 +149,31 @@
 </script>
 {% endif %}
 {#
-  The advisors' dashboard's filters a role has a single value in are not
-  shown: an advisor reads one office and one advisor (Trino's row filter),
-  an office's supervisor one office. An advisor others delegated codes to
-  (role QD Advisor Delegate, given at sign-in) reads several advisors: the
+  The owners' dashboard's filters a role has a single value in are not
+  shown: an owner reads one group and one owner (Trino's row filter),
+  a group's supervisor one group. An owner others delegated codes to
+  (role QD Owner Delegate, given at sign-in) reads several owners: the
   Asesor filter stays. Whoever has a wider role (admin,
   author, viewer, supervisor) sees them all. Each filter is its own form in
   the filter bar, named by its control's NATIVE_FILTER-<key>.
 #}
+{#
+  A dataset's own dashboard (quality decision 0111) has its dataset filter
+  fixed and hidden: NATIVE_FILTER-dataset_fixed, on every page.
+#}
+<style>
+  [data-test="filter-bar"] div:has(> form [data-test="NATIVE_FILTER-dataset_fixed"]) { display: none !important; }
+</style>
 {% if current_user and current_user.is_authenticated %}
   {% set names = current_user.roles | map(attribute="name") | list %}
   {% set wide = names | select("in", ["Admin", "QD Author", "QD Viewer", "QD Supervisor"]) | list %}
   {% set hidden = [] %}
-  {% if not wide and ("QD Advisor" in names or "QD Office Supervisor" in names) %}
-    {% set hidden = hidden + ["office"] %}
+  {% if not wide and ("QD Owner" in names or "QD Group Supervisor" in names) %}
+    {% set hidden = hidden + ["owner_group"] %}
   {% endif %}
-  {% if not wide and "QD Advisor" in names and "QD Office Supervisor" not in names
-        and "QD Advisor Delegate" not in names %}
-    {% set hidden = hidden + ["advisor"] %}
+  {% if not wide and "QD Owner" in names and "QD Group Supervisor" not in names
+        and "QD Owner Delegate" not in names %}
+    {% set hidden = hidden + ["owner"] %}
   {% endif %}
   {% if hidden %}
 <style>
@@ -178,8 +185,8 @@
   {% endif %}
 {% endif %}
 {#
-  Tables whose first column is the client's document type ("Calidad por
-  asesor" → "Registros por corregir": its table and "Datos del cliente")
+  Tables whose first column is the client's document type (the owners'
+  dashboard → "Registros por corregir": its table and "Datos del cliente")
   keep their first four columns (document type, document, name, last
   update) in place while the table scrolls sideways, and a pivot keeps its
   header rows while its body scrolls down (the user: "fija las primeras 4
@@ -196,7 +203,7 @@
   column's text showed in the sliver between two frozen cells. The two charts are marked
   (class qd-wide, by their titles) as soon as they are on the page, before
   their tables are drawn: the dashboard's CSS keeps their cells on one line
-  (tools/dashboards/advisor_records.py). In the pivot, "Campos con error"
+  (tools/dashboards/owner_records.py). In the pivot, "Campos con error"
   gets its text copied into data-qd-short and its tooltip: the dashboard's
   CSS shows it in two lines at most, the whole list on hover. Only on
   dashboards.
@@ -207,13 +214,16 @@
     var FIRST = ["Tipo de documento", "Document type"], FROZEN = 4, MARK = "data-qd-frozen";
     // The charts whose tables keep every cell on one line (the dashboard's
     // CSS reads the class): marked as soon as the chart is there, before its
-    // table is drawn and measured.
-    var WIDE = ["Registros por corregir", "Datos del cliente"], WIDE_CLASS = "qd-wide";
+    // table is drawn and measured. By the start of their titles: the
+    // second names the entity's records in its own words ("Datos del
+    // cliente", by default "Datos del registro"; quality decision 0112).
+    var WIDE = ["Registros por corregir", "Datos del "], WIDE_CLASS = "qd-wide";
     function mark() {
       var holders = document.querySelectorAll(".dashboard-component-chart-holder:not(." + WIDE_CLASS + ")");
       for (var i = 0; i < holders.length; i++) {
         var title = holders[i].querySelector('.header-title, [data-test="editable-title"]');
-        if (title && WIDE.indexOf(label(title)) >= 0) holders[i].classList.add(WIDE_CLASS);
+        var text = title ? label(title) : "";
+        if (WIDE.some(function (w) { return text.indexOf(w) === 0; })) holders[i].classList.add(WIDE_CLASS);
       }
     }
     // A pivot row header column that would be one very long line (the fields

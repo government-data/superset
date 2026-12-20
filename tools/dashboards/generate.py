@@ -26,7 +26,7 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import advisors  # noqa: E402  (the definitions, beside this file)
+import owners  # noqa: E402  (the definitions, beside this file)
 import applies  # noqa: E402
 import dimensions  # noqa: E402
 import emails  # noqa: E402
@@ -36,9 +36,9 @@ import quality  # noqa: E402
 from query_context import query_context  # noqa: E402
 import sfc  # noqa: E402
 
-DEFINITIONS = (dimensions, quality, entity, sfc, groups, emails, applies, advisors)
+DEFINITIONS = (dimensions, quality, entity, sfc, groups, emails, applies, owners)
 # The definitions that ship dashboards (their charts and filters).
-BOARDS = (quality, advisors)
+BOARDS = (quality, owners)
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "assets"

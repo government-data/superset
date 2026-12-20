@@ -23,13 +23,28 @@ field x dimension with the counts beneath, and the last twelve cuts per
 dimension; completeness, a share missing, on its own panels with its
 colours reversed and "lower is better"; filters by dataset and cut.
 
-Also `qd-advisor-es` ("Calidad por asesor", core decision 0098), over
-gold's `v_chart_advisor_score`, `v_chart_advisor_fields`,
-`v_chart_advisor_timeline` and `v_advisor_office`
-(`tools/dashboards/advisors.py`): one dashboard for every advisor, in the
-tabs Mi calidad, Qué corregir, Correcciones and Asesores (the
-supervisors' ranking), with a cut filter and optional office and advisor
-filters over every chart.
+Also `qd-owners-es` (the owners' dashboard, core decision 0098, quality
+decision 0112), over gold's `v_chart_owner_score`, `v_chart_owner_fields`,
+`v_chart_owner_timeline`, `v_chart_owner_records` and `v_owner_group`
+(`tools/dashboards/owners.py`): one dashboard for every owner of records,
+in the tabs Mi calidad, Qué corregir, Registros por corregir,
+Correcciones, the owners' ranking and Campañas, with a cut filter and
+optional group and owner filters over every chart. Its texts name owners,
+groups and records with tokens (`[[owner]]`, `[[Groups]]`…): superset-init
+puts the defaults in (responsable / grupo / registro) and a sign-in the
+entity's own words from gold's `v_owner_labels` (Confiar: asesor /
+oficina / cliente; `config/qd_owner_labels.py`). People whose every
+action is an owner's land on it (`menu.landing`).
+
+Each dataset whose mapping registers its dashboard (quality decision 0111,
+`dashboard: true`, the default) gets one of its own, «Quality · <Tabla>»
+(` (<dataset>)` added when two tables share a name): a copy of "Calidad
+de los datos" with its charts, its dataset filter fixed and hidden. The
+`superset-dashboards` service reads quality's gold
+(`v_dataset_dashboards`) every minute and makes, updates or deletes them
+(`config/qd_dataset_dashboards.py`, `init/superset_dashboards.py`); only
+the role `QD Dataset <d>` sees one (`DASHBOARD_RBAC`), given at sign-in to
+whoever Trino lets read that dataset's row.
 
 ## Verification
 
@@ -45,7 +60,7 @@ images; each runs alone and removes its `qs-verify-…` containers on exit.
   Flask-AppBuilder's page, whose link keeps `/bi`, when a sign-in error is
   to be shown. Found: 11 checks pass; `redirect_uri` is
   `https://<host>/bi/oauth-authorized/qd`, as `module.yaml` registers.
-- `advisor-role.sh`: the QD Advisor role sees the advisors' dashboard, its
+- `owner-role.sh`: the QD Owner role sees the owners' dashboard, its
   charts and filters, and nothing else (Explore, SQL Lab, datasets refused).
 - `chart-query-context.sh`: every shipped chart answers Superset's chart
   API from its saved `query_context` (load test of 2026-12-09, finding 12).
