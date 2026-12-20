@@ -1,0 +1,89 @@
+"""superset-dashboards: keeps each dataset's own dashboard as quality's
+gold says (quality decision 0111, point 5; config/qd_dataset_dashboards.py).
+Every QD_DASHBOARDS_EVERY seconds (60) it reads `v_dataset_dashboards` as
+the module's own client (its Trino user reads gold's quality_gold) and
+makes, updates or deletes the own dashboards. A pass that cannot read
+gold, or finds no generic dashboard yet (superset-init imports it),
+changes nothing and waits for the next. Prints counts and names only.
+
+    python superset_dashboards.py [--once]
+"""
+
+import os
+import sys
+import time
+import uuid
+
+EVERY = int(os.environ.get("QD_DASHBOARDS_EVERY", "60"))
+
+
+def gold_rows(cfg, sql):
+    """The rows of `sql` on gold as the module's client; None without the
+    connection superset-init makes."""
+    import jwt
+    import requests
+    import trino
+    from sqlalchemy.engine.url import make_url
+    from superset import db
+    from superset.models.core import Database
+    from trino.auth import JWTAuthentication
+
+    database = db.session.query(Database).filter_by(database_name=cfg.READS_DATABASE).one_or_none()
+    if database is None:
+        return None
+    url = make_url(database.sqlalchemy_uri_decrypted)
+    token = cfg._trino_token(None)
+    user = jwt.decode(token, options={"verify_signature": False})["sub"]
+    http = requests.Session()
+    http.verify = os.environ.get("QD_TRINO_CA_FILE") or cfg.required("QD_DB_CA_FILE")
+    if os.environ.get("QD_MACHINE_CERT_FILE"):
+        http.cert = (os.environ["QD_MACHINE_CERT_FILE"], cfg.required("QD_MACHINE_KEY_FILE"))
+    conn = trino.dbapi.connect(host=url.host, port=url.port or 443, user=user, http_scheme="https",
+                               auth=JWTAuthentication(token), http_session=http,
+                               catalog=(url.database or "").split("/")[0] or None, schema="quality_gold")
+    try:
+        cursor = conn.cursor()
+        cursor.execute(sql)
+        return cursor.fetchall()
+    finally:
+        conn.close()
+
+
+def one_pass():
+    import qd_dataset_dashboards as own
+    import superset_config as cfg
+    from superset import db, security_manager as sm
+    from superset.models.dashboard import Dashboard
+
+    generic = db.session.query(Dashboard).filter_by(uuid=uuid.UUID(own.GENERIC_UUID)).one_or_none()
+    if generic is None:
+        print("no generic dashboard yet: nothing changed", flush=True)
+        return
+    try:
+        rows = gold_rows(cfg, own.ROWS_SQL)
+    except Exception as e:  # noqa: BLE001  a pass that cannot read gold changes nothing
+        print(f"gold not read ({type(e).__name__}): nothing changed", flush=True)
+        db.session.rollback()
+        return
+    if rows is None:
+        return
+    made, updated, deleted = own.reconcile(db.session, rows, generic, sm.find_role, sm.add_role)
+    db.session.commit()
+    if made or updated or deleted:
+        print(f"own dashboards: made={made} updated={updated} deleted={deleted}", flush=True)
+
+
+def main():
+    from superset.app import create_app
+
+    once = "--once" in sys.argv[1:]
+    with create_app().app_context():
+        while True:
+            one_pass()
+            if once:
+                return
+            time.sleep(EVERY)
+
+
+if __name__ == "__main__":
+    main()

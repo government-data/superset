@@ -11,7 +11,7 @@
 # the root.
 #
 # Found in a browser (2026-12-03, core decision 0098): an anonymous
-# dashboard (the advisors' landing, a campaign e-mail's link) stopped at
+# dashboard (the owners' landing, a campaign e-mail's link) stopped at
 # the sign-in page, because Flask-AppBuilder flashes "Access is Denied" for
 # it, and an account re-created with a deleted account's e-mail was refused
 # (Superset keeps the old user; its e-mails are unique). Both are checked:
@@ -143,7 +143,7 @@ expect "  its state carries next" "/bi/superset/welcome/" "$(state_next "${R#* }
 
 echo "== An anonymous page signs in with qd, keeping its next (core decision 0098)"
 # Superset flashes "Access is Denied" for it: no sign-in error, so no page.
-DASH=/bi/superset/dashboard/qd-advisor-es/
+DASH=/bi/superset/dashboard/qd-owners-es/
 R=$(loc "$DASH")  # next: has_access gives the absolute URL
 expect "the dashboard, signed out, to /bi/login/" "302 https://$APP/bi/login/?next=https://$APP$DASH" "$R"
 R=$(loc "${R#* https://"$APP"}")

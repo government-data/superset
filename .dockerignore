@@ -2,9 +2,12 @@
 !config/superset_config.py
 !config/qd_limits.py
 !config/qd_reads.py
+!config/qd_owner_labels.py
+!config/qd_dataset_dashboards.py
 !init/superset_init.py
 !init/superset_config_import.py
 !init/shipped_assets.py
+!init/superset_dashboards.py
 !assets
 !image/requirements.txt
 !image/po2json.py

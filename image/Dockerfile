@@ -55,12 +55,15 @@ COPY --chown=root:root --chmod=0444 image/service-worker.js /app/superset/static
 COPY --chown=root:root --chmod=0444 config/superset_config.py /app/pythonpath/superset_config.py
 COPY --chown=root:root --chmod=0444 config/qd_limits.py /app/pythonpath/qd_limits.py
 COPY --chown=root:root --chmod=0444 config/qd_reads.py /app/pythonpath/qd_reads.py
+COPY --chown=root:root --chmod=0444 config/qd_owner_labels.py /app/pythonpath/qd_owner_labels.py
+COPY --chown=root:root --chmod=0444 config/qd_dataset_dashboards.py /app/pythonpath/qd_dataset_dashboards.py
 # The folder first: COPY --chmod would give it the file's 0444.
 RUN install -d -o root -g root -m 0755 /app/qd
 COPY --chown=root:root --chmod=0444 init/superset_init.py /app/qd/superset_init.py
 COPY --chown=root:root --chmod=0444 image/gunicorn_conf.py /app/qd/gunicorn_conf.py
 COPY --chown=root:root --chmod=0444 init/superset_config_import.py /app/qd/superset_config_import.py
 COPY --chown=root:root --chmod=0444 init/shipped_assets.py /app/qd/shipped_assets.py
+COPY --chown=root:root --chmod=0444 init/superset_dashboards.py /app/qd/superset_dashboards.py
 # The dashboards the module ships (assets/, tools/dashboards/generate.py),
 # imported by superset-init; folders 0755, files 0444.
 COPY --chown=root:root assets /app/qd/assets

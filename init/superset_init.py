@@ -20,25 +20,29 @@ from shipped_assets import import_assets, retire
 
 # Role -> the Superset role it starts from. QD Guest gets no datasource
 # permission: a guest reaches a dataset only through a chart of the
-# dashboard its token names (decision 0089, V3). The advisors' roles read the
-# advisors' dashboard's datasets only, so it sees that dashboard and no
+# dashboard its token names (decision 0089, V3). The owners' roles read the
+# owners' dashboard's datasets only, so it sees that dashboard and no
 # other, without SQL Lab, Explore or the connections (core decision 0098,
-# ruling 7: ADVISOR_DENIED).
-# An office's supervisor and a supervisor have the advisor's permissions in
+# ruling 7: OWNER_DENIED).
+# A group's supervisor and a supervisor have the owner's permissions in
 # roles of their own: the page tells them apart (head_custom_extra.html).
-ADVISOR_ROLES = ("QD Advisor", "QD Office Supervisor", "QD Supervisor")
+OWNER_ROLES = ("QD Owner", "QD Group Supervisor", "QD Supervisor")
 ROLES = {"QD Viewer": "Gamma", "QD Author": "Alpha", "QD Guest": "Gamma",
-         **{role: "Gamma" for role in ADVISOR_ROLES}}
-# The advisors' dashboard's datasets (tools/dashboards/advisors.py).
-ADVISOR_DATASETS = "qd_advisor_"
-# What Gamma has and an advisor does not: Explore (a chart opened apart, a
+         **{role: "Gamma" for role in OWNER_ROLES}}
+# The advisors' roles before quality decision 0112 named them owners'
+# (QD Owner, QD Group Supervisor, QD Owner Delegate): deleted, so no one
+# keeps one; a sign-in gives the new ones.
+RETIRED_ROLES = ("QD Advisor", "QD Office Supervisor", "QD Advisor Delegate")
+# The owners' dashboard's datasets (tools/dashboards/owners.py).
+OWNER_DATASETS = "qd_owner_"
+# What Gamma has and an owner does not: Explore (a chart opened apart, a
 # new one), the connections and datasets (lists, metadata), SQL Lab's
 # export and saved queries, exporting a chart or dashboard (its export
 # carries the connection), and making or changing charts, dashboards and
 # tags. What viewing the dashboard needs stays: the dashboard, its charts'
 # data, its filters' state, its permalinks, CSV of a chart, the person's
-# own profile. tools/verify/advisor-role.sh checks both sides.
-ADVISOR_DENIED = {
+# own profile. tools/verify/owner-role.sh checks both sides.
+OWNER_DENIED = {
     ("can_explore", "Superset"), ("can_explore_json", "Superset"), ("can_slice", "Superset"),
     ("can_read", "Explore"), ("can_read", "ExploreFormDataRestApi"),
     ("can_write", "ExploreFormDataRestApi"), ("can_read", "ExplorePermalinkRestApi"),
@@ -95,6 +99,16 @@ def trino_database_perm(db):
     return db.session.query(Database).filter_by(database_name=DATABASE).one().perm
 
 
+def retire_roles(db, sm):
+    for name in RETIRED_ROLES:
+        role = sm.find_role(name)
+        if role is not None:
+            print(f"role {name} retired, people={len(role.user)}")
+            role.user = []
+            role.permissions = []
+            db.session.delete(role)
+
+
 def roles(sm, database_perm):
     for role, base in ROLES.items():
         sm.copy_role(base, role, merge=False)
@@ -112,22 +126,22 @@ def roles(sm, database_perm):
                 r.permissions.append(pvm)
 
 
-def advisor_role(db, sm):
-    """The advisors' roles read the advisors' dashboard's datasets and
-    nothing else: Gamma's permissions without ADVISOR_DENIED, plus those
+def owner_role(db, sm):
+    """The owners' roles read the owners' dashboard's datasets and
+    nothing else: Gamma's permissions without OWNER_DENIED, plus those
     datasets. Run after the import, which makes them."""
     from superset.connectors.sqla.models import SqlaTable
 
-    tables = db.session.query(SqlaTable).filter(SqlaTable.table_name.like(ADVISOR_DATASETS + "%")).all()
-    for name in ADVISOR_ROLES:
+    tables = db.session.query(SqlaTable).filter(SqlaTable.table_name.like(OWNER_DATASETS + "%")).all()
+    for name in OWNER_ROLES:
         role = sm.find_role(name)
         role.permissions = [p for p in role.permissions
-                            if (p.permission.name, p.view_menu.name) not in ADVISOR_DENIED]
+                            if (p.permission.name, p.view_menu.name) not in OWNER_DENIED]
         for table in tables:
             pvm = sm.add_permission_view_menu("datasource_access", table.get_perm())
             if pvm not in role.permissions:
                 role.permissions.append(pvm)
-    print("advisor datasets:", len(tables))
+    print("owner datasets:", len(tables))
 
 
 def init_user(sm):
@@ -154,12 +168,13 @@ def main():
         subprocess.run(["superset", "init"], check=True)
         db.session.expire_all()
         roles(sm, trino_database_perm(db))
+        retire_roles(db, sm)
         init_user(sm)
         db.session.commit()
         print("roles:", ", ".join(sorted(r.name for r in sm.get_all_roles())))
         import_assets(db, sm.find_user(username=INIT_USER), DATABASE_UUID)
         retire(db)
-        advisor_role(db, sm)
+        owner_role(db, sm)
         db.session.commit()
 
 

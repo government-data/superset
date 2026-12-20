@@ -22,6 +22,28 @@ FOLDERS = ("dashboards", "charts", "datasets")
 # data quality dashboard).
 RETIRED = {"ee42502e-e1dc-4396-aa25-509e6944c6a8": "qd-dimensions-es",
            "d0ef0d4a-7422-4c74-a424-622a795950cd": "qd-dimensions-en"}
+# The advisors' datasets before quality decision 0112 named them the
+# owners': deleted at import with the charts drawn from them.
+RETIRED_DATASETS = "qd_advisor_"
+# The words the owners' dashboard's tokens take (`[[owner]]`, `[[Owner]]`
+# capitalised): these by default, the entity's when a sign-in finds them
+# in gold (config/qd_owner_labels.py), carried in the dashboard's metadata
+# as `qd_owner_words`.
+DEFAULT_WORDS = {"owner": "responsable", "owners": "responsables", "group": "grupo",
+                 "groups": "grupos", "record": "registro", "records": "registros"}
+WORDS_KEY = "qd_owner_words"
+
+
+def render(contents, words):
+    """The assets' texts with each `[[word]]` of `words` put in, `[[Word]]`
+    capitalised."""
+    out = {}
+    for rel, text in contents.items():
+        for word, value in words.items():
+            text = text.replace(f"[[{word}]]", value)
+            text = text.replace(f"[[{word[0].upper()}{word[1:]}]]", value[:1].upper() + value[1:])
+        out[rel] = text
+    return out
 
 
 def read_assets(root):
@@ -77,7 +99,9 @@ def retire(db):
     Returns how many dashboards were deleted."""
     from uuid import UUID
 
+    from superset.connectors.sqla.models import SqlaTable
     from superset.models.dashboard import Dashboard
+    from superset.models.slice import Slice
 
     gone = db.session.query(Dashboard).filter(
         Dashboard.uuid.in_([UUID(u) for u in RETIRED])).all()
@@ -88,13 +112,25 @@ def retire(db):
         db.session.delete(d)
         for c in only:
             db.session.delete(c)
+    old = db.session.query(SqlaTable).filter(SqlaTable.table_name.like(RETIRED_DATASETS + "%")).all()
+    for t in old:
+        charts = db.session.query(Slice).filter(Slice.datasource_type == "table",
+                                                 Slice.datasource_id == t.id).all()
+        print(f"dataset {t.table_name} retired, charts={len(charts)}")
+        for c in charts:
+            c.dashboards = []
+            db.session.delete(c)
+        db.session.delete(t)
     db.session.commit()
     return len(gone)
 
 
-def import_assets(db, owner, database_uuid):
-    """Imports the shipped assets as `owner`; every dashboard published and
-    owned by it. Returns how many dashboards were imported."""
+def import_assets(db, owner, database_uuid, words=None):
+    """Imports the shipped assets as `owner`, their tokens in `words` (the
+    defaults by default); every dashboard published and owned by it, the
+    words in its metadata. Returns how many dashboards were imported."""
+    import json
+
     import yaml
     from superset.commands.importers.v1.assets import ImportAssetsCommand
     from superset.connectors.sqla.models import SqlaTable
@@ -108,6 +144,8 @@ def import_assets(db, owner, database_uuid):
         print("assets: none shipped")
         return 0
     check_connection(contents, database_uuid)
+    words = {**DEFAULT_WORDS, **(words or {})}
+    contents = render(contents, words)
     uuids = {yaml.safe_load(v)["uuid"] for k, v in contents.items() if k.split("/")[0] in FOLDERS}
     with override_user(owner):
         ImportAssetsCommand(contents, sparse=True).run()
@@ -122,6 +160,9 @@ def import_assets(db, owner, database_uuid):
         on_it = db.session.execute(select(dashboard_slices.c.slice_id)
                                    .where(dashboard_slices.c.dashboard_id == d.id))
         scope_filters(d, [row[0] for row in on_it])
+        meta = json.loads(d.json_metadata or "{}")
+        meta[WORDS_KEY] = words
+        d.json_metadata = json.dumps(meta, sort_keys=True)
     db.session.commit()
     for d in sorted(dashes, key=lambda d: d.slug or ""):
         print(f"dashboard {d.uuid} {d.slug} charts={len(d.slices)}")

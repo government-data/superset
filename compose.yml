@@ -147,6 +147,22 @@ services:
       retries: 20
       start_period: 60s
 
+  # Each dataset's own dashboard as quality's gold says (quality decision
+  # 0111, point 5): a pass a minute (init/superset_dashboards.py), reading
+  # gold through Trino as the module's client.
+  superset-dashboards:
+    <<: *superset
+    entrypoint: ["/app/.venv/bin/python", "/app/qd/superset_dashboards.py"]
+    # No web server here: the image's own check (and the superset service's)
+    # asks :8088 and would mark this loop unhealthy.
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    networks: [edge, db, cache]
+    depends_on:
+      superset-init:
+        condition: service_completed_successfully
+
   # An entity's configuration release's dashboards (quality-sdk decision
   # 0024): never started by `up` (its profile); the agent runs it once per
   # release with `docker compose run --rm superset-config`, mounting the
