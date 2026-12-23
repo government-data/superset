@@ -65,7 +65,13 @@ def fixed_cases():
         'SELECT * FROM "gold"."otro".t': 'SELECT * FROM "gold_qd_lake"."otro".t',
         "SELECT * FROM gold_qd_lake.quality_gold.v": "SELECT * FROM gold_qd_lake.quality_gold.v",
         "SELECT gold.x FROM t": "SELECT gold.x FROM t",
-        "SELECT * FROM lake.clientes_silver.t": "SELECT * FROM lake.clientes_silver.t",
+        "SELECT * FROM lake.clientes_silver.t": 'SELECT * FROM "lake_datos_b".clientes_silver.t',
+        "SELECT * FROM lake_maint.asesores_bronze.t": 'SELECT * FROM "lake_maint_datos_a".asesores_bronze.t',
+        "SELECT * FROM lake.quality_gold.findings": 'SELECT * FROM "lake_qd_lake".quality_gold.findings',
+        'SELECT * FROM "lake_maint"."otro".t': 'SELECT * FROM "lake_maint_qd_lake"."otro".t',
+        "SELECT * FROM lake_datos_a.clientes_silver.t": 'SELECT * FROM "lake_datos_b".clientes_silver.t',
+        "SELECT * FROM lake_qd_lake.quality_gold.findings": "SELECT * FROM lake_qd_lake.quality_gold.findings",
+        "SELECT lake.x FROM t": "SELECT lake.x FROM t",
         "SELECT * FROM quality_gold.v_rule_results": "SELECT * FROM quality_gold.v_rule_results",
         "SELECT * FROM x.clientes_silver.t": "SELECT * FROM x.clientes_silver.t",
         "-- clientes_silver.t\nSELECT 1": "-- clientes_silver.t\nSELECT 1",
@@ -85,7 +91,31 @@ def fixed_cases():
     check(cat.physical("detallado_silver", None, WHERE) == "gold_qd_lake", "physical named")
     check(cat.physical("quality_gold", "gold", WHERE) == "gold_qd_lake", "physical of 1.4.x's gold")
     check(cat.physical("quality_gold", None, WHERE) is None, "quality_gold on the connection's")
-    check(cat.physical("otro", "lake", WHERE) == "lake", "physical unlisted")
+    check(cat.physical("otro", "lake", WHERE) == "lake_qd_lake", "physical of 1.4.x's lake")
+    check(cat.physical("otro", "src_x", WHERE) == "src_x", "physical of another catalog")
+    check(cat.physical("clientes_silver", "lake", WHERE) == "lake_datos_b", "physical lake listed")
+    check(cat.resolve_saved("SELECT * FROM gold.clientes_silver.t", "gold", "quality_gold", WHERE)
+          == ('SELECT * FROM "gold_datos_b".clientes_silver.t', "gold_qd_lake"), "a saved query")
+    check(cat.resolve_saved("SELECT * FROM t", None, "clientes_silver", WHERE)
+          == ("SELECT * FROM t", "gold_datos_b"), "a saved query on a layer schema")
+    check(cat.resolve_saved("", None, None, WHERE) == ("", None), "an empty tab")
+    params = ('{"metrics": [{"expressionType": "SQL", "sqlExpression": '
+              '"(SELECT max(x) FROM gold.clientes_silver.t)"}], "adhoc_filters": '
+              '[{"sqlExpression": "a = \'gold.clientes_silver.t\'"}], "viz_type": "table"}')
+    out = cat._resolve_json(params, WHERE)
+    check(out is not None and '\\"gold_datos_b\\".clientes_silver.t' in out
+          and "a = 'gold.clientes_silver.t'" in out, f"a chart's expressions: {out}")
+    check(cat._resolve_json(out, WHERE) is None, "a chart resolved twice: unchanged")
+    check(cat._resolve_json('{"viz_type": "table"}', WHERE) is None, "no expression: unchanged")
+    qc = ('{"queries": [{"extras": {"where": "(EXISTS (SELECT 1 FROM gold.clientes_silver.t))", '
+          '"having": "", "time_grain_sqla": "P1D"}}]}')
+    out = cat._resolve_json(qc, WHERE)
+    check(out is not None and '"gold_datos_b\\".clientes_silver.t' in out and '"having": ""' in out,
+          "a query context's extras.where")
+    check(cat._resolve_json(out, WHERE) is None, "a query context resolved twice: unchanged")
+    check(cat._resolve_json('{"queries": [{"extras": {"where": ""}}]}', WHERE) is None,
+          "an empty extras.where: unchanged")
+    check(cat._resolve_json("not json sqlExpression", WHERE) is None, "not JSON: unchanged")
     check(cat.places({"datasets": [{"catalog": "bad\"x", "schemas": ["s"]}]}) == {}, "unsafe catalog")
     check(qd_reads.statement([(None, "s", "t"), ("gold_x", "s", 'q"t')])
           == 'EXPLAIN (TYPE VALIDATE) SELECT * FROM "s"."t" CROSS JOIN "gold_x"."s"."q""t"',
@@ -94,7 +124,7 @@ def fixed_cases():
 
 FRAGMENTS = ["clientes_silver.t", '"clientes_silver"."t"', "Asesores_Silver.a", "detallado_silver.d",
              "gold.clientes_bronze.r", '"gold_datos_a"."detallado_silver".x', "quality_gold.v",
-             "lake.asesores_silver.a", "a.b", "x"]
+             "lake.asesores_silver.a", "lake_maint.clientes_bronze.b", "a.b", "x"]
 FIXED = ["'clientes_silver.t'", "-- clientes_silver.t\n", "/* asesores_silver.a */",
          "{{ clientes_silver.t }}", "{% if asesores_silver.a %}{% endif %}"]
 
