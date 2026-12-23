@@ -107,6 +107,14 @@ def fixed_cases():
           and "a = 'gold.clientes_silver.t'" in out, f"a chart's expressions: {out}")
     check(cat._resolve_json(out, WHERE) is None, "a chart resolved twice: unchanged")
     check(cat._resolve_json('{"viz_type": "table"}', WHERE) is None, "no expression: unchanged")
+    qc = ('{"queries": [{"extras": {"where": "(EXISTS (SELECT 1 FROM gold.clientes_silver.t))", '
+          '"having": "", "time_grain_sqla": "P1D"}}]}')
+    out = cat._resolve_json(qc, WHERE)
+    check(out is not None and '"gold_datos_b\\".clientes_silver.t' in out and '"having": ""' in out,
+          "a query context's extras.where")
+    check(cat._resolve_json(out, WHERE) is None, "a query context resolved twice: unchanged")
+    check(cat._resolve_json('{"queries": [{"extras": {"where": ""}}]}', WHERE) is None,
+          "an empty extras.where: unchanged")
     check(cat._resolve_json("not json sqlExpression", WHERE) is None, "not JSON: unchanged")
     check(cat.places({"datasets": [{"catalog": "bad\"x", "schemas": ["s"]}]}) == {}, "unsafe catalog")
     check(qd_reads.statement([(None, "s", "t"), ("gold_x", "s", 'q"t')])

@@ -242,17 +242,36 @@ def reconcile(session, database_id, where):
     return changed
 
 
+# A query object's `extras` carry its SQL filters as text: the frontend
+# folds a chart's custom SQL filters into `extras.where` / `extras.having`
+# when it writes `query_context`.
+_EXTRAS_SQL = ("where", "having")
+
+
+def _resolve_text(holder, key, where):
+    """`holder[key]`, a SQL text, resolved in place; how many names changed."""
+    v = holder[key]
+    new, edits = resolve(v, where)
+    if edits and new != v:
+        holder[key] = new
+        return edits
+    return 0
+
+
 def _resolve_expressions(value, where):
-    """(`value` with every `sqlExpression` string resolved, how many names
-    changed): a chart's `params` or `query_context`, parsed."""
+    """(`value` with every `sqlExpression` string, and each query's
+    `extras.where`/`extras.having`, resolved, how many names changed): a
+    chart's `params` or `query_context`, parsed."""
     if isinstance(value, dict):
         n = 0
         for k, v in value.items():
             if k == "sqlExpression" and isinstance(v, str):
-                new, edits = resolve(v, where)
-                if edits and new != v:
-                    value[k] = new
-                    n += edits
+                n += _resolve_text(value, k, where)
+            elif k == "extras" and isinstance(v, dict):
+                for e in _EXTRAS_SQL:
+                    if isinstance(v.get(e), str) and v[e].strip():
+                        n += _resolve_text(v, e, where)
+                n += _resolve_expressions(v, where)[1]
             else:
                 n += _resolve_expressions(v, where)[1]
         return value, n
@@ -266,7 +285,7 @@ def _resolve_json(text, where):
     when nothing changed or it does not parse)."""
     import json
 
-    if not text or "sqlExpression" not in text:
+    if not text or ("sqlExpression" not in text and '"extras"' not in text):
         return None
     try:
         doc = json.loads(text)
