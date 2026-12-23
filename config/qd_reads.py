@@ -26,10 +26,38 @@ GROUP = 5
 WORKERS = 8
 
 
+def _name(parts):
+    """A table's name, its parts quoted; the catalog only when it has one."""
+    return ".".join('"' + str(p).replace('"', '""') + '"' for p in parts if p)
+
+
 def statement(tables):
-    """The validation of `tables` ((schema, table) pairs) as one statement."""
-    return "EXPLAIN (TYPE VALIDATE) SELECT * FROM " + " CROSS JOIN ".join(
-        f'"{schema}"."{name}"' for schema, name in tables)
+    """The validation of `tables` ((catalog, schema, table) triples, the
+    catalog None for the connection's own) as one statement."""
+    return "EXPLAIN (TYPE VALIDATE) SELECT * FROM " + " CROSS JOIN ".join(_name(t) for t in tables)
+
+
+def tables_of(sql, schema, name, catalog=None):
+    """The tables a dataset reads, as (catalog, schema, table): a physical
+    dataset (no SQL) its own; a virtual one those its query names (a
+    `gold_<bucket>` catalog kept, as qd_catalogs resolved it), none of its
+    CTEs. None when the query does not parse (then it is not granted)."""
+    import re
+
+    import sqlglot
+    from sqlglot import exp
+
+    if not (sql or "").strip():
+        return {(catalog or None, schema, name)}
+    # A dataset's Jinja tags out: what is left reads the same tables.
+    sql = re.sub(r"\{%.*?%\}|\{\{.*?\}\}|\{#.*?#\}", " ", sql, flags=re.S)
+    try:
+        tree = sqlglot.parse_one(sql, read="trino")
+    except Exception:  # noqa: BLE001
+        return None
+    ctes = {c.alias_or_name for c in tree.find_all(exp.CTE)}
+    return {(t.catalog or None, t.db or schema, t.name) for t in tree.find_all(exp.Table)
+            if not (not t.db and t.name in ctes)}
 
 
 def asker(connect, user_error):
