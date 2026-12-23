@@ -26,7 +26,16 @@ RUN --mount=type=bind,source=image/requirements.txt,target=/tmp/requirements.txt
     grep -vE '^uv==' /tmp/requirements.txt >/tmp/venv-requirements.txt \
  && uv pip install --python /app/.venv/bin/python --no-cache -r /tmp/venv-requirements.txt \
  && rm /tmp/venv-requirements.txt \
- && uv pip check --python /app/.venv/bin/python
+ && uv pip check --python /app/.venv/bin/python \
+ && uv pip uninstall --python /app/.venv/bin/python orjson \
+ && /app/.venv/bin/python -c 'import trino.client, importlib.util as u; assert u.find_spec("orjson") is None'
+# orjson out, after the check: the Trino driver (trino 0.340.0) requires it
+# but imports it only if present (`try: import orjson as json / except
+# ImportError: import json`, trino/client.py), and nothing else in the
+# venv imports it. Every orjson release up to 3.13.0, the newest, carries
+# CRITICAL CVE-2026-120506 (GHSA-x24x-6cph-g679, no fixed version as of
+# 2026-12-23) and three more: without it the driver decodes Trino's answers
+# with the standard library's json. Put it back when a fixed orjson exists.
 # The Spanish catalogue (core decision 0094): the upstream image ships the
 # .po only. The backend's .mo with pybabel; it reports a few malformed
 # entries (it skips them and exits non-zero), so the check is that the .mo

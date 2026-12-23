@@ -252,6 +252,8 @@ class QdSecurityManager(SupersetSecurityManager):
             self.limiter.limit(RATE_LIMIT_SIGN_IN, key_func=client_address)(self.auth_view.blueprint)
 
     def get_catalogs_accessible_by_user(self, database, catalogs, hierarchical=True):
+        # Superset 6.1.0's own answers 500 to viewers (datasource_access):
+        # fixed upstream by apache/superset#46055, in 7.0 only (qd_catalogs).
         import qd_catalogs
 
         return qd_catalogs.accessible_catalogs(self, database, catalogs, hierarchical)
