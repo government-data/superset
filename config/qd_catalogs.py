@@ -232,3 +232,40 @@ def resolve_all(cfg, session):
         except Exception:  # noqa: BLE001  remembered for 10 minutes at most
             pass
     return changed
+
+
+def accessible_catalogs(sm, database, catalogs, hierarchical=True):
+    """The connection's catalogs a person may list (SQL Lab's catalog
+    picker, `/api/v1/database/<id>/catalogs/`): Superset 6.1's own rule
+    (`get_catalogs_accessible_by_user`), whose datasets' part selected
+    only the schema and then read `table.catalog` (an AttributeError, a
+    500 for anyone holding `datasource_access`, our viewers). Here the
+    datasets' catalogs are read; a dataset with none is on the
+    connection's own catalog."""
+    from sqlalchemy import or_
+    from superset.connectors.sqla.models import SqlaTable
+
+    if hierarchical and sm.can_access_database(database):
+        return catalogs
+    default = database.get_default_catalog()
+    out = set()
+    for perm in sm.user_view_menu_names("catalog_access"):
+        parts = [p[1:-1] for p in perm.split(".")]
+        if parts[0] == database.database_name and len(parts) > 1:
+            out.add(parts[1])
+    for perm in sm.user_view_menu_names("schema_access"):
+        parts = [p[1:-1] for p in perm.split(".")]
+        if parts[0] != database.database_name:
+            continue
+        if len(parts) == 2 and default:
+            out.add(default)
+        elif len(parts) == 3:
+            out.add(parts[1])
+    perms = sm.user_view_menu_names("datasource_access")
+    if perms:
+        rows = (sm.session.query(SqlaTable.catalog)
+                .filter(SqlaTable.database_id == database.id)
+                .filter(or_(SqlaTable.perm.in_(perms)))
+                .distinct())
+        out.update(c for (c,) in rows for c in [c or default] if c)
+    return catalogs & out

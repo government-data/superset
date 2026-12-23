@@ -251,6 +251,11 @@ class QdSecurityManager(SupersetSecurityManager):
         if current_app.config.get("RATELIMIT_ENABLED"):
             self.limiter.limit(RATE_LIMIT_SIGN_IN, key_func=client_address)(self.auth_view.blueprint)
 
+    def get_catalogs_accessible_by_user(self, database, catalogs, hierarchical=True):
+        import qd_catalogs
+
+        return qd_catalogs.accessible_catalogs(self, database, catalogs, hierarchical)
+
     def oauth_user_info(self, provider, response=None):
         claims = (response or {}).get("userinfo") or {}
         # The person's access token, for the Trino check of what they may
