@@ -1,0 +1,133 @@
+"""The dataset catalogs' pure parts (config/qd_catalogs.py and
+qd_reads.statement): a configuration release's neutral names read from the
+catalog quality says each dataset's layers are in, nothing else touched,
+idempotent; quality's document (its route's contract) read as it answers.
+Run by tools/check.sh; with sqlglot (the image's), also qd_reads.tables_of.
+
+    python3 tools/verify/catalogs.py
+"""
+
+import random
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "config"))
+
+import qd_catalogs as cat  # noqa: E402
+import qd_reads  # noqa: E402
+
+# Quality's route's answer as its contract test writes it
+# (quality crates/quality/tests/dataset_catalogs.rs).
+DOCUMENT = {"default": "gold", "datasets": [
+    {"dataset": "asesores", "bucket": "datos-a", "catalog": "gold_datos_a",
+     "schemas": ["asesores_bronze", "asesores_silver"]},
+    {"dataset": "clientes", "bucket": "datos-b", "catalog": "gold_datos_b",
+     "schemas": ["clientes_bronze", "clientes_silver"]},
+    {"dataset": "detallado", "bucket": None, "catalog": "gold",
+     "schemas": ["detallado_bronze", "detallado_silver"]},
+]}
+WHERE = cat.places(DOCUMENT)
+
+# One of Confiar's demo datasets, as its release writes it (two datasets,
+# here in two buckets: each table from its own catalog).
+CONFIAR = (
+    "SELECT TipoPersona, Ciiu FROM (\n"
+    "  SELECT 'Persona natural' AS TipoPersona, Ciiu FROM (SELECT * FROM \"clientes_silver\".\"clientes\" "
+    "WHERE cut = (SELECT max(cut) FROM \"clientes_silver\".\"clientes\")) c\n"
+    "  UNION ALL\n"
+    "  SELECT 'Persona jurídica' AS TipoPersona, Ciiu FROM \"detallado_silver\".\"detallado\" d\n"
+    ") u WHERE Ciiu IS NOT NULL AND $x = '\"clientes_silver\".\"clientes\"'")
+
+
+def check(cond, what):
+    if not cond:
+        raise SystemExit(f"catalogs: {what}")
+
+
+def fixed_cases():
+    check(WHERE == {"asesores_bronze": "gold_datos_a", "asesores_silver": "gold_datos_a",
+                    "clientes_bronze": "gold_datos_b", "clientes_silver": "gold_datos_b",
+                    "detallado_bronze": "gold", "detallado_silver": "gold"}, WHERE)
+    out, n = cat.resolve(CONFIAR, WHERE)
+    check(n == 2, f"two names of clientes: {n}")
+    check(out.count('"gold_datos_b"."clientes_silver"."clientes"') == 2, out)
+    check('FROM "detallado_silver"."detallado" d' in out, "qd-lake's left as written")
+    check(out.endswith("'\"clientes_silver\".\"clientes\"'"), "a literal is never touched")
+    check(cat.resolve(out, WHERE) == (out, 0), "resolved twice: the same")
+    cases = {
+        "SELECT * FROM clientes_silver.t": 'SELECT * FROM "gold_datos_b".clientes_silver.t',
+        "SELECT * FROM CLIENTES_SILVER.T": 'SELECT * FROM "gold_datos_b".CLIENTES_SILVER.T',
+        "SELECT * FROM gold.clientes_silver.t": 'SELECT * FROM "gold_datos_b".clientes_silver.t',
+        'SELECT * FROM "gold_datos_b"."detallado_silver".t': 'SELECT * FROM "gold"."detallado_silver".t',
+        "SELECT * FROM lake.clientes_silver.t": "SELECT * FROM lake.clientes_silver.t",
+        "SELECT * FROM quality_gold.v_rule_results": "SELECT * FROM quality_gold.v_rule_results",
+        "SELECT * FROM x.clientes_silver.t": "SELECT * FROM x.clientes_silver.t",
+        "-- clientes_silver.t\nSELECT 1": "-- clientes_silver.t\nSELECT 1",
+        "/* clientes_silver.t */ SELECT 1": "/* clientes_silver.t */ SELECT 1",
+        "SELECT {{ 'clientes_silver.t' }} FROM asesores_bronze.a":
+            "SELECT {{ 'clientes_silver.t' }} FROM \"gold_datos_a\".asesores_bronze.a",
+        "SELECT my_clientes_silver.t FROM y": "SELECT my_clientes_silver.t FROM y",
+        "SELECT 1.5, clientes_silver": "SELECT 1.5, clientes_silver",
+    }
+    for sql, want in cases.items():
+        got, _ = cat.resolve(sql, WHERE)
+        check(got == want, f"{sql!r}: {got!r}")
+    check(cat.resolve(CONFIAR, {}) == (CONFIAR, 0), "nothing listed: as written")
+    check(cat.physical("clientes_silver", None, WHERE) == "gold_datos_b", "physical")
+    check(cat.physical("detallado_silver", "gold_datos_b", WHERE) is None, "physical back to gold")
+    check(cat.physical("otro", "lake", WHERE) == "lake", "physical unlisted")
+    check(cat.places({"datasets": [{"catalog": "bad\"x", "schemas": ["s"]}]}) == {}, "unsafe catalog")
+    check(qd_reads.statement([(None, "s", "t"), ("gold_x", "s", 'q"t')])
+          == 'EXPLAIN (TYPE VALIDATE) SELECT * FROM "s"."t" CROSS JOIN "gold_x"."s"."q""t"',
+          "the readable check names each table's catalog")
+
+
+FRAGMENTS = ["clientes_silver.t", '"clientes_silver"."t"', "Asesores_Silver.a", "detallado_silver.d",
+             "gold.clientes_bronze.r", '"gold_datos_a"."detallado_silver".x', "quality_gold.v",
+             "lake.asesores_silver.a", "a.b", "x"]
+FIXED = ["'clientes_silver.t'", "-- clientes_silver.t\n", "/* asesores_silver.a */",
+         "{{ clientes_silver.t }}", "{% if asesores_silver.a %}{% endif %}"]
+
+
+def randomized(rounds=2000):
+    """Random statements of table names, literals, comments and Jinja: the
+    fixed parts come out as they went in, a second pass changes nothing, and
+    every listed name reads its own catalog."""
+    rng = random.Random(20261223)
+    for _ in range(rounds):
+        parts = [rng.choice(FRAGMENTS + FIXED) for _ in range(rng.randint(1, 8))]
+        sql = "SELECT * FROM " + " JOIN ".join(parts)
+        out, _ = cat.resolve(sql, WHERE)
+        for p in parts:
+            if p in FIXED:
+                check(p in out, f"{p!r} changed in {out!r}")
+        check(cat.resolve(out, WHERE) == (out, 0), f"not idempotent: {sql!r}")
+        check("clientes_silver.t" not in out.replace('"gold_datos_b".clientes_silver.t', "")
+              .replace("'clientes_silver.t'", "").replace("-- clientes_silver.t", "")
+              .replace("{{ clientes_silver.t }}", ""), f"a name left on gold: {out!r}")
+
+
+def with_sqlglot():
+    try:
+        import sqlglot  # noqa: F401
+    except ImportError:
+        print("[NOTE] sqlglot not installed: qd_reads.tables_of skipped")
+        return
+    out, _ = cat.resolve(CONFIAR, WHERE)
+    got = qd_reads.tables_of(out, None, "demo")
+    check(got == {("gold_datos_b", "clientes_silver", "clientes"), (None, "detallado_silver", "detallado")},
+          got)
+    check(qd_reads.tables_of("", "clientes_silver", "t", "gold_datos_b")
+          == {("gold_datos_b", "clientes_silver", "t")}, "physical")
+
+
+def main():
+    fixed_cases()
+    randomized()
+    with_sqlglot()
+    print("catalogs: OK")
+
+
+if __name__ == "__main__":
+    main()

@@ -4,6 +4,7 @@
 !config/qd_reads.py
 !config/qd_owner_labels.py
 !config/qd_dataset_dashboards.py
+!config/qd_catalogs.py
 !init/superset_init.py
 !init/superset_config_import.py
 !init/shipped_assets.py

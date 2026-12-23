@@ -624,26 +624,8 @@ def _readable_datasets():
                                    auth=JWTAuthentication(token), http_session=http,
                                    catalog=(url.database or "").split("/")[0] or None)
 
-    def read_tables(table):
-        """The tables a dataset reads, as (schema, table); None when its
-        query does not parse (then it is not granted)."""
-        import sqlglot
-        from sqlglot import exp
-
-        if not (table.sql or "").strip():
-            return {(table.schema, table.table_name)}
-        # A dataset's Jinja tags out: what is left reads the same tables.
-        sql = re.sub(r"\{%.*?%\}|\{\{.*?\}\}|\{#.*?#\}", " ", table.sql, flags=re.S)
-        try:
-            tree = sqlglot.parse_one(sql, read="trino")
-        except Exception:  # noqa: BLE001
-            return None
-        ctes = {c.alias_or_name for c in tree.find_all(exp.CTE)}
-        return {(t.db or table.schema, t.name) for t in tree.find_all(exp.Table)
-                if not (not t.db and t.name in ctes)}
-
     started = time.time()
-    reads = {t.id: read_tables(t) for t in tables}
+    reads = {t.id: qd_reads.tables_of(t.sql, t.schema, t.table_name, t.catalog) for t in tables}
     distinct = sorted({pair for r in reads.values() if r for pair in r}, key=str)
     ask = qd_reads.asker(connect, TrinoUserError)
     allowed, unknown, statements = set(), distinct, 0

@@ -1,5 +1,8 @@
 """superset-dashboards: keeps each dataset's own dashboard as quality's
-gold says (quality decision 0111, point 5; config/qd_dataset_dashboards.py).
+gold says (quality decision 0111, point 5; config/qd_dataset_dashboards.py),
+and every dataset's tables in the catalog quality says each dataset's
+layers are in (config/qd_catalogs.py: a dataset gets its layers bucket
+after a release's dashboards were imported).
 Every QD_DASHBOARDS_EVERY seconds (60) it reads `v_dataset_dashboards` as
 the module's own client (its Trino user reads gold's quality_gold) and
 makes, updates or deletes the own dashboards. A pass that cannot read
@@ -49,12 +52,30 @@ def gold_rows(cfg, sql):
         conn.close()
 
 
+def resolve_catalogs(cfg, db):
+    """Each dataset's tables read from the catalog quality says
+    (config/qd_catalogs.py); a pass that cannot ask quality changes
+    nothing."""
+    import qd_catalogs
+
+    try:
+        changed = qd_catalogs.resolve_all(cfg, db.session)
+    except Exception as e:  # noqa: BLE001  asked again next pass
+        print(f"catalogs not resolved ({type(e).__name__}): nothing changed", flush=True)
+        db.session.rollback()
+        return
+    db.session.commit()
+    if changed:
+        print(f"catalogs resolved: {', '.join(sorted(changed))}", flush=True)
+
+
 def one_pass():
     import qd_dataset_dashboards as own
     import superset_config as cfg
     from superset import db, security_manager as sm
     from superset.models.dashboard import Dashboard
 
+    resolve_catalogs(cfg, db)
     generic = db.session.query(Dashboard).filter_by(uuid=uuid.UUID(own.GENERIC_UUID)).one_or_none()
     if generic is None:
         print("no generic dashboard yet: nothing changed", flush=True)

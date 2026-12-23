@@ -111,8 +111,13 @@ oidc:
         supervisor: quality:ViewAllOwners
   # The module's own client: it exchanges a person's token for Trino, and
   # lists gold's tables when no person is behind a connection.
+  # Trino's tokens (sql-query), and the core's audience for quality's
+  # dataset catalogs (`/internal/quality/v1/dataset-catalogs`, which only
+  # a module requiring quality-results may ask): where each dataset's
+  # layers are read (config/qd_catalogs.py).
   machine:
     capabilities: [sql-query]
+    audiences: [core]
 
 # The three services run as uid 1000 and read their secret files.
 secrets:
