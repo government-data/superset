@@ -11,6 +11,7 @@ entity's. Prints names only, never a secret.
     python superset_init.py
 """
 
+import json
 import os
 import subprocess
 import uuid
@@ -57,10 +58,14 @@ OWNER_DENIED = {
     ("can_tag", "Chart"), ("can_tag", "Dashboard"), ("can_write", "Tag"), ("can_bulk_create", "Tag"),
 }
 INIT_USER = "bi-superset-init"
-# The one data source: Trino's gold catalog, read-only (core decision 0089,
+# The one data source: Trino's gold catalogs, read-only (core decision 0089,
 # point 3). Each statement runs as the person (superset_config's mutator).
+# Its own catalog is qd-lake's (`gold_qd_lake`, named after its bucket as
+# every layers bucket's is: core decision 0112, 2026-12-23); SQL Lab lists
+# every bucket's (`allow_multi_catalog`), each person seeing the rows Trino
+# lets them read.
 DATABASE = "Quality results"
-CATALOG = "gold"
+CATALOG = "gold_qd_lake"
 # Its fixed UUID: the dashboards an entity ships name it (quality-sdk
 # decision 0024); superset-config points every dataset at it.
 DATABASE_UUID = "4cb5b7e6-1e14-53af-be23-5e3590f0bf3a"
@@ -68,7 +73,7 @@ DATABASE_UUID = "4cb5b7e6-1e14-53af-be23-5e3590f0bf3a"
 
 def trino_uri(url):
     """The SQLAlchemy URI of the provider's endpoint: https://<host>[:port]
-    becomes trino://<host>:<port>/gold; anything else is refused."""
+    becomes trino://<host>:<port>/gold_qd_lake; anything else is refused."""
     parts = urlsplit(url)
     if parts.scheme != "https" or not parts.hostname or parts.username or parts.query:
         raise SystemExit(f"QD_TRINO_URL {url!r} is not the https:// endpoint of a sql-query provider")
@@ -87,6 +92,9 @@ def trino_database(db, uri):
     found.set_sqlalchemy_uri(uri)
     found.uuid = uuid.UUID(DATABASE_UUID)
     found.expose_in_sqllab = True
+    extra = json.loads(found.extra or "{}")
+    extra["allow_multi_catalog"] = True
+    found.extra = json.dumps(extra)
     for flag in ("allow_dml", "allow_ctas", "allow_cvas", "allow_file_upload", "allow_run_async",
                  "impersonate_user"):
         setattr(found, flag, False)

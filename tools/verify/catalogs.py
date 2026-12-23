@@ -19,12 +19,12 @@ import qd_reads  # noqa: E402
 
 # Quality's route's answer as its contract test writes it
 # (quality crates/quality/tests/dataset_catalogs.rs).
-DOCUMENT = {"default": "gold", "datasets": [
+DOCUMENT = {"default": "gold_qd_lake", "datasets": [
     {"dataset": "asesores", "bucket": "datos-a", "catalog": "gold_datos_a",
      "schemas": ["asesores_bronze", "asesores_silver"]},
     {"dataset": "clientes", "bucket": "datos-b", "catalog": "gold_datos_b",
      "schemas": ["clientes_bronze", "clientes_silver"]},
-    {"dataset": "detallado", "bucket": None, "catalog": "gold",
+    {"dataset": "detallado", "bucket": "qd-lake", "catalog": "gold_qd_lake",
      "schemas": ["detallado_bronze", "detallado_silver"]},
 ]}
 WHERE = cat.places(DOCUMENT)
@@ -48,18 +48,23 @@ def check(cond, what):
 def fixed_cases():
     check(WHERE == {"asesores_bronze": "gold_datos_a", "asesores_silver": "gold_datos_a",
                     "clientes_bronze": "gold_datos_b", "clientes_silver": "gold_datos_b",
-                    "detallado_bronze": "gold", "detallado_silver": "gold"}, WHERE)
+                    "detallado_bronze": "gold_qd_lake", "detallado_silver": "gold_qd_lake"}, WHERE)
     out, n = cat.resolve(CONFIAR, WHERE)
-    check(n == 2, f"two names of clientes: {n}")
+    check(n == 3, f"two names of clientes, one of detallado: {n}")
     check(out.count('"gold_datos_b"."clientes_silver"."clientes"') == 2, out)
-    check('FROM "detallado_silver"."detallado" d' in out, "qd-lake's left as written")
+    check('FROM "gold_qd_lake"."detallado_silver"."detallado" d' in out, "qd-lake's named too")
     check(out.endswith("'\"clientes_silver\".\"clientes\"'"), "a literal is never touched")
     check(cat.resolve(out, WHERE) == (out, 0), "resolved twice: the same")
     cases = {
         "SELECT * FROM clientes_silver.t": 'SELECT * FROM "gold_datos_b".clientes_silver.t',
         "SELECT * FROM CLIENTES_SILVER.T": 'SELECT * FROM "gold_datos_b".CLIENTES_SILVER.T',
         "SELECT * FROM gold.clientes_silver.t": 'SELECT * FROM "gold_datos_b".clientes_silver.t',
-        'SELECT * FROM "gold_datos_b"."detallado_silver".t': 'SELECT * FROM "gold"."detallado_silver".t',
+        'SELECT * FROM "gold_datos_b"."detallado_silver".t': 'SELECT * FROM "gold_qd_lake"."detallado_silver".t',
+        "SELECT * FROM detallado_silver.t": 'SELECT * FROM "gold_qd_lake".detallado_silver.t',
+        "SELECT * FROM gold.quality_gold.v": 'SELECT * FROM "gold_qd_lake".quality_gold.v',
+        'SELECT * FROM "gold"."otro".t': 'SELECT * FROM "gold_qd_lake"."otro".t',
+        "SELECT * FROM gold_qd_lake.quality_gold.v": "SELECT * FROM gold_qd_lake.quality_gold.v",
+        "SELECT gold.x FROM t": "SELECT gold.x FROM t",
         "SELECT * FROM lake.clientes_silver.t": "SELECT * FROM lake.clientes_silver.t",
         "SELECT * FROM quality_gold.v_rule_results": "SELECT * FROM quality_gold.v_rule_results",
         "SELECT * FROM x.clientes_silver.t": "SELECT * FROM x.clientes_silver.t",
@@ -74,8 +79,12 @@ def fixed_cases():
         got, _ = cat.resolve(sql, WHERE)
         check(got == want, f"{sql!r}: {got!r}")
     check(cat.resolve(CONFIAR, {}) == (CONFIAR, 0), "nothing listed: as written")
+    check(cat.resolve("SELECT 1 FROM gold.s.t", {}) == ('SELECT 1 FROM "gold_qd_lake".s.t', 1), "1.4.x's gold")
     check(cat.physical("clientes_silver", None, WHERE) == "gold_datos_b", "physical")
-    check(cat.physical("detallado_silver", "gold_datos_b", WHERE) is None, "physical back to gold")
+    check(cat.physical("detallado_silver", "gold_datos_b", WHERE) == "gold_qd_lake", "physical to qd-lake")
+    check(cat.physical("detallado_silver", None, WHERE) == "gold_qd_lake", "physical named")
+    check(cat.physical("quality_gold", "gold", WHERE) == "gold_qd_lake", "physical of 1.4.x's gold")
+    check(cat.physical("quality_gold", None, WHERE) is None, "quality_gold on the connection's")
     check(cat.physical("otro", "lake", WHERE) == "lake", "physical unlisted")
     check(cat.places({"datasets": [{"catalog": "bad\"x", "schemas": ["s"]}]}) == {}, "unsafe catalog")
     check(qd_reads.statement([(None, "s", "t"), ("gold_x", "s", 'q"t')])
@@ -116,7 +125,8 @@ def with_sqlglot():
         return
     out, _ = cat.resolve(CONFIAR, WHERE)
     got = qd_reads.tables_of(out, None, "demo")
-    check(got == {("gold_datos_b", "clientes_silver", "clientes"), (None, "detallado_silver", "detallado")},
+    check(got == {("gold_datos_b", "clientes_silver", "clientes"),
+                  ("gold_qd_lake", "detallado_silver", "detallado")},
           got)
     check(qd_reads.tables_of("", "clientes_silver", "t", "gold_datos_b")
           == {("gold_datos_b", "clientes_silver", "t")}, "physical")

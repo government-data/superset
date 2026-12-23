@@ -1,12 +1,12 @@
 """Each dataset's tables read from the catalog quality says (quality's
-layers per bucket, the user's ruling of 2026-12-23): a dataset mapped into
-a layers bucket has its layers in that bucket's gold catalog
-(`gold_<bucket>`), not in `gold` (`qd-lake`). A configuration release's
-datasets keep writing neutral names (`"clientes_silver"."clientes"`, read
-on the connection's catalog `gold`); quality answers where each dataset's
-layer schemas are (`GET /internal/quality/v1/dataset-catalogs`) and every
-Superset dataset of the "Quality results" connection is resolved to it:
-at a release's import (superset-config) and on each pass of
+layers per bucket, the user's rulings of 2026-12-23: no bucket goes
+unnamed). A dataset's layers are in its bucket's gold catalog
+(`gold_<bucket>`, `qd-lake`'s `gold_qd_lake` too); there is no catalog
+`gold` any more. A configuration release's datasets keep writing neutral
+names (`"clientes_silver"."clientes"`); quality answers where each
+dataset's layer schemas are (`GET /internal/quality/v1/dataset-catalogs`)
+and every Superset dataset of the "Quality results" connection is resolved
+to it: at a release's import (superset-config) and on each pass of
 superset-dashboards (a dataset gets its bucket when first mapped or
 prepared, after the release was imported).
 
@@ -14,16 +14,19 @@ The rule, per table name of a dataset's SQL, outside literals, comments and
 Jinja tags:
 
 - `schema.table` whose schema is a layer schema quality listed: prefixed
-  with its catalog when that is not `gold`;
+  with its catalog, whichever bucket it is (`qd-lake`'s included);
 - `catalog.schema.table` whose catalog is `gold` or `gold_…` and whose
-  schema is listed: the catalog replaced by the listed one when it differs.
+  schema is listed: the catalog replaced by the listed one when it differs;
+- `gold.schema.table` of any other schema (an installation of 1.4.x named
+  `qd-lake`'s gold catalog `gold`): `gold` replaced by `gold_qd_lake`.
 
-Anything else is left as written (quality's own `quality_gold` views,
-which union every bucket's gold, a name of another catalog). The rule is
-idempotent: a resolved SQL resolved again is the same. A query reading
-datasets of several buckets reads each table from its own catalog in the
-one statement (Trino reads across catalogs); people's row filters and masks
-are Trino's, per catalog, as before.
+Anything else is left as written: quality's own `quality_gold` views, read
+on the connection's catalog (`gold_qd_lake`), are the same in every
+bucket's gold (each unions every bucket's rows), and a name of another
+catalog. The rule is idempotent: a resolved SQL resolved again is the same.
+A query reading datasets of several buckets reads each table from its own
+catalog in the one statement (Trino reads across catalogs); people's row
+filters and masks are Trino's, per catalog, as before.
 
 Pure but for `fetch` (quality's document over the core's internal entry
 point, as the module's machine client) and `reconcile` (Superset's
@@ -32,7 +35,10 @@ session). Names only: never a row, a token or a secret in a log.
 
 import re
 
-DEFAULT = "gold"
+# `qd-lake`'s gold catalog: the connection's own (superset_init.CATALOG).
+PLATFORM = "gold_qd_lake"
+# The name 1.4.x gave it: no catalog has it any more.
+OLD = "gold"
 PATH = "/internal/quality/v1/dataset-catalogs"
 _BARE = re.compile(r"[A-Za-z_][A-Za-z0-9_$]*")
 _SAFE_CATALOG = re.compile(r"^[a-z][a-z0-9_]{0,127}$")
@@ -52,7 +58,7 @@ def places(document):
 
 
 def _gold_family(name):
-    return name == DEFAULT or name.startswith(DEFAULT + "_")
+    return name == OLD or name.startswith(OLD + "_")
 
 
 def _skip_to(sql, i, end):
@@ -108,7 +114,9 @@ def _edit(parts, where):
         if parts[0][0] != target:
             return parts[0][1], parts[0][2], f'"{target}"'
         return None
-    if len(parts) >= 2 and parts[0][0] in where and where[parts[0][0]] != DEFAULT:
+    if len(parts) >= 3 and parts[0][0] == OLD:
+        return parts[0][1], parts[0][2], f'"{PLATFORM}"'
+    if len(parts) >= 2 and parts[0][0] in where:
         return parts[0][1], parts[0][1], f'"{where[parts[0][0]]}".'
     return None
 
@@ -116,7 +124,7 @@ def _edit(parts, where):
 def resolve(sql, where):
     """(`sql` with each listed layer schema's tables read from their
     catalog, how many names changed). `where`: `places(...)`."""
-    if not sql or not where or not any(s in sql.lower() for s in where):
+    if not sql or not (any(s in sql.lower() for s in where) or OLD in sql.lower()):
         return sql, 0
     edits, i, n = [], 0, len(sql)
     while i < n:
@@ -157,11 +165,11 @@ def resolve(sql, where):
 
 def physical(schema, catalog, where):
     """The catalog a physical dataset (no SQL) on `schema` reads, or the
-    one it has when its schema is not listed."""
+    one it has when its schema is not listed (`gold` of 1.4.x renamed)."""
     target = where.get((schema or "").lower())
     if target is None or not (catalog is None or _gold_family(catalog)):
-        return catalog
-    return None if target == DEFAULT else target
+        return PLATFORM if catalog == OLD else catalog
+    return target
 
 
 def fetch(core_url, token, verify, cert, timeout=10):
