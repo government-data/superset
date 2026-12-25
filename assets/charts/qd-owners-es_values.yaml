@@ -3,7 +3,7 @@
   "certification_details": null,
   "certified_by": null,
   "dataset_uuid": "35b38dfa-db11-565e-8aac-e481cfa78284",
-  "description": "Todos los campos de cada [[record]], con su última actualización y los campos con error. Elija en «Campos» los que necesita. Muestra hasta 200 [[records]], los de mayor prioridad: elija «[[Owner]]», «[[Group]]» o «Documento» para ver otros.",
+  "description": "Todos los campos de cada [[record]], con su última actualización y los campos con error. En «Campos», elegir los necesarios. Muestra hasta 200 [[records]], los de mayor prioridad: para ver otros, elegir «[[Owner]]», «[[Group]]» o «Documento».",
   "params": {
     "adhoc_filters": [],
     "aggregateFunction": "List Unique Values",

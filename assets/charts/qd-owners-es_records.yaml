@@ -3,7 +3,7 @@
   "certification_details": null,
   "certified_by": null,
   "dataset_uuid": "70019c7a-e272-5b90-b67c-8e3247fa0a9e",
-  "description": "Cada [[record]] que falla una regla en el corte, con la regla, el campo y su valor actual. Solo el último corte. Ve los [[records]] que tiene a cargo; quien no lee datos personales los ve vacíos.",
+  "description": "Cada [[record]] que falla una regla en el corte, con la regla, el campo y su valor actual. Solo el último corte. Cada persona ve los [[records]] que tiene a cargo; quien no lee datos personales los ve vacíos.",
   "params": {
     "adhoc_filters": [],
     "all_columns": [

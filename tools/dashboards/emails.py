@@ -65,8 +65,8 @@ TEXTS = {"es": {
                   f"con menos de {FEWEST} registros van juntos en «{OTHERS['es']}»: uno así "
                   "podría señalar a una persona."),
     "table": "Dominios de correo revisados (tabla)",
-    "table_note": ("Por campo y dominio: su estado, el motivo del DNS y sus registros. Filtre "
-                   "por estado escribiéndolo en la búsqueda («No resuelve», «Desconocido», "
+    "table_note": ("Por campo y dominio: su estado, el motivo del DNS y sus registros. Para filtrar "
+                   "por estado, escribirlo en la búsqueda («No resuelve», «Desconocido», "
                    "«Sin dominio», «Resuelve»). Desconocido no falla la regla."),
 }}
 
