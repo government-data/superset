@@ -3,7 +3,7 @@
   "certification_details": null,
   "certified_by": null,
   "dataset_uuid": "2936c5f1-6e21-5d0b-8b43-4dce00f6fe42",
-  "description": "La suma de la prioridad de los hallazgos abiertos de cada regla: pesa la importancia del campo, lo que le falta a su ICD y la cercanía al umbral de la SFC. Pasa el cursor por una barra para leer la regla.",
+  "description": "La suma de la prioridad de los hallazgos abiertos de cada regla: pesa la importancia del campo, lo que le falta a su ICD y la cercanía al umbral de la SFC. Pasar el cursor por una barra para leer la regla.",
   "params": {
     "adhoc_filters": [],
     "annotation_layers": [],

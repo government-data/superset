@@ -91,7 +91,7 @@ TEXTS = {
     "fix_rules": f"Reglas a corregir primero (las {TOP} de mayor prioridad)",
     "fix_rules_note": ("La suma de la prioridad de los hallazgos abiertos de cada regla: pesa la "
                        "importancia del campo, lo que le falta a su ICD y la cercanía al umbral "
-                       "de la SFC. Pasa el cursor por una barra para leer la regla."),
+                       "de la SFC. Pasar el cursor por una barra para leer la regla."),
     "fix_fields": f"Campos con más hallazgos abiertos (los {TOP} primeros)",
     "fix_table": "Qué corregir (detalle)",
     "timeline": "Hallazgos abiertos, nuevos y cerrados por corte",

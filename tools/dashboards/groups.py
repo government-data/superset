@@ -63,7 +63,7 @@ TEXTS = {"es": {
     "p_chart": "Carta p′ por grupo",
     "p_chart_note": ("Un punto por grupo: a lo ancho sus registros, a lo alto su proporción con "
                      "una falla grave. Solo los grupos fuera de sus límites (rojo por encima, "
-                     "verde por debajo) son señales; no los ordenes por altura."),
+                     "verde por debajo) son señales; no ordenarlos por altura."),
     "p_chart_table": "Carta p′ por grupo (tabla, con sus límites)",
     "largest": f"Grupos más grandes (los {q.TOP} primeros)",
     "largest_note": "Los registros de cada grupo; un «(vacío)» grande es un problema de captura.",

@@ -3,7 +3,7 @@
   "certification_details": null,
   "certified_by": null,
   "dataset_uuid": "0d57ea46-d4c1-5867-95ca-89e390397882",
-  "description": "Un punto por grupo: a lo ancho sus registros, a lo alto su proporción con una falla grave. Solo los grupos fuera de sus límites (rojo por encima, verde por debajo) son señales; no los ordenes por altura.",
+  "description": "Un punto por grupo: a lo ancho sus registros, a lo alto su proporción con una falla grave. Solo los grupos fuera de sus límites (rojo por encima, verde por debajo) son señales; no ordenarlos por altura.",
   "params": {
     "adhoc_filters": [],
     "annotation_layers": [],

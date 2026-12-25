@@ -77,13 +77,13 @@ CLIENTS = 200
 TEXTS = {
     "records": "Registros por corregir",
     "records_note": ("Cada [[record]] que falla una regla en el corte, con la regla, el campo y su "
-                     "valor actual. Solo el último corte. Ve los [[records]] que tiene a cargo; "
+                     "valor actual. Solo el último corte. Cada persona ve los [[records]] que tiene a cargo; "
                      "quien no lee datos personales los ve vacíos."),
     "values": "Datos del [[record]]",
     "values_note": ("Todos los campos de cada [[record]], con su última actualización y "
-                    "los campos con error. Elija en «Campos» los que necesita. Muestra hasta "
-                    f"{CLIENTS} [[records]], los de mayor prioridad: elija «[[Owner]]», «[[Group]]» o "
-                    "«Documento» para ver otros."),
+                    "los campos con error. En «Campos», elegir los necesarios. Muestra hasta "
+                    f"{CLIENTS} [[records]], los de mayor prioridad: para ver otros, elegir «[[Owner]]», "
+                    "«[[Group]]» o «Documento»."),
     "filter_fields": "Campos", "filter_document": "Documento",
 }
 

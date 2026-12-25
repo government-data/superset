@@ -58,7 +58,7 @@ TEXTS = {"es": {
                  "en el último. Verde desde 0,90, ámbar entre 0,75 y 0,90, rojo por debajo."),
     "segments": "Estado de los datos por segmento",
     "segments_note": ("Las entidades de cada segmento por banda, el segmento más grande arriba. "
-                      "Un segmento pequeño puede verse extremo con pocas entidades: mira su "
+                      "Un segmento pequeño puede verse extremo con pocas entidades: ver su "
                       "conteo en la tabla."),
     "moves": "Cómo se movieron las entidades entre bandas",
     "moves_note": ("Corte anterior ↓ / este corte →. Solo las entidades con banda en los dos "
