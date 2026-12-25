@@ -67,6 +67,7 @@ COPY --chown=root:root --chmod=0444 config/qd_reads.py /app/pythonpath/qd_reads.
 COPY --chown=root:root --chmod=0444 config/qd_owner_labels.py /app/pythonpath/qd_owner_labels.py
 COPY --chown=root:root --chmod=0444 config/qd_dataset_dashboards.py /app/pythonpath/qd_dataset_dashboards.py
 COPY --chown=root:root --chmod=0444 config/qd_catalogs.py /app/pythonpath/qd_catalogs.py
+COPY --chown=root:root --chmod=0444 config/qd_source_dashboards.py /app/pythonpath/qd_source_dashboards.py
 # The folder first: COPY --chmod would give it the file's 0444.
 RUN install -d -o root -g root -m 0755 /app/qd
 COPY --chown=root:root --chmod=0444 init/superset_init.py /app/qd/superset_init.py

@@ -66,6 +66,7 @@ PY
 
 # A dataset's own dashboard's pure parts (quality decision 0111).
 python3 tools/verify/dataset_dashboards.py || fail "the own dashboards' checks"
+python3 tools/verify/source_dashboards.py || fail "the source dashboards' checks"
 
 # The dataset catalogs' pure parts (quality's layers per bucket).
 python3 tools/verify/catalogs.py || fail "the dataset catalogs' checks"

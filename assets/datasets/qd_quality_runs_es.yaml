@@ -112,7 +112,7 @@
   "offset": 0,
   "params": null,
   "schema": "quality_gold",
-  "sql": "SELECT dataset, cut, opens_first,\n  CAST(round(max(opens_first) OVER (PARTITION BY dataset) * 10000) AS bigint) * 100000\n    + date_diff('day', DATE '1970-01-01', cut) AS cut_first\nFROM (SELECT r.dataset, r.cut,\n  coalesce(a.met, 0) + dense_rank() OVER (ORDER BY r.dataset DESC) / 10000.0 AS opens_first\nFROM (SELECT DISTINCT dataset, cut FROM quality_gold.v_rule_results) r\nLEFT JOIN (SELECT dataset, cut, count_if(met) AS met FROM quality_gold.v_dataset_charts\n  GROUP BY dataset, cut) a ON a.dataset = r.dataset AND a.cut = r.cut) runs",
+  "sql": "SELECT dataset, cut, opens_first,\n  CAST(round(max(opens_first) OVER (PARTITION BY dataset) * 10000) AS bigint) * 100000\n    + date_diff('day', DATE '1970-01-01', cut) AS cut_first\nFROM (SELECT r.dataset, r.cut,\n  coalesce(a.met, 0) + dense_rank() OVER (ORDER BY r.dataset DESC) / 10000.0 AS opens_first\nFROM (SELECT DISTINCT dataset, cut FROM quality_gold.v_run_summary) r\nLEFT JOIN (SELECT dataset, cut, count_if(met) AS met FROM quality_gold.v_dataset_charts\n  GROUP BY dataset, cut) a ON a.dataset = r.dataset AND a.cut = r.cut) runs",
   "table_name": "qd_quality_runs_es",
   "template_params": null,
   "uuid": "d529ee16-cad3-52d9-a676-dafbcf2413a8",
