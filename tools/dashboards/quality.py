@@ -309,7 +309,8 @@ def charts(lang):
     (tools/dashboards/applies.py)."""
     own = rule_charts(lang)
     applies = applies_module()
-    summary = [{**ch, "tab": "summary"} for ch in own if ch["row"] in SUMMARY_ROWS]
+    summary = applies.charts(lang, "summary") + [
+        {**ch, "tab": "summary"} for ch in own if ch["row"] in SUMMARY_ROWS]
     rules = [{**ch, "tab": "rules"} for ch in own if ch["row"] not in SUMMARY_ROWS]
     dims = applies.charts(lang, "dimensions") + [
         {**ch, "key": "dim_" + ch["key"], "tab": "dimensions"} for ch in dimensions.charts(lang)]

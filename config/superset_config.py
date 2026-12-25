@@ -306,9 +306,12 @@ class QdSecurityManager(SupersetSecurityManager):
             # 0112); each dataset's own dashboard by its role (0111).
             import qd_dataset_dashboards
             import qd_owner_labels
+            import qd_source_dashboards
 
             qd_owner_labels.check(_person_trino, SESSION_REDIS)
             qd_dataset_dashboards.on_sign_in(self, user, _person_trino)
+            # Each source's quality dashboard by its role (quality 0116).
+            qd_source_dashboards.on_sign_in(self, user, _person_trino)
         return user
 
     def _mark_delegate(self, user):

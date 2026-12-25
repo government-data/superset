@@ -128,9 +128,10 @@ def grant(user, datasets, find_role):
     return True
 
 
-def readable(person_trino):
-    """The datasets with an own dashboard the person signing in reads, as
-    Trino's row filter on gold decides it; None when Trino did not answer."""
+def readable(person_trino, sql=MINE_SQL):
+    """The datasets of `sql` (by default those with an own dashboard) the
+    person signing in reads, as Trino's row filter on gold decides it; None
+    when Trino did not answer."""
     try:
         conn = person_trino()
     except Exception:  # noqa: BLE001
@@ -139,7 +140,7 @@ def readable(person_trino):
         return None
     try:
         cursor = conn.cursor()
-        cursor.execute(MINE_SQL)
+        cursor.execute(sql)
         return [row[0] for row in cursor.fetchall()]
     except Exception:  # noqa: BLE001  no answer: nothing granted nor taken
         return None

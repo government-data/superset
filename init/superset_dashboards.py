@@ -1,5 +1,7 @@
 """superset-dashboards: keeps each dataset's own dashboard as quality's
 gold says (quality decision 0111, point 5; config/qd_dataset_dashboards.py),
+each source's quality dashboard as quality says (decision 0116;
+config/qd_source_dashboards.py),
 and every dataset's tables in the catalog quality says each dataset's
 layers are in (config/qd_catalogs.py: a dataset gets its layers bucket
 after a release's dashboards were imported).
@@ -80,6 +82,7 @@ def one_pass():
     if generic is None:
         print("no generic dashboard yet: nothing changed", flush=True)
         return
+    source_pass(cfg, db, sm, generic)
     try:
         rows = gold_rows(cfg, own.ROWS_SQL)
     except Exception as e:  # noqa: BLE001  a pass that cannot read gold changes nothing
@@ -92,6 +95,26 @@ def one_pass():
     db.session.commit()
     if made or updated or deleted:
         print(f"own dashboards: made={made} updated={updated} deleted={deleted}", flush=True)
+
+
+def source_pass(cfg, db, sm, generic):
+    """Each source's quality dashboard as quality says (quality decision
+    0116, config/qd_source_dashboards.py); a pass that cannot ask quality
+    changes nothing."""
+    import qd_source_dashboards as src
+
+    try:
+        document = src.fetch_document(cfg)
+    except Exception as e:  # noqa: BLE001  asked again next pass
+        print(f"source dashboards not read ({type(e).__name__}): nothing changed", flush=True)
+        db.session.rollback()
+        return
+    if document is None:
+        return
+    made, updated, deleted = src.reconcile(db.session, document, generic, sm.find_role, sm.add_role)
+    db.session.commit()
+    if made or updated or deleted:
+        print(f"source dashboards: made={made} updated={updated} deleted={deleted}", flush=True)
 
 
 def main():

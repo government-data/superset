@@ -207,15 +207,16 @@ def physical(schema, catalog, where):
     return _in_family(family, target)
 
 
-def fetch(core_url, token, verify, cert, timeout=10):
-    """Quality's document, asked over the core's internal entry point
-    (`QD_CORE_URL`'s host, `/modules/quality`) with the module's machine
-    token of the core's audience and the machine certificate."""
+def fetch(core_url, token, verify, cert, timeout=10, path=PATH):
+    """Quality's document at `path` (by default the datasets' catalogs),
+    asked over the core's internal entry point (`QD_CORE_URL`'s host,
+    `/modules/quality`) with the module's machine token of the core's
+    audience and the machine certificate."""
     import requests
     from urllib.parse import urlsplit
 
     parts = urlsplit(core_url)
-    url = f"{parts.scheme}://{parts.netloc}/modules/quality{PATH}"
+    url = f"{parts.scheme}://{parts.netloc}/modules/quality{path}"
     r = requests.get(url, headers={"Authorization": f"Bearer {token}"}, verify=verify, cert=cert,
                      timeout=timeout)
     r.raise_for_status()
