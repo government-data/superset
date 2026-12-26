@@ -44,7 +44,7 @@
   "offset": 0,
   "params": null,
   "schema": "quality_gold",
-  "sql": "WITH own AS (SELECT DISTINCT cut FROM quality_gold.v_chart_owner_score),\nruns AS (SELECT DISTINCT cut FROM quality_gold.current_run\n  WHERE NOT EXISTS (SELECT 1 FROM own))\nSELECT cut FROM own\nUNION ALL SELECT cut FROM runs\nUNION ALL SELECT current_date FROM (VALUES 1) AS one (x)\n  WHERE NOT EXISTS (SELECT 1 FROM own) AND NOT EXISTS (SELECT 1 FROM runs)",
+  "sql": "WITH c AS (SELECT DISTINCT cut, 0 AS pick FROM quality_gold.v_chart_owner_score\n  UNION ALL SELECT DISTINCT cut, 1 FROM quality_gold.current_run\n  UNION ALL SELECT current_date, 2 FROM (VALUES 1) AS one (x))\nSELECT DISTINCT cut FROM (SELECT cut, pick, min(pick) OVER () AS first FROM c) f\nWHERE pick = first",
   "table_name": "qd_owner_cuts_es",
   "template_params": null,
   "uuid": "8a301696-9be6-5edc-820e-680a7f46aebd",

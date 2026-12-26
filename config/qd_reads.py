@@ -4,13 +4,16 @@ sign-in, 31 per person, took the Trino coordinator to 513 % of CPU with 100
 people signing in, waiting in BI's queue).
 
 Every table is validated as the person with `SELECT *` (a table with a
-column they may not read counts as refused), all of them in one statement
-first: `EXPLAIN (TYPE VALIDATE)` of their cross join checks access to every
-table and column without running anything. When Trino accepts it, every
-table is theirs (a person who reads them all, the common case: one
-statement). When it refuses it, the tables are asked again in groups of
-GROUP, and a refused group one table at a time, so each table's answer is
-the one its own statement would give. A statement Trino did not answer
+column they may not read counts as refused): `EXPLAIN (TYPE VALIDATE)` of
+their cross join checks access to every table and column without running
+anything. The tables are split into WORKERS groups asked side by side
+(permissions cycle of 2026-12-25: one statement of all 32 tables took
+Trino 6-17 s, as long as the tables one after another, since each gold
+view is analysed in full; the same tables in 8 groups at once, ~2 s). A
+group Trino accepts is theirs (a person who reads them all, the common
+case: WORKERS statements, one round). A refused group is asked again in
+groups of GROUP, and a refused group of those one table at a time, so
+each table's answer is the one its own statement would give. A statement Trino did not answer
 (busy, failing, a dropped connection) leaves its tables unanswered (None):
 never taken as a refusal nor as a grant.
 
@@ -94,7 +97,9 @@ def readable(tables, ask, group=GROUP, workers=WORKERS):
     `ask` for groups of them (all at once first, then smaller groups of the
     refused ones). Also returns how many statements were asked."""
     answers, asked = {}, 0
-    groups = [sorted(set(tables), key=str)] if tables else []
+    every = sorted(set(tables), key=str)
+    size = -(-len(every) // workers) if every else 1
+    groups = [every[i:i + size] for i in range(0, len(every), size)]
     with ThreadPoolExecutor(max_workers=workers) as pool:
         while groups:
             verdicts = list(pool.map(ask, groups))
