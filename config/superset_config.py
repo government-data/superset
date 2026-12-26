@@ -597,8 +597,8 @@ def _readable_datasets():
     """The datasets of the Trino connection that the person signing in may
     read, as Trino decides it for their token (g.qd_login_subject): every
     table the datasets read is validated as them (`SELECT *`, so a table
-    with a column they may not read counts as refused), all in one
-    statement first and in smaller groups only when Trino refuses it
+    with a column they may not read counts as refused), in a few groups
+    side by side and in smaller groups only when Trino refuses one
     (qd_reads), and a dataset is theirs when Trino lets them read all of
     its tables.
 

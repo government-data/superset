@@ -1,8 +1,8 @@
 #!/bin/bash
 # The sign-in's readable-datasets check in few statements (load test of
 # 2026-12-09: one EXPLAIN per table and sign-in took the Trino coordinator
-# to 513 % of CPU with 100 people signing in): config/qd_reads.py asks all
-# the tables in one statement first, then smaller groups of the refused.
+# to 513 % of CPU with 100 people signing in): config/qd_reads.py asks the
+# tables in WORKERS groups side by side, then smaller groups of the refused.
 # Its answer must be, for every table, the one-table statement's answer.
 #
 # Runs Trino 484 (memory catalog, file-based access control as the module's
@@ -71,7 +71,7 @@ tables = [("g", f"t{i:02d}") for i in range(1, 25)] + [("h", "x1"), ("h", "x2")]
 for s, t in tables:
     admin.execute(f'CREATE TABLE memory.{s}.{t} (id bigint, secret varchar, value double)'); admin.fetchall()
 failed = 0
-# Who reads every table asks one statement; the others also ask for a
+# Who reads every table asks one round (WORKERS statements at most); the others also ask for a
 # table that does not exist.
 for user in ("every", "some", "none"):
     asked = tables if user == "every" else tables + [("g", "gone")]
@@ -82,7 +82,7 @@ for user in ("every", "some", "none"):
         return ask(group)
     got, n = qd_reads.readable(asked, counting)
     want = {t: ask([t]) for t in asked}
-    ok = got == want and n == len(counted) and (user != "every" or n == 1)
+    ok = got == want and n == len(counted) and (user != "every" or n <= qd_reads.WORKERS)
     failed += not ok
     print(f"[{'OK  ' if ok else 'FAIL'}] {user}: {sum(1 for v in got.values() if v)} of {len(asked)} readable, "
           f"{n} statements (one per table: {len(asked)}), same answers as one table at a time: {got == want}")
