@@ -174,14 +174,15 @@ def cuts_sql():
     filter leaves them no row) gets the cuts of the owners' datasets'
     runs instead (their grant on `current_run` is by dataset, not by
     owner), else today: the required filter always has a first value,
-    so the dashboard loads and its charts show no data."""
-    return ("WITH own AS (SELECT DISTINCT cut FROM quality_gold.v_chart_owner_score),\n"
-            "runs AS (SELECT DISTINCT cut FROM quality_gold.current_run\n"
-            "  WHERE NOT EXISTS (SELECT 1 FROM own))\n"
-            "SELECT cut FROM own\n"
-            "UNION ALL SELECT cut FROM runs\n"
-            "UNION ALL SELECT current_date FROM (VALUES 1) AS one (x)\n"
-            "  WHERE NOT EXISTS (SELECT 1 FROM own) AND NOT EXISTS (SELECT 1 FROM runs)")
+    so the dashboard loads and its charts show no data. Each source is
+    read once (Trino inlines a CTE wherever it is named: naming the owners'
+    view three times, over every bucket, went past its 150 stages); the
+    first source that gives a cut wins."""
+    return ("WITH c AS (SELECT DISTINCT cut, 0 AS pick FROM quality_gold.v_chart_owner_score\n"
+            "  UNION ALL SELECT DISTINCT cut, 1 FROM quality_gold.current_run\n"
+            "  UNION ALL SELECT current_date, 2 FROM (VALUES 1) AS one (x))\n"
+            "SELECT DISTINCT cut FROM (SELECT cut, pick, min(pick) OVER () AS first FROM c) f\n"
+            "WHERE pick = first")
 
 
 TABLES = {
