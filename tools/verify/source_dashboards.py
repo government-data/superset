@@ -49,6 +49,9 @@ def main():
     assert src.grant(user, ["sqlserver", "sin_tablero"], roles.get)
     assert sorted(r.name for r in user.roles) == ["QD Dataset x", "QD Source sqlserver", "QD Viewer"]
     assert not src.grant(user, ["sqlserver"], roles.get)
+    assert src.report_body({"sqlserver": ["clientes", "asesores"]}) == {
+        "held": ["sqlserver"], "datasets": {"sqlserver": ["asesores", "clientes"]}, "error": None}
+    assert src.report_body({}, "x" * 300)["error"] == "x" * 200
     print("source dashboards: OK")
 
 
