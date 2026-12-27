@@ -1,6 +1,6 @@
-"""A source's quality dashboard (quality decision 0116): quality says which
-sources have their check «Tablero de calidad de la fuente» on, with the
-datasets each maps (`GET /internal/quality/v1/source-dashboards`, as the
+"""A source's quality dashboard (quality decision 0116, checked per table):
+quality says which sources have tables checked «Tablero de calidad», with
+those datasets only (`GET /internal/quality/v1/source-dashboards`, as the
 module's machine client, beside `dataset-catalogs`); the
 `superset-dashboards` pass (init/superset_dashboards.py) makes Superset
 match it, as it does each dataset's own dashboard
@@ -10,12 +10,13 @@ Each source's dashboard, «Calidad · <fuente>», is a copy of the generic
 "Calidad de los datos" (`qd-quality-es`): its layout, css, metadata and
 charts (the same charts, none copied, so every tab behaves as the generic
 one, "No aplica" included), with the dataset and cut filters pre-filtered
-to the source's datasets (`adhoc_filters`, the filters' "pre-filter
+to the source's checked datasets (`adhoc_filters`, the filters' "pre-filter
 available values"): the dataset filter lists only them and still opens on
 the fullest (`opens_first`), the cut filter's first value is a cut of that
 one. Its UUID is `uuid5(<generic's UUID>, "source:" + <source>)`, its slug
-`qd-src-<source>`; only those are touched. A source no longer listed (its
-check off, or no dataset mapped) loses its dashboard. A dataset's own
+`qd-src-<source>`; only those are touched. A source no longer listed (no
+table checked, or none still mapped) loses its dashboard: there is none
+until a table is checked. A dataset's own
 dashboard is independent: a source's covers all its datasets whatever
 their own switch.
 
@@ -187,11 +188,22 @@ def on_sign_in(sm, user, person_trino):
 STATE_PATH = PATH + "/state"
 
 
+def report_body(held, error=None):
+    """What quality is told: the sources whose dashboard Superset holds,
+    the datasets each shows (`held`, {source: [datasets]}, as `shown`
+    reads them) and why the pass failed, if it did."""
+    held = held or {}
+    return {"held": sorted(held),
+            "datasets": {s: sorted(set(ds)) for s, ds in sorted(held.items())},
+            "error": (error or None) and str(error)[:200]}
+
+
 def report(cfg, held, error=None):
     """Tells quality which source dashboards Superset holds after a pass
-    (`held`, source names) or why the pass failed (`error`, a short cause:
-    no row, no token): the source's page shows ready / failed from it.
-    Nothing without a core yet."""
+    and the datasets each shows (`held`, {source: [datasets]}), or why the
+    pass failed (`error`, a short cause: no row, no token): the source's and
+    each table's page show ready / failed from it. Nothing without a core
+    yet."""
     import os
 
     import requests
@@ -203,7 +215,7 @@ def report(cfg, held, error=None):
     token = cfg._issue({"grant_type": "client_credentials", "audience": "core"})[0]
     parts = urlsplit(core)
     url = f"{parts.scheme}://{parts.netloc}/modules/quality{STATE_PATH}"
-    body = {"held": sorted(set(held)), "error": (error or None) and str(error)[:200]}
+    body = report_body(held, error)
     r = requests.put(url, json=body, headers={"Authorization": f"Bearer {token}"},
                      verify=os.environ.get("QD_CORE_CA_FILE") or True,
                      cert=os.environ.get("QD_CORE_CLIENT_CERT") or None, timeout=10)
