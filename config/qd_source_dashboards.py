@@ -184,6 +184,32 @@ def on_sign_in(sm, user, person_trino):
         sm.session.commit()
 
 
+STATE_PATH = PATH + "/state"
+
+
+def report(cfg, held, error=None):
+    """Tells quality which source dashboards Superset holds after a pass
+    (`held`, source names) or why the pass failed (`error`, a short cause:
+    no row, no token): the source's page shows ready / failed from it.
+    Nothing without a core yet."""
+    import os
+
+    import requests
+    from urllib.parse import urlsplit
+
+    core = os.environ.get("QD_CORE_URL")
+    if not core:
+        return
+    token = cfg._issue({"grant_type": "client_credentials", "audience": "core"})[0]
+    parts = urlsplit(core)
+    url = f"{parts.scheme}://{parts.netloc}/modules/quality{STATE_PATH}"
+    body = {"held": sorted(set(held)), "error": (error or None) and str(error)[:200]}
+    r = requests.put(url, json=body, headers={"Authorization": f"Bearer {token}"},
+                     verify=os.environ.get("QD_CORE_CA_FILE") or True,
+                     cert=os.environ.get("QD_CORE_CLIENT_CERT") or None, timeout=10)
+    r.raise_for_status()
+
+
 def fetch_document(cfg):
     """Quality's document as the module's machine client; None without a
     core yet."""

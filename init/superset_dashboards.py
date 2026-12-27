@@ -81,6 +81,7 @@ def one_pass():
     generic = db.session.query(Dashboard).filter_by(uuid=uuid.UUID(own.GENERIC_UUID)).one_or_none()
     if generic is None:
         print("no generic dashboard yet: nothing changed", flush=True)
+        tell(cfg, db, error="no_generic")
         return
     source_pass(cfg, db, sm, generic)
     try:
@@ -111,10 +112,30 @@ def source_pass(cfg, db, sm, generic):
         return
     if document is None:
         return
-    made, updated, deleted = src.reconcile(db.session, document, generic, sm.find_role, sm.add_role)
-    db.session.commit()
+    try:
+        made, updated, deleted = src.reconcile(db.session, document, generic, sm.find_role,
+                                               sm.add_role)
+        db.session.commit()
+    except Exception as e:  # noqa: BLE001  told to quality, tried again next pass
+        db.session.rollback()
+        print(f"source dashboards not made ({type(e).__name__})", flush=True)
+        tell(cfg, db, error=f"reconcile_failed:{type(e).__name__}")
+        return
     if made or updated or deleted:
         print(f"source dashboards: made={made} updated={updated} deleted={deleted}", flush=True)
+    tell(cfg, db)
+
+
+def tell(cfg, db, error=None):
+    """Quality is told which source dashboards Superset holds now, or why
+    this pass did not make them; a quality that does not answer is told
+    next pass."""
+    import qd_source_dashboards as src
+
+    try:
+        src.report(cfg, src.shown(db.session), error)
+    except Exception as e:  # noqa: BLE001  told again next pass
+        print(f"source dashboards' state not told ({type(e).__name__})", flush=True)
 
 
 def main():
