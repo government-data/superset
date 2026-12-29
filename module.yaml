@@ -3,7 +3,7 @@
 # 0089). Its version is the module's one version source: a release tag is
 # `v` + this version.
 name: bi-superset
-version: 0.2.0
+version: 0.3.0
 
 # Superset reads the lake's gold layer only through Trino, as the person
 # (core decision 0089, point 3). The provider's endpoint reaches the .env
@@ -11,8 +11,8 @@ version: 0.2.0
 # declares it), and superset-init makes the Trino connection from it.
 requires:
   # The core it runs against (sdk decision 0026: every module requires
-  # it; its /v1 API as of 1.4.0).
-  core: ">=1.4.0"
+  # it; its /v1 API as of 1.5.0).
+  core: ">=1.5.0"
   capabilities:
     - name: sql-query
       version: 1
