@@ -3,7 +3,7 @@
 # 0089). Its version is the module's one version source: a release tag is
 # `v` + this version.
 name: bi-superset
-version: 0.2.0
+version: 0.3.0
 
 # Superset reads the lake's gold layer only through Trino, as the person
 # (core decision 0089, point 3). The provider's endpoint reaches the .env
@@ -11,8 +11,8 @@ version: 0.2.0
 # declares it), and superset-init makes the Trino connection from it.
 requires:
   # The core it runs against (sdk decision 0026: every module requires
-  # it; its /v1 API as of 1.4.0).
-  core: ">=1.4.0"
+  # it; its /v1 API as of 1.5.0).
+  core: ">=1.5.0"
   capabilities:
     - name: sql-query
       version: 1
@@ -53,13 +53,24 @@ menu:
   # icon-LICENSE.txt).
   icon: icon.svg
   # Whoever may sign in to it (its role claim's actions below): results
-  # viewers, authors, administrators, advisors and their supervisors.
+  # viewers, authors, administrators, owners and their supervisors.
   requires:
     - quality:ViewResults
     - bi-superset:Author
     - bi-superset:Administer
-    - quality:ViewOwnAdvisor
-    - quality:ViewOfficeAdvisors
+    - quality:ViewOwnRecords
+    - quality:ViewGroupOwners
+  # Whoever holds only the owners' actions starts on the owners' dashboard
+  # and keeps to it (quality decision 0112; the core names it in
+  # /access/me): the platform's pages are not theirs.
+  landing:
+    actions:
+      - quality:ViewOwnRecords
+      - quality:ViewGroupOwners
+      - quality:ViewAllOwners
+    path:
+      en: /bi/superset/dashboard/qd-owners-es/
+      es: /bi/superset/dashboard/qd-owners-es/
   # It follows the shell's theme and language (core decision 0094): the
   # theme mode is read at start from Superset's key; the language is the
   # session's, set by /lang/<locale> (LANGUAGES in superset_config.py).
@@ -94,14 +105,19 @@ oidc:
         viewer: quality:ViewResults
         author: bi-superset:Author
         admin: bi-superset:Administer
-        # The advisors' dashboard only (core decision 0098).
-        advisor: quality:ViewOwnAdvisor
-        office_supervisor: quality:ViewOfficeAdvisors
-        supervisor: quality:ViewAllAdvisors
+        # The owners' dashboard only (core decision 0098).
+        owner: quality:ViewOwnRecords
+        group_supervisor: quality:ViewGroupOwners
+        supervisor: quality:ViewAllOwners
   # The module's own client: it exchanges a person's token for Trino, and
   # lists gold's tables when no person is behind a connection.
+  # Trino's tokens (sql-query), and the core's audience for quality's
+  # dataset catalogs (`/internal/quality/v1/dataset-catalogs`, which only
+  # a module requiring quality-results may ask): where each dataset's
+  # layers are read (config/qd_catalogs.py).
   machine:
     capabilities: [sql-query]
+    audiences: [core]
 
 # The three services run as uid 1000 and read their secret files.
 secrets:
@@ -132,7 +148,7 @@ data:
 # container exited with code 0 is healthy (quality-sdk decision 0002, needs
 # agent 0.9.0).
 health:
-  services: [superset, valkey]
+  services: [superset, superset-dashboards, valkey]
   oneshot: [superset-init]
   checks:
     - service: superset

@@ -10,6 +10,10 @@ QD_CONFIGURATION_PATH and a backup folder at QD_CONFIGURATION_BACKUP.
   exported first to the backup folder, as `before.zip`.
 - The import overwrites by UUID, as superset-init's own; the dashboards
   are published and owned by superset-init's user.
+- The release writes neutral names (`gold`'s); each dataset's tables are
+  then read from the catalog quality says its layers are in
+  (config/qd_catalogs.py). When quality cannot be asked now,
+  superset-dashboards does it within a minute.
 - The last line on standard output is `{"uuids": [...]}`, what was
   imported, for the agent. Names and counts only, never a secret.
 
@@ -78,6 +82,22 @@ def backup(dashboards, folder):
     print(f"backup: {len(dashboards)} dashboards")
 
 
+def resolved(db):
+    """The release's datasets (and every other of the connection) read from
+    the catalogs quality says; names and counts only."""
+    import qd_catalogs
+    import superset_config as cfg
+
+    try:
+        changed = qd_catalogs.resolve_all(cfg, db.session)
+        db.session.commit()
+    except Exception as e:  # noqa: BLE001  superset-dashboards does it later
+        db.session.rollback()
+        print(f"catalogs: not resolved now ({type(e).__name__}); the dashboards service does it")
+        return
+    print(f"catalogs: {len(changed or [])} datasets resolved")
+
+
 def main():
     root = Path(os.environ.get("QD_CONFIGURATION_PATH", ""))
     backup_dir = Path(os.environ.get("QD_CONFIGURATION_BACKUP", ""))
@@ -123,6 +143,7 @@ def main():
         for d in dashes:
             d.published = True
         db.session.commit()
+        resolved(db)
         for d in dashes:
             print(f"dashboard {d.uuid} charts={len(d.slices)}")
         print(f"imported dashboards={len(dashes)} charts={len(charts)} datasets={len(sets)}")

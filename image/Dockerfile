@@ -26,7 +26,16 @@ RUN --mount=type=bind,source=image/requirements.txt,target=/tmp/requirements.txt
     grep -vE '^uv==' /tmp/requirements.txt >/tmp/venv-requirements.txt \
  && uv pip install --python /app/.venv/bin/python --no-cache -r /tmp/venv-requirements.txt \
  && rm /tmp/venv-requirements.txt \
- && uv pip check --python /app/.venv/bin/python
+ && uv pip check --python /app/.venv/bin/python \
+ && uv pip uninstall --python /app/.venv/bin/python orjson \
+ && /app/.venv/bin/python -c 'import trino.client, importlib.util as u; assert u.find_spec("orjson") is None'
+# orjson out, after the check: the Trino driver (trino 0.340.0) requires it
+# but imports it only if present (`try: import orjson as json / except
+# ImportError: import json`, trino/client.py), and nothing else in the
+# venv imports it. Every orjson release up to 3.13.0, the newest, carries
+# CRITICAL CVE-2026-120506 (GHSA-x24x-6cph-g679, no fixed version as of
+# 2026-12-23) and three more: without it the driver decodes Trino's answers
+# with the standard library's json. Put it back when a fixed orjson exists.
 # The Spanish catalogue (core decision 0094): the upstream image ships the
 # .po only. The backend's .mo with pybabel; it reports a few malformed
 # entries (it skips them and exits non-zero), so the check is that the .mo
@@ -55,12 +64,17 @@ COPY --chown=root:root --chmod=0444 image/service-worker.js /app/superset/static
 COPY --chown=root:root --chmod=0444 config/superset_config.py /app/pythonpath/superset_config.py
 COPY --chown=root:root --chmod=0444 config/qd_limits.py /app/pythonpath/qd_limits.py
 COPY --chown=root:root --chmod=0444 config/qd_reads.py /app/pythonpath/qd_reads.py
+COPY --chown=root:root --chmod=0444 config/qd_owner_labels.py /app/pythonpath/qd_owner_labels.py
+COPY --chown=root:root --chmod=0444 config/qd_dataset_dashboards.py /app/pythonpath/qd_dataset_dashboards.py
+COPY --chown=root:root --chmod=0444 config/qd_catalogs.py /app/pythonpath/qd_catalogs.py
+COPY --chown=root:root --chmod=0444 config/qd_source_dashboards.py /app/pythonpath/qd_source_dashboards.py
 # The folder first: COPY --chmod would give it the file's 0444.
 RUN install -d -o root -g root -m 0755 /app/qd
 COPY --chown=root:root --chmod=0444 init/superset_init.py /app/qd/superset_init.py
 COPY --chown=root:root --chmod=0444 image/gunicorn_conf.py /app/qd/gunicorn_conf.py
 COPY --chown=root:root --chmod=0444 init/superset_config_import.py /app/qd/superset_config_import.py
 COPY --chown=root:root --chmod=0444 init/shipped_assets.py /app/qd/shipped_assets.py
+COPY --chown=root:root --chmod=0444 init/superset_dashboards.py /app/qd/superset_dashboards.py
 # The dashboards the module ships (assets/, tools/dashboards/generate.py),
 # imported by superset-init; folders 0755, files 0444.
 COPY --chown=root:root assets /app/qd/assets

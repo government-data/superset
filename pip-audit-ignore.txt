@@ -45,7 +45,8 @@ GHSA-g7cr-3p24-7wf7 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which nee
 GHSA-78g4-xqwv-q3g8 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
 GHSA-xcvg-w56q-r89m 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
 GHSA-wqgw-9xfh-qf2g 2027-03-10 pillow 12.3.0: fixed only in Pillow 13, which needs Python 3.11; Superset 6.1.0 caps Pillow <13 on Python 3.10 (see .trivyignore.yaml)
-PYSEC-2026-4404 2027-03-10 orjson 3.13.0: no fixed version published; pulled by trino==0.340.0
-PYSEC-2026-4405 2027-03-10 orjson 3.13.0: no fixed version published; pulled by trino==0.340.0
-PYSEC-2026-4403 2027-03-10 orjson 3.13.0: no fixed version published; pulled by trino==0.340.0
-PYSEC-2026-4406 2027-03-10 orjson 3.13.0: no fixed version published; pulled by trino==0.340.0
+GHSA-rr9w-vmjp-9cg9 2027-03-10 pillow 12.3.0: ImageMath integer division (medium); no fixed release yet (<= 13.0.0 affected), and Superset 6.1.0 caps Pillow <13 on Python 3.10
+PYSEC-2026-4404 2027-03-10 orjson 3.13.0: no fixed version published; pulled by trino==0.340.0, uninstalled from the image after its install (image/Dockerfile: the driver imports it only if present)
+PYSEC-2026-4405 2027-03-10 orjson 3.13.0: no fixed version published; pulled by trino==0.340.0, uninstalled from the image after its install (image/Dockerfile: the driver imports it only if present)
+PYSEC-2026-4403 2027-03-10 orjson 3.13.0: no fixed version published; pulled by trino==0.340.0, uninstalled from the image after its install (image/Dockerfile: the driver imports it only if present)
+PYSEC-2026-4406 2027-03-10 orjson 3.13.0: no fixed version published; pulled by trino==0.340.0, uninstalled from the image after its install (image/Dockerfile: the driver imports it only if present)

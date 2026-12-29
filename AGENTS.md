@@ -47,7 +47,11 @@ Code comments may name a decision by number, never copy its content.
 
 - **Superset never reads the lake.** Its only data source is one Trino
   connection to `query-trino`'s internal entry point (mTLS), catalog
-  `gold`, read-only. Its metadata database holds no indicator.
+  `gold`, read-only, and the `gold_<bucket>` catalogs of the layers
+  buckets: a dataset's tables are read from the catalog quality says its
+  layers are in (`config/qd_catalogs.py`, quality's
+  `/internal/quality/v1/dataset-catalogs`); a configuration release keeps
+  writing neutral names. Its metadata database holds no indicator.
 - **Every query runs as the person.** The connection mutator exchanges the
   person's token (or the core's guest token) at the core's provider for a
   Trino token; the core's permissions apply in Trino's row filter. The

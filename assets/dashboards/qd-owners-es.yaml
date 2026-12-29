@@ -1,0 +1,1138 @@
+{
+  "certification_details": null,
+  "certified_by": null,
+  "css": ".qd-wide table th,\n.qd-wide table td { white-space: nowrap !important; }\n.qd-wide table:not(.pvtTable) { border-collapse: separate !important; border-spacing: 0 !important; }\n.qd-wide th[data-qd-short] { font-size: 0 !important; white-space: normal !important; vertical-align: top !important; }\n.qd-wide th[data-qd-short]::after { content: attr(data-qd-short); font-size: var(--qd-fs, 12px); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; width: 300px; white-space: normal !important; overflow-wrap: anywhere; text-align: left; }\n.header-controls { gap: 0 !important; }\n.header-controls > * { margin: 0 !important; padding-left: 0 !important; }\n",
+  "dashboard_title": "Calidad por [[owner]]",
+  "description": null,
+  "metadata": {
+    "chart_configuration": {},
+    "color_scheme": "supersetColors",
+    "color_scheme_domain": [],
+    "cross_filters_enabled": false,
+    "default_filters": "{}",
+    "expanded_slices": {},
+    "label_colors": {
+      "Abiertos": "#257de0",
+      "Cerrados": "#1a7f37",
+      "Nuevos": "#f47230"
+    },
+    "native_filter_configuration": [
+      {
+        "cascadeParentIds": [],
+        "controlValues": {
+          "defaultToFirstItem": true,
+          "enableEmptyFilter": true,
+          "inverseSelection": false,
+          "multiSelect": false,
+          "searchAllOptions": false,
+          "sortAscending": false
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-cut",
+        "name": "Corte",
+        "requiredFirst": true,
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "cut"
+            },
+            "datasetUuid": "8a301696-9be6-5edc-820e-680a7f46aebd"
+          }
+        ],
+        "type": "NATIVE_FILTER"
+      },
+      {
+        "cascadeParentIds": [],
+        "controlValues": {
+          "defaultToFirstItem": false,
+          "enableEmptyFilter": false,
+          "inverseSelection": false,
+          "multiSelect": false,
+          "searchAllOptions": false,
+          "sortAscending": true
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-owner_group",
+        "name": "[[Group]]",
+        "requiredFirst": false,
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "owner_group"
+            },
+            "datasetUuid": "a8c8ab58-a203-5c34-8109-29a11d561ca3"
+          }
+        ],
+        "type": "NATIVE_FILTER"
+      },
+      {
+        "cascadeParentIds": [
+          "NATIVE_FILTER-owner_group"
+        ],
+        "controlValues": {
+          "defaultToFirstItem": false,
+          "enableEmptyFilter": false,
+          "inverseSelection": false,
+          "multiSelect": false,
+          "searchAllOptions": false,
+          "sortAscending": true
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-owner",
+        "name": "[[Owner]]",
+        "requiredFirst": false,
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "owner"
+            },
+            "datasetUuid": "a8c8ab58-a203-5c34-8109-29a11d561ca3"
+          }
+        ],
+        "type": "NATIVE_FILTER"
+      },
+      {
+        "cascadeParentIds": [],
+        "controlValues": {
+          "defaultToFirstItem": false,
+          "enableEmptyFilter": false,
+          "inverseSelection": false,
+          "multiSelect": false,
+          "searchAllOptions": false,
+          "sortAscending": true
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-campaign",
+        "name": "Campaña",
+        "requiredFirst": false,
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "campaign_name"
+            },
+            "datasetUuid": "3fd2fa4d-ea15-5d27-8d16-644380a1a302"
+          }
+        ],
+        "type": "NATIVE_FILTER"
+      },
+      {
+        "cascadeParentIds": [],
+        "controlValues": {
+          "defaultToFirstItem": false,
+          "enableEmptyFilter": false,
+          "inverseSelection": false,
+          "multiSelect": true,
+          "searchAllOptions": false,
+          "sortAscending": true
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-record_field",
+        "name": "Campos",
+        "requiredFirst": false,
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "record_field"
+            },
+            "datasetUuid": "58b24155-7016-5193-b579-2b12a9d68980"
+          }
+        ],
+        "type": "NATIVE_FILTER"
+      },
+      {
+        "cascadeParentIds": [],
+        "controlValues": {
+          "defaultToFirstItem": false,
+          "enableEmptyFilter": false,
+          "inverseSelection": false,
+          "multiSelect": true,
+          "searchAllOptions": false,
+          "sortAscending": true
+        },
+        "defaultDataMask": {
+          "extraFormData": {},
+          "filterState": {},
+          "ownState": {}
+        },
+        "description": "",
+        "filterType": "filter_select",
+        "id": "NATIVE_FILTER-document",
+        "name": "Documento",
+        "requiredFirst": false,
+        "scope": {
+          "excluded": [],
+          "rootPath": [
+            "ROOT_ID"
+          ]
+        },
+        "targets": [
+          {
+            "column": {
+              "name": "document_number"
+            },
+            "datasetUuid": "70019c7a-e272-5b90-b67c-8e3247fa0a9e"
+          }
+        ],
+        "type": "NATIVE_FILTER"
+      }
+    ],
+    "refresh_frequency": 0,
+    "shared_label_colors": [],
+    "timed_refresh_immune_slices": []
+  },
+  "position": {
+    "CHART-camp_closed": {
+      "children": [],
+      "id": "CHART-camp_closed",
+      "meta": {
+        "chartId": 22,
+        "height": 26,
+        "sliceName": "Cerrados",
+        "uuid": "505255b2-917a-5d73-924d-9c65276f2dd6",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_lowest": {
+      "children": [],
+      "id": "CHART-camp_lowest",
+      "meta": {
+        "chartId": 25,
+        "height": 60,
+        "sliceName": "[[Owners]] con menor avance (los 15 más bajos)",
+        "uuid": "31ec8951-52ee-5b2f-82ae-bfd8a50ec14f",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_lowest"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_open": {
+      "children": [],
+      "id": "CHART-camp_open",
+      "meta": {
+        "chartId": 23,
+        "height": 26,
+        "sliceName": "Abiertos ahora",
+        "uuid": "9aed5eb8-09b4-599d-87dc-2eb39e3868a3",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_counts"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_overdue": {
+      "children": [],
+      "id": "CHART-camp_overdue",
+      "meta": {
+        "chartId": 24,
+        "height": 26,
+        "sliceName": "Vencidos ahora",
+        "uuid": "c3e5b6e8-4aa5-5ee8-b1bf-c5bee3705b72",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_counts"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_progress": {
+      "children": [],
+      "id": "CHART-camp_progress",
+      "meta": {
+        "chartId": 19,
+        "height": 26,
+        "sliceName": "Avance de la campaña",
+        "uuid": "596870ad-dbf2-5ea1-bff6-ee35ae0e68d0",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_score": {
+      "children": [],
+      "id": "CHART-camp_score",
+      "meta": {
+        "chartId": 20,
+        "height": 26,
+        "sliceName": "Puntaje en la campaña",
+        "uuid": "ef131477-51a9-508e-b6eb-d432e0dc0be6",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_start": {
+      "children": [],
+      "id": "CHART-camp_start",
+      "meta": {
+        "chartId": 21,
+        "height": 26,
+        "sliceName": "Al inicio",
+        "uuid": "f09d95f4-38c7-5890-a3b9-727f109da829",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-camp_table": {
+      "children": [],
+      "id": "CHART-camp_table",
+      "meta": {
+        "chartId": 26,
+        "height": 60,
+        "sliceName": "Avance por [[owner]]",
+        "uuid": "eb54f186-6390-5395-aee4-4610851d807d",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns",
+        "ROW-campaigns-camp_table"
+      ],
+      "type": "CHART"
+    },
+    "CHART-clients": {
+      "children": [],
+      "id": "CHART-clients",
+      "meta": {
+        "chartId": 2,
+        "height": 26,
+        "sliceName": "[[Records]]",
+        "uuid": "58947a75-7bf2-598f-ba34-ce9119ab424b",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-closure": {
+      "children": [],
+      "id": "CHART-closure",
+      "meta": {
+        "chartId": 12,
+        "height": 50,
+        "sliceName": "Tasa de cierre del corte",
+        "uuid": "7ba645cb-c847-59e7-b24e-9d9f015e726e",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-corrections",
+        "ROW-corrections-timeline"
+      ],
+      "type": "CHART"
+    },
+    "CHART-closure_trend": {
+      "children": [],
+      "id": "CHART-closure_trend",
+      "meta": {
+        "chartId": 13,
+        "height": 40,
+        "sliceName": "Tasa de cierre por corte",
+        "uuid": "7186cbcc-9d6a-56be-b610-3d87215ff770",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-corrections",
+        "ROW-corrections-closure"
+      ],
+      "type": "CHART"
+    },
+    "CHART-distribution": {
+      "children": [],
+      "id": "CHART-distribution",
+      "meta": {
+        "chartId": 17,
+        "height": 40,
+        "sliceName": "Distribución de los puntajes",
+        "uuid": "b389c107-9469-51bc-8f75-39c840617bbe",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-owners",
+        "ROW-owners-distribution"
+      ],
+      "type": "CHART"
+    },
+    "CHART-failures": {
+      "children": [],
+      "id": "CHART-failures",
+      "meta": {
+        "chartId": 3,
+        "height": 26,
+        "sliceName": "Fallos",
+        "uuid": "9dec4dc8-a851-587e-92b0-692d87483bf7",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-fix_fields": {
+      "children": [],
+      "id": "CHART-fix_fields",
+      "meta": {
+        "chartId": 9,
+        "height": 80,
+        "sliceName": "Campos con más hallazgos abiertos (los 15 primeros)",
+        "uuid": "2b544109-e690-5532-af24-d472a9264abe",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-fix",
+        "ROW-fix-bars"
+      ],
+      "type": "CHART"
+    },
+    "CHART-fix_rules": {
+      "children": [],
+      "id": "CHART-fix_rules",
+      "meta": {
+        "chartId": 8,
+        "height": 80,
+        "sliceName": "Reglas a corregir primero (las 15 de mayor prioridad)",
+        "uuid": "17066809-d33a-5b34-a920-314162bee98f",
+        "width": 6
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-fix",
+        "ROW-fix-bars"
+      ],
+      "type": "CHART"
+    },
+    "CHART-fix_table": {
+      "children": [],
+      "id": "CHART-fix_table",
+      "meta": {
+        "chartId": 10,
+        "height": 60,
+        "sliceName": "Qué corregir (detalle)",
+        "uuid": "54c27c79-4518-5304-8b22-b742c0725220",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-fix",
+        "ROW-fix-table"
+      ],
+      "type": "CHART"
+    },
+    "CHART-open": {
+      "children": [],
+      "id": "CHART-open",
+      "meta": {
+        "chartId": 4,
+        "height": 26,
+        "sliceName": "Abiertos",
+        "uuid": "5fc58515-f9e3-5d64-9cdf-2c1b45d40481",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-overdue": {
+      "children": [],
+      "id": "CHART-overdue",
+      "meta": {
+        "chartId": 5,
+        "height": 26,
+        "sliceName": "Vencidos",
+        "uuid": "0d3e7bd4-a593-5cf5-9306-176bf1326162",
+        "width": 2
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-rank_failures": {
+      "children": [],
+      "id": "CHART-rank_failures",
+      "meta": {
+        "chartId": 14,
+        "height": 80,
+        "sliceName": "[[Owners]] con más fallos (los 15 primeros)",
+        "uuid": "b304ae57-87b5-5c74-a6b7-e75d2a63bc85",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-owners",
+        "ROW-owners-rank"
+      ],
+      "type": "CHART"
+    },
+    "CHART-rank_overdue": {
+      "children": [],
+      "id": "CHART-rank_overdue",
+      "meta": {
+        "chartId": 16,
+        "height": 80,
+        "sliceName": "[[Owners]] con más hallazgos vencidos (los 15 primeros)",
+        "uuid": "a78da0a3-71ea-5545-bb35-65b7d95d28cf",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-owners",
+        "ROW-owners-rank"
+      ],
+      "type": "CHART"
+    },
+    "CHART-rank_score": {
+      "children": [],
+      "id": "CHART-rank_score",
+      "meta": {
+        "chartId": 15,
+        "height": 80,
+        "sliceName": "[[Owners]] con menor puntaje (los 15 más bajos)",
+        "uuid": "aa5feb4d-315a-525a-b8e5-714dd51d1efd",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-owners",
+        "ROW-owners-rank"
+      ],
+      "type": "CHART"
+    },
+    "CHART-rank_table": {
+      "children": [],
+      "id": "CHART-rank_table",
+      "meta": {
+        "chartId": 18,
+        "height": 60,
+        "sliceName": "[[Owners]] (detalle)",
+        "uuid": "f028646e-02f7-5993-9786-755a09a40d5b",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-owners",
+        "ROW-owners-rank_table"
+      ],
+      "type": "CHART"
+    },
+    "CHART-records": {
+      "children": [],
+      "id": "CHART-records",
+      "meta": {
+        "chartId": 27,
+        "height": 70,
+        "sliceName": "Registros por corregir",
+        "uuid": "5a9c97c6-c6a7-5183-b162-5099e729d40c",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-records",
+        "ROW-records-records"
+      ],
+      "type": "CHART"
+    },
+    "CHART-score": {
+      "children": [],
+      "id": "CHART-score",
+      "meta": {
+        "chartId": 1,
+        "height": 26,
+        "sliceName": "Puntaje de calidad",
+        "uuid": "7465fb1b-d5f2-5663-962a-5aab4b2e76db",
+        "width": 4
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-tiles"
+      ],
+      "type": "CHART"
+    },
+    "CHART-split": {
+      "children": [],
+      "id": "CHART-split",
+      "meta": {
+        "chartId": 7,
+        "height": 40,
+        "sliceName": "Por conjunto de datos",
+        "uuid": "15f3e4f5-937e-59fb-8942-6de32f80a494",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-split"
+      ],
+      "type": "CHART"
+    },
+    "CHART-timeline": {
+      "children": [],
+      "id": "CHART-timeline",
+      "meta": {
+        "chartId": 11,
+        "height": 50,
+        "sliceName": "Hallazgos abiertos, nuevos y cerrados por corte",
+        "uuid": "15cd5295-2879-5221-b8bd-26a881d4337d",
+        "width": 8
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-corrections",
+        "ROW-corrections-timeline"
+      ],
+      "type": "CHART"
+    },
+    "CHART-trend": {
+      "children": [],
+      "id": "CHART-trend",
+      "meta": {
+        "chartId": 6,
+        "height": 50,
+        "sliceName": "Puntaje en los últimos 12 cortes",
+        "uuid": "eda55cd0-3a11-5125-a7cc-74369225b443",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine",
+        "ROW-mine-trend"
+      ],
+      "type": "CHART"
+    },
+    "CHART-values": {
+      "children": [],
+      "id": "CHART-values",
+      "meta": {
+        "chartId": 28,
+        "height": 70,
+        "sliceName": "Datos del [[record]]",
+        "uuid": "0060b1d8-3ab3-52fb-b06c-965b2511ded5",
+        "width": 12
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-records",
+        "ROW-records-values"
+      ],
+      "type": "CHART"
+    },
+    "DASHBOARD_VERSION_KEY": "v2",
+    "GRID_ID": {
+      "children": [],
+      "id": "GRID_ID",
+      "parents": [
+        "ROOT_ID"
+      ],
+      "type": "GRID"
+    },
+    "HEADER_ID": {
+      "id": "HEADER_ID",
+      "meta": {
+        "text": "Calidad por [[owner]]"
+      },
+      "type": "HEADER"
+    },
+    "ROOT_ID": {
+      "children": [
+        "TABS-main"
+      ],
+      "id": "ROOT_ID",
+      "type": "ROOT"
+    },
+    "ROW-campaigns-camp_counts": {
+      "children": [
+        "CHART-camp_open",
+        "CHART-camp_overdue"
+      ],
+      "id": "ROW-campaigns-camp_counts",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns"
+      ],
+      "type": "ROW"
+    },
+    "ROW-campaigns-camp_lowest": {
+      "children": [
+        "CHART-camp_lowest"
+      ],
+      "id": "ROW-campaigns-camp_lowest",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns"
+      ],
+      "type": "ROW"
+    },
+    "ROW-campaigns-camp_table": {
+      "children": [
+        "CHART-camp_table"
+      ],
+      "id": "ROW-campaigns-camp_table",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns"
+      ],
+      "type": "ROW"
+    },
+    "ROW-campaigns-camp_tiles": {
+      "children": [
+        "CHART-camp_progress",
+        "CHART-camp_score",
+        "CHART-camp_start",
+        "CHART-camp_closed"
+      ],
+      "id": "ROW-campaigns-camp_tiles",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-campaigns"
+      ],
+      "type": "ROW"
+    },
+    "ROW-corrections-closure": {
+      "children": [
+        "CHART-closure_trend"
+      ],
+      "id": "ROW-corrections-closure",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-corrections"
+      ],
+      "type": "ROW"
+    },
+    "ROW-corrections-timeline": {
+      "children": [
+        "CHART-timeline",
+        "CHART-closure"
+      ],
+      "id": "ROW-corrections-timeline",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-corrections"
+      ],
+      "type": "ROW"
+    },
+    "ROW-fix-bars": {
+      "children": [
+        "CHART-fix_rules",
+        "CHART-fix_fields"
+      ],
+      "id": "ROW-fix-bars",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-fix"
+      ],
+      "type": "ROW"
+    },
+    "ROW-fix-table": {
+      "children": [
+        "CHART-fix_table"
+      ],
+      "id": "ROW-fix-table",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-fix"
+      ],
+      "type": "ROW"
+    },
+    "ROW-mine-split": {
+      "children": [
+        "CHART-split"
+      ],
+      "id": "ROW-mine-split",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine"
+      ],
+      "type": "ROW"
+    },
+    "ROW-mine-tiles": {
+      "children": [
+        "CHART-score",
+        "CHART-clients",
+        "CHART-failures",
+        "CHART-open",
+        "CHART-overdue"
+      ],
+      "id": "ROW-mine-tiles",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine"
+      ],
+      "type": "ROW"
+    },
+    "ROW-mine-trend": {
+      "children": [
+        "CHART-trend"
+      ],
+      "id": "ROW-mine-trend",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-mine"
+      ],
+      "type": "ROW"
+    },
+    "ROW-owners-distribution": {
+      "children": [
+        "CHART-distribution"
+      ],
+      "id": "ROW-owners-distribution",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-owners"
+      ],
+      "type": "ROW"
+    },
+    "ROW-owners-rank": {
+      "children": [
+        "CHART-rank_failures",
+        "CHART-rank_score",
+        "CHART-rank_overdue"
+      ],
+      "id": "ROW-owners-rank",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-owners"
+      ],
+      "type": "ROW"
+    },
+    "ROW-owners-rank_table": {
+      "children": [
+        "CHART-rank_table"
+      ],
+      "id": "ROW-owners-rank_table",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-owners"
+      ],
+      "type": "ROW"
+    },
+    "ROW-records-records": {
+      "children": [
+        "CHART-records"
+      ],
+      "id": "ROW-records-records",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-records"
+      ],
+      "type": "ROW"
+    },
+    "ROW-records-values": {
+      "children": [
+        "CHART-values"
+      ],
+      "id": "ROW-records-values",
+      "meta": {
+        "background": "BACKGROUND_TRANSPARENT"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main",
+        "TAB-records"
+      ],
+      "type": "ROW"
+    },
+    "TAB-campaigns": {
+      "children": [
+        "ROW-campaigns-camp_tiles",
+        "ROW-campaigns-camp_counts",
+        "ROW-campaigns-camp_lowest",
+        "ROW-campaigns-camp_table"
+      ],
+      "id": "TAB-campaigns",
+      "meta": {
+        "text": "Campañas"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
+    "TAB-corrections": {
+      "children": [
+        "ROW-corrections-timeline",
+        "ROW-corrections-closure"
+      ],
+      "id": "TAB-corrections",
+      "meta": {
+        "text": "Correcciones"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
+    "TAB-fix": {
+      "children": [
+        "ROW-fix-bars",
+        "ROW-fix-table"
+      ],
+      "id": "TAB-fix",
+      "meta": {
+        "text": "Qué corregir"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
+    "TAB-mine": {
+      "children": [
+        "ROW-mine-tiles",
+        "ROW-mine-trend",
+        "ROW-mine-split"
+      ],
+      "id": "TAB-mine",
+      "meta": {
+        "text": "Mi calidad"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
+    "TAB-owners": {
+      "children": [
+        "ROW-owners-rank",
+        "ROW-owners-distribution",
+        "ROW-owners-rank_table"
+      ],
+      "id": "TAB-owners",
+      "meta": {
+        "text": "[[Owners]]"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
+    "TAB-records": {
+      "children": [
+        "ROW-records-records",
+        "ROW-records-values"
+      ],
+      "id": "TAB-records",
+      "meta": {
+        "text": "Registros por corregir"
+      },
+      "parents": [
+        "ROOT_ID",
+        "TABS-main"
+      ],
+      "type": "TAB"
+    },
+    "TABS-main": {
+      "children": [
+        "TAB-mine",
+        "TAB-fix",
+        "TAB-records",
+        "TAB-corrections",
+        "TAB-owners",
+        "TAB-campaigns"
+      ],
+      "id": "TABS-main",
+      "meta": {},
+      "parents": [
+        "ROOT_ID"
+      ],
+      "type": "TABS"
+    }
+  },
+  "published": true,
+  "slug": "qd-owners-es",
+  "uuid": "0b7d2f64-6c1e-4f0a-9a43-5e2d8b1c7a98",
+  "version": "1.0.0"
+}

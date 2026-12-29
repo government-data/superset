@@ -128,12 +128,12 @@ AUTH_TYPE = AUTH_OAUTH
 AUTH_USER_REGISTRATION = True
 AUTH_USER_REGISTRATION_ROLE = None
 AUTH_ROLES_SYNC_AT_LOGIN = True
-# The advisors' roles (core decision 0098) read the advisors' dashboard only;
-# Trino's row filter keeps each to the advisors they may read. One Superset
-# role each, the same permissions (superset_init.py, ADVISOR_ROLES): the
+# The owners' roles (core decision 0098) read the owners' dashboard only;
+# Trino's row filter keeps each to the owners they may read. One Superset
+# role each, the same permissions (superset_init.py, OWNER_ROLES): the
 # page hides the filters a role has one value in (head_custom_extra.html).
 AUTH_ROLES_MAPPING = {"viewer": ["QD Viewer"], "author": ["QD Author"], "admin": ["Admin"],
-                      "advisor": ["QD Advisor"], "office_supervisor": ["QD Office Supervisor"],
+                      "owner": ["QD Owner"], "group_supervisor": ["QD Group Supervisor"],
                       "supervisor": ["QD Supervisor"]}
 ROLE_CLAIM = "bi_roles"
 OAUTH_PROVIDERS = [{
@@ -251,6 +251,13 @@ class QdSecurityManager(SupersetSecurityManager):
         if current_app.config.get("RATELIMIT_ENABLED"):
             self.limiter.limit(RATE_LIMIT_SIGN_IN, key_func=client_address)(self.auth_view.blueprint)
 
+    def get_catalogs_accessible_by_user(self, database, catalogs, hierarchical=True):
+        # Superset 6.1.0's own answers 500 to viewers (datasource_access):
+        # fixed upstream by apache/superset#46055, in 7.0 only (qd_catalogs).
+        import qd_catalogs
+
+        return qd_catalogs.accessible_catalogs(self, database, catalogs, hierarchical)
+
     def oauth_user_info(self, provider, response=None):
         claims = (response or {}).get("userinfo") or {}
         # The person's access token, for the Trino check of what they may
@@ -295,17 +302,27 @@ class QdSecurityManager(SupersetSecurityManager):
         if user is not None:
             self._grant_readable_datasets(user)
             self._mark_delegate(user)
+            # The owners' dashboard in the entity's words (quality decision
+            # 0112); each dataset's own dashboard by its role (0111).
+            import qd_dataset_dashboards
+            import qd_owner_labels
+            import qd_source_dashboards
+
+            qd_owner_labels.check(_person_trino, SESSION_REDIS)
+            qd_dataset_dashboards.on_sign_in(self, user, _person_trino)
+            # Each source's quality dashboard by its role (quality 0116).
+            qd_source_dashboards.on_sign_in(self, user, _person_trino)
         return user
 
     def _mark_delegate(self, user):
-        """An advisor someone delegated codes to (quality's delegations: they
+        """An owner someone delegated codes to (quality's delegations: they
         read those codes' rows) holds DELEGATE_ROLE, no permission of its
-        own: head_custom_extra.html then shows them the Asesor filter, as
-        they read several advisors. Asked of Trino as the person at sign-in
+        own: head_custom_extra.html then shows them the owner filter, as
+        they read several owners. Asked of Trino as the person at sign-in
         (the codes they read), kept READS_CACHE_SECONDS; when Trino cannot
         be asked, one code is assumed (the filter stays hidden)."""
         names = {r.name for r in user.roles}
-        if "QD Advisor" not in names:
+        if "QD Owner" not in names:
             return
         role = self.find_role(DELEGATE_ROLE) or self.add_role(DELEGATE_ROLE)
         several = _cached_codes(user.username) > 1
@@ -318,16 +335,11 @@ class QdSecurityManager(SupersetSecurityManager):
     def _grant_readable_datasets(self, user):
         """A viewer reads the datasets Trino lets them read, and only those:
         each dataset's query is validated as the person (EXPLAIN (TYPE
-        VALIDATE) checks access without running it), and their own role
-        `QD Reads <account id>` gets `datasource_access` on those that pass.
-        So the dashboards, charts and datasets they are shown are the ones
-        whose data they may see (Trino goes on filtering rows and refusing
-        columns). Admins and authors keep every dataset; advisors keep
-        theirs. Checked at sign-in and kept READS_CACHE_SECONDS per person
-        (a module token lasts 15 minutes and each new one is a sign-in: a
-        permission withdrawn hides its dashboards within that time; Trino
-        refuses its data at once). If Trino cannot be asked, the role is
-        left empty: nothing shown is better than everything."""
+        VALIDATE)), and their role `QD Reads <account id>` gets
+        `datasource_access` on those that pass (Trino goes on filtering rows
+        and columns). Admins and authors keep every dataset; owners keep
+        theirs. Kept READS_CACHE_SECONDS per person (each 15-minute module
+        token is a sign-in). Trino not answering leaves the role empty."""
         names = {r.name for r in user.roles}
         if "Admin" in names or "QD Author" in names or "QD Viewer" not in names:
             return
@@ -406,7 +418,7 @@ def _end_session():
     session.update(kept)
 
 
-_SIGN_IN_STEPS = ("/oauth-renew/", "/oauth-authorized/", "/login", "/logout")
+_SIGN_IN_STEPS = ("/oauth-renew/", "/oauth-authorized/", "/login", "/logout", "/lang/")
 
 
 def _before_request():
@@ -416,13 +428,13 @@ def _before_request():
     signed-in person's token by account id for SQL Lab, which runs in a
     request context of its own with no session.
 
-    Only a page (a navigation) or a sign-in step changes the session here. A
-    call of a page (fetch, a beacon such as /superset/log/) of a browser
-    that had a person signed in, made with the token expired or with no
-    token, is answered 401 and the session left as it is: the page renews
-    (head_custom_extra.html) and calls again. Otherwise such calls, sent
-    while a renewal was under way, were sent to the sign-in themselves (a
-    second sign-in at once) or wrote over the renewal's steps."""
+    Only a page (a navigation), a sign-in step or the shell's /lang/ changes
+    the session here. A call of a page (fetch, a beacon such as /superset/log/)
+    of a browser that had a person signed in, made with the token expired or
+    with no token, is answered 401 and the session left as it is: the page
+    renews (head_custom_extra.html) and calls again. Otherwise such calls,
+    sent while a renewal was under way, were sent to the sign-in themselves
+    (a second sign-in at once) or wrote over the renewal's steps."""
     if request.path.startswith(_SIGN_IN_STEPS):
         return None
     call = request.headers.get("Sec-Fetch-Mode", "navigate") != "navigate"
@@ -510,10 +522,12 @@ FEATURE_FLAGS = {
     "CACHE_QUERY_BY_USER": True,
     "GLOBAL_ASYNC_QUERIES": False,
     "ALERT_REPORTS": False,
-    # The advisors' "Datos del cliente" reads its filters in its dataset's
-    # SQL (tools/dashboards/advisor_records.py): Jinja, rendered as the
+    # The owners' "Datos del cliente" reads its filters in its dataset's
+    # SQL (tools/dashboards/owner_records.py): Jinja, rendered as the
     # person, whose query Trino still filters.
     "ENABLE_TEMPLATE_PROCESSING": True,
+    # A dataset's own dashboard: its role only (qd_dataset_dashboards.py).
+    "DASHBOARD_RBAC": True,
 }
 
 # The shipped dashboards' colour ramps (tools/dashboards): a value where
@@ -583,8 +597,8 @@ def _readable_datasets():
     """The datasets of the Trino connection that the person signing in may
     read, as Trino decides it for their token (g.qd_login_subject): every
     table the datasets read is validated as them (`SELECT *`, so a table
-    with a column they may not read counts as refused), all in one
-    statement first and in smaller groups only when Trino refuses it
+    with a column they may not read counts as refused), in a few groups
+    side by side and in smaller groups only when Trino refuses one
     (qd_reads), and a dataset is theirs when Trino lets them read all of
     its tables.
 
@@ -620,26 +634,8 @@ def _readable_datasets():
                                    auth=JWTAuthentication(token), http_session=http,
                                    catalog=(url.database or "").split("/")[0] or None)
 
-    def read_tables(table):
-        """The tables a dataset reads, as (schema, table); None when its
-        query does not parse (then it is not granted)."""
-        import sqlglot
-        from sqlglot import exp
-
-        if not (table.sql or "").strip():
-            return {(table.schema, table.table_name)}
-        # A dataset's Jinja tags out: what is left reads the same tables.
-        sql = re.sub(r"\{%.*?%\}|\{\{.*?\}\}|\{#.*?#\}", " ", table.sql, flags=re.S)
-        try:
-            tree = sqlglot.parse_one(sql, read="trino")
-        except Exception:  # noqa: BLE001
-            return None
-        ctes = {c.alias_or_name for c in tree.find_all(exp.CTE)}
-        return {(t.db or table.schema, t.name) for t in tree.find_all(exp.Table)
-                if not (not t.db and t.name in ctes)}
-
     started = time.time()
-    reads = {t.id: read_tables(t) for t in tables}
+    reads = {t.id: qd_reads.tables_of(t.sql, t.schema, t.table_name, t.catalog) for t in tables}
     distinct = sorted({pair for r in reads.values() if r for pair in r}, key=str)
     ask = qd_reads.asker(connect, TrinoUserError)
     allowed, unknown, statements = set(), distinct, 0
@@ -660,9 +656,9 @@ def _readable_datasets():
     return [t for t in tables if reads[t.id] and reads[t.id] <= allowed], not unknown
 
 
-def _advisor_codes():
-    """How many advisor codes the person signing in reads, as Trino's row
-    filter on gold's advisors' rows decides it for their token."""
+def _person_trino():
+    """A DB-API connection to Trino as the person signing in (their token),
+    on gold; None without the connection superset-init makes."""
     import jwt
     import trino
     from sqlalchemy.engine.url import make_url
@@ -672,7 +668,7 @@ def _advisor_codes():
 
     database = db.session.query(Database).filter_by(database_name=READS_DATABASE).one_or_none()
     if database is None:
-        return 0
+        return None
     url = make_url(database.sqlalchemy_uri_decrypted)
     token = _trino_token(g.qd_login_subject)
     user = jwt.decode(token, options={"verify_signature": False})["sub"]
@@ -683,16 +679,25 @@ def _advisor_codes():
     conn = trino.dbapi.connect(host=url.host, port=url.port or 443, user=user, http_scheme="https",
                                auth=JWTAuthentication(token), http_session=http,
                                catalog=(url.database or "").split("/")[0] or None, schema="quality_gold")
+    return conn
+
+
+def _owner_codes():
+    """How many owner codes the person signing in reads, as Trino's row
+    filter on gold's owners' rows decides it for their token."""
+    conn = _person_trino()
+    if conn is None:
+        return 0
     try:
         cursor = conn.cursor()
-        cursor.execute("SELECT count(DISTINCT advisor) FROM v_advisor_office")
+        cursor.execute("SELECT count(DISTINCT owner) FROM v_owner_group")
         return int(cursor.fetchall()[0][0] or 0)
     finally:
         conn.close()
 
 
 def _cached_codes(account):
-    """_advisor_codes, remembered per account for READS_CACHE_SECONDS in
+    """_owner_codes, remembered per account for READS_CACHE_SECONDS in
     Valkey; 0 when Trino cannot be asked."""
     key = f"qd_codes:{account}"
     try:
@@ -702,9 +707,9 @@ def _cached_codes(account):
     if hit is not None:
         return int(hit)
     try:
-        n = _advisor_codes()
+        n = _owner_codes()
     except Exception as e:  # noqa: BLE001
-        logging.getLogger(__name__).warning("advisor codes not checked: %s", e)
+        logging.getLogger(__name__).warning("owner codes not checked: %s", e)
         return 0
     try:
         SESSION_REDIS.setex(key, READS_CACHE_SECONDS, str(n))
@@ -713,9 +718,9 @@ def _cached_codes(account):
     return n
 
 
-# An advisor who reads several advisors' codes (delegated to them): the
-# dashboard shows them the Asesor filter (head_custom_extra.html).
-DELEGATE_ROLE = "QD Advisor Delegate"
+# An owner who reads several owners' codes (delegated to them): the
+# dashboard shows them the owner filter (head_custom_extra.html).
+DELEGATE_ROLE = "QD Owner Delegate"
 
 # The Trino connection superset-init makes (init/superset_init.py's DATABASE).
 READS_DATABASE = "Quality results"

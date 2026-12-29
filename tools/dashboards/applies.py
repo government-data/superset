@@ -1,9 +1,10 @@
 """What the data quality dashboard applies to (core decision 0103: no
 orphan dashboards in BI), placed by tools/dashboards/quality.py:
 
-- the dataset and cut filters' source: only the cuts whose current run
-  evaluated rules (rows in gold's `v_rule_results`), so a dataset without
-  rules (a reference read by other datasets' rules) is not offered;
+- the dataset and cut filters' source: every cut with a run evaluated
+  (rows in gold's `v_run_summary`), rules or not, so a dataset just mapped
+  (a files source's too) is offered as soon as its first cut is done; its
+  summary tab then says whether it has rules (`rules_defined`, below);
 - on each tab whose charts need something of the dataset, a small table
   first that says, per chart of the tab, whether it applies to the chosen
   dataset and cut or "No aplica: requiere …" with what it needs, from
@@ -39,7 +40,8 @@ COLUMNS = {"es": {"dataset": "Conjunto de datos", "cut": "Corte", "chart": "Grá
 
 # What a chart needs, as people read it: a field role by its name in the
 # mapping (as the core's texts name them), or measures declared.
-NEEDS = {"es": {"measures": "medidas declaradas (measures)",
+NEEDS = {"es": {"rules": "reglas: definirlas en el formulario de mapeo",
+                "measures": "medidas declaradas (measures)",
                 "domain_resolves": "una regla aprobada de dominio de correo (domain_resolves)"}}
 ROLE = {"es": "el rol "}
 AND = {"es": " y "}
@@ -49,6 +51,9 @@ NOT_APPLIES = {"es": "No aplica: requiere "}
 # Per tab, the catalog's charts it draws, in the order it draws them, and
 # the name people read for each.
 TABS = {
+    # The summary's: whether the dataset has rules at all (a row of every
+    # evaluated cut, not of `v_dataset_charts`).
+    "summary": ("rules_defined",),
     "dimensions": ("dimensions_by_field", "dimensions_by_cut"),
     # The rules' tab: its e-mail section only (its other charts need nothing).
     "rules": ("email_domains",),
@@ -58,6 +63,7 @@ TABS = {
                "outliers_by_group", "psi_by_decile"),
 }
 LABELS = {"es": {
+    "rules_defined": "Reglas del conjunto (conformidad, IGCD y fallos)",
     "dimensions_by_field": "Dimensiones del corte y por campo",
     "dimensions_by_cut": "Dimensiones en los últimos cortes",
     "icd_distribution": e.TEXTS["es"]["icd"],
@@ -80,11 +86,25 @@ TEXTS = {"es": {
                      "medidas declaradas o una regla aprobada de un patrón). Uno que no aplica "
                      "aparece vacío: aquí se dice qué requiere."),
     "applies_rules": "Si aplica la sección de correos al conjunto",
+    "applies_summary": "Si el conjunto tiene reglas",
 }}
 
 
 def quoted(text):
     return "'" + text.replace("'", "''") + "'"
+
+
+# What applies to each evaluated cut: `v_dataset_charts`, and whether the
+# dataset has rules (a cut of a dataset without any, as a files source's
+# just mapped, has rows in `v_run_summary` and none in `v_rule_results`).
+CHARTS = (
+    "SELECT dataset, cut, chart, met, needs FROM quality_gold.v_dataset_charts\n"
+    "UNION ALL\n"
+    "SELECT s.dataset, s.cut, 'rules_defined' AS chart, r.dataset IS NOT NULL AS met,\n"
+    "  ARRAY[CAST('rules' AS varchar)] AS needs\n"
+    "FROM (SELECT DISTINCT dataset, cut FROM quality_gold.v_run_summary) s\n"
+    "LEFT JOIN (SELECT DISTINCT dataset, cut FROM quality_gold.v_rule_results) r\n"
+    "  ON r.dataset = s.dataset AND r.cut = s.cut")
 
 
 def applies_select(lang):
@@ -100,7 +120,7 @@ def applies_select(lang):
         f"    ELSE {quoted(NOT_APPLIES[lang])} || "
         f"array_join(transform(needs, n -> {need}), {quoted(AND[lang])}) END AS state,\n"
         f"  CASE chart {order} END AS position\n"
-        "FROM quality_gold.v_dataset_charts")
+        f"FROM ({CHARTS}) c")
 
 
 # The filters' source, each dataset and cut with how many of the
@@ -125,7 +145,7 @@ RUNS = (
     "    + date_diff('day', DATE '1970-01-01', cut) AS cut_first\n"
     "FROM (SELECT r.dataset, r.cut,\n"
     "  coalesce(a.met, 0) + dense_rank() OVER (ORDER BY r.dataset DESC) / 10000.0 AS opens_first\n"
-    "FROM (SELECT DISTINCT dataset, cut FROM quality_gold.v_rule_results) r\n"
+    "FROM (SELECT DISTINCT dataset, cut FROM quality_gold.v_run_summary) r\n"
     "LEFT JOIN (SELECT dataset, cut, count_if(met) AS met FROM quality_gold.v_dataset_charts\n"
     "  GROUP BY dataset, cut) a ON a.dataset = r.dataset AND a.cut = r.cut) runs")
 # The dataset filter's order: a dataset's newest count across its cuts.

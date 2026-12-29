@@ -94,6 +94,12 @@ x-superset: &superset
     QD_TRINO_URL: ${QD_CAP_SQL_QUERY_URL:?the agent writes it (0.21.3) from the sql-query provider's endpoint}
     QD_TRINO_AUDIENCE: ${QD_CAP_SQL_QUERY_AUDIENCE:-trino}
     QD_TRINO_CA_FILE: /run/qd-node/ca.crt
+    # Quality's dataset catalogs (config/qd_catalogs.py), asked on the
+    # core's internal entry point with the module's machine token (audience
+    # `core`, module.yaml) and the master's machine certificate.
+    QD_CORE_URL: ${QD_CORE_URL:?}
+    QD_CORE_CA_FILE: /run/qd-node/ca.crt
+    QD_CORE_CLIENT_CERT: /run/qd-node/machine.pem
     # Gunicorn's processes (image/gunicorn_conf.py): empty, half the CPUs.
     SUPERSET_WORKERS: ${SUPERSET_WORKERS:-}
     # Rate limits (config/superset_config.py), as flask-limiter writes them:
@@ -104,6 +110,7 @@ x-superset: &superset
     QD_RATE_LIMIT_SIGN_IN: ${QD_RATE_LIMIT_SIGN_IN:-}
   extra_hosts:
     - "${QD_CAP_SQL_QUERY_HOST:?}:host-gateway"
+    - "${QD_CORE_NAME:?}:host-gateway"
   volumes:
     # The web entry point's CA when its certificate is not publicly trusted
     # (QD_WEB_CA_FILE in .env); empty otherwise.
@@ -146,6 +153,22 @@ services:
       timeout: 5s
       retries: 20
       start_period: 60s
+
+  # Each dataset's own dashboard as quality's gold says (quality decision
+  # 0111, point 5): a pass a minute (init/superset_dashboards.py), reading
+  # gold through Trino as the module's client.
+  superset-dashboards:
+    <<: *superset
+    entrypoint: ["/app/.venv/bin/python", "/app/qd/superset_dashboards.py"]
+    # No web server here: the image's own check (and the superset service's)
+    # asks :8088 and would mark this loop unhealthy.
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    networks: [edge, db, cache]
+    depends_on:
+      superset-init:
+        condition: service_completed_successfully
 
   # An entity's configuration release's dashboards (quality-sdk decision
   # 0024): never started by `up` (its profile); the agent runs it once per

@@ -76,7 +76,7 @@ TEXTS = {
         "tile_records_note": "Los registros de la evaluación del corte.",
         "trend": "Conformidad e IGCD por corte",
         "trend_note": ("Los últimos doce cortes hasta el elegido. El eje vertical no empieza en "
-                       "cero: mira la tabla antes de hablar de un cambio."),
+                       "cero: ver la tabla antes de hablar de un cambio."),
         "rules": f"Reglas con menor conformidad (las {TOP} peores)",
         "rules_note": ("1 − fallos / aplica, por regla. Una regla que no aplicó a ningún registro "
                        "no tiene conformidad y queda fuera de las barras."),
@@ -309,7 +309,8 @@ def charts(lang):
     (tools/dashboards/applies.py)."""
     own = rule_charts(lang)
     applies = applies_module()
-    summary = [{**ch, "tab": "summary"} for ch in own if ch["row"] in SUMMARY_ROWS]
+    summary = applies.charts(lang, "summary") + [
+        {**ch, "tab": "summary"} for ch in own if ch["row"] in SUMMARY_ROWS]
     rules = [{**ch, "tab": "rules"} for ch in own if ch["row"] not in SUMMARY_ROWS]
     dims = applies.charts(lang, "dimensions") + [
         {**ch, "key": "dim_" + ch["key"], "tab": "dimensions"} for ch in dimensions.charts(lang)]
